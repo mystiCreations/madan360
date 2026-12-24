@@ -1,40 +1,193 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Madan 360</title>
+<meta name="theme-color" content="#087f5b">
+<title>Madan 360 — One App. Everything.</title>
+
 <style>
-body{margin:0;font-family:Arial;background:#f5f6fa;color:#222}
-header{background:#087f5b;color:white;padding:22px}
-h1{margin:0}p{margin-bottom:0}
-main{padding:18px}
-input{width:100%;padding:14px;box-sizing:border-box;border:1px solid #ddd;border-radius:10px;font-size:16px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
-.item{background:white;padding:22px 10px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #0001}
-.item span{font-size:28px}
-h2{margin-top:26px}
-footer{text-align:center;padding:25px;color:#777}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #222;
+}
+
+header {
+  background: #087f5b;
+  color: white;
+  padding: 24px 20px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  margin: 7px 0 0;
+  opacity: .9;
+}
+
+main {
+  padding: 18px;
+  max-width: 700px;
+  margin: auto;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  font-size: 16px;
+  background: white;
+}
+
+h2 {
+  margin: 25px 0 15px;
+  font-size: 21px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 125px;
+  padding: 18px 10px;
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #0000000a;
+  cursor: pointer;
+  font: inherit;
+  color: #222;
+  text-align: center;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .15s, border-color .15s;
+}
+
+.item:active {
+  transform: scale(.97);
+}
+
+.item:focus-visible {
+  outline: 2px solid #087f5b;
+  outline-offset: 2px;
+}
+
+.item span {
+  font-size: 32px;
+  margin-bottom: 9px;
+}
+
+.item p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#status {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #555;
+}
+
+#results {
+  margin-top: 20px;
+}
+
+.listing {
+  background: white;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 10px;
+}
+
+.listing h3 {
+  margin: 0 0 7px;
+}
+
+.listing p {
+  margin: 5px 0;
+  color: #555;
+}
+
+.back {
+  padding: 10px 15px;
+  background: #087f5b;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  font-size: 13px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>Madan 360</h1>
-<p>One app. Everything you need.</p>
+  <h1>Madan 360</h1>
+  <p>One app. Everything you need.</p>
 </header>
+
 <main>
-<input placeholder="Search shops, rides, rooms and services">
-<h2>Explore Madan 360</h2>
-<div class="grid">
-<div class="item"><span>🛒</span><p>Groceries</p></div>
-<div class="item"><span>🍔</span><p>Food & Tiffin</p></div>
-<div class="item"><span>🚕</span><p>Book a Ride</p></div>
-<div class="item"><span>🏠</span><p>Rooms & Hostels</p></div>
-<div class="item"><span>🔧</span><p>Home Services</p></div>
-<div class="item"><span>📚</span><p>Books & Shops</p></div>
-</div>
+  <input
+    id="search"
+    class="search"
+    type="search"
+    placeholder="Search shops, rides, rooms and services"
+    aria-label="Search services"
+  >
+
+  <section id="home">
+    <h2>Explore Madan 360</h2>
+    <div class="grid" id="categories">
+      <p>Loading categories...</p>
+    </div>
+  </section>
+
+  <section id="categoryPage" class="hidden">
+    <button class="back" id="backButton" type="button">
+      ← Back to categories
+    </button>
+    <h2 id="categoryTitle">Services</h2>
+    <div id="results"></div>
+  </section>
+
+  <p id="status" role="status">Connecting to Madan 360...</p>
 </main>
+
 <footer>© Madan 360</footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL = "https://ioxhxabwaiosiwijtjma.supabase.co";
 const SUPABASE_KEY = "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj";
@@ -44,29 +197,143 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-async function testConnection() {
-  const { data, error } = await supabaseClient
-    .from("categories")
-    .select("*");
+const categoryContainer = document.getElementById("categories");
+const statusElement = document.getElementById("status");
+const homeSection = document.getElementById("home");
+const categoryPage = document.getElementById("categoryPage");
+const categoryTitle = document.getElementById("categoryTitle");
+const resultsContainer = document.getElementById("results");
+const searchInput = document.getElementById("search");
 
-  if (error) {
-    console.error(error.message);
+let allCategories = [];
+
+function setStatus(message) {
+  statusElement.textContent = message;
+}
+
+function renderCategories(categories) {
+  categoryContainer.replaceChildren();
+
+  if (!categories.length) {
+    categoryContainer.textContent = "No categories found.";
     return;
   }
 
-  document.querySelector(".grid").innerHTML = data.map(c => `
-  <div class="item" onclick="openCategory('${c.slug}')"
-       style="cursor:pointer">
-    <span>${c.icon || "📦"}</span>
-    <p>${c.name}</p>
-  </div>
-`).join("");
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "item";
+
+    const icon = document.createElement("span");
+    icon.textContent = category.icon || "📦";
+
+    const name = document.createElement("p");
+    name.textContent = category.name || "Service";
+
+    button.append(icon, name);
+
+    button.addEventListener("click", () => {
+      openCategory(category);
+    });
+
+    categoryContainer.appendChild(button);
+  });
 }
 
-testConnection();
-  function openCategory(slug) {
-  alert("You selected: " + slug.replaceAll("-", " "));
+async function loadCategories() {
+  setStatus("Loading categories...");
+
+  const { data, error } = await supabaseClient
+    .from("categories")
+    .select("*")
+    .order("id");
+
+  if (error) {
+    console.error("Category loading failed:", error.message);
+    setStatus("Could not load categories: " + error.message);
+    categoryContainer.textContent = "Unable to load categories.";
+    return;
+  }
+
+  allCategories = data || [];
+  renderCategories(allCategories);
+  setStatus("Connected. " + allCategories.length + " categories loaded.");
 }
+
+async function openCategory(category) {
+  homeSection.classList.add("hidden");
+  categoryPage.classList.remove("hidden");
+  categoryTitle.textContent = category.name;
+  resultsContainer.textContent = "Loading services...";
+
+  searchInput.value = "";
+
+  const { data, error } = await supabaseClient
+    .from("listings")
+    .select("id, title, description, price, location")
+    .eq("category_id", category.id)
+    .eq("status", "active");
+
+  if (error) {
+    console.error("Listings loading failed:", error.message);
+    resultsContainer.textContent =
+      "Could not load services: " + error.message;
+    return;
+  }
+
+  resultsContainer.replaceChildren();
+
+  if (!data || data.length === 0) {
+    resultsContainer.textContent =
+      "No services listed here yet. Check back soon!";
+    return;
+  }
+
+  data.forEach(listing => {
+    const card = document.createElement("article");
+    card.className = "listing";
+
+    const title = document.createElement("h3");
+    title.textContent = listing.title;
+
+    const description = document.createElement("p");
+    description.textContent = listing.description || "";
+
+    const location = document.createElement("p");
+    location.textContent = listing.location || "";
+
+    const price = document.createElement("p");
+    price.textContent = listing.price == null
+      ? "Price on request"
+      : "₹" + listing.price;
+
+    card.append(title, description, location, price);
+    resultsContainer.appendChild(card);
+  });
+}
+
+document.getElementById("backButton").addEventListener("click", () => {
+  categoryPage.classList.add("hidden");
+  homeSection.classList.remove("hidden");
+  resultsContainer.replaceChildren();
+});
+
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.trim().toLowerCase();
+
+  if (!categoryPage.classList.contains("hidden")) {
+    return;
+  }
+
+  const filtered = allCategories.filter(category =>
+    (category.name || "").toLowerCase().includes(query)
+  );
+
+  renderCategories(filtered);
+});
+
+loadCategories();
 </script>
+
 </body>
 </html>
