@@ -158,6 +158,33 @@ footer {
 </header>
 
 <main>
+  
+<section id="account" style="background:white;padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #eee">
+  <h2 style="margin-top:0">Your Madan 360 Account</h2>
+
+  <div id="signedOut">
+    <input id="fullName" class="search" placeholder="Full name" autocomplete="name" style="margin-bottom:10px">
+    <input id="phone" class="search" placeholder="Phone number" type="tel" autocomplete="tel" style="margin-bottom:10px">
+    <input id="email" class="search" placeholder="Email address" type="email" autocomplete="email" style="margin-bottom:10px">
+    <input id="password" class="search" placeholder="Password (minimum 6 characters)" type="password" autocomplete="new-password" style="margin-bottom:10px">
+
+    <select id="accountRole" class="search" style="margin-bottom:10px">
+      <option value="customer">I want to find services</option>
+      <option value="provider">I want to offer services</option>
+    </select>
+
+    <button id="signupButton" class="back" type="button">Create Account</button>
+    <button id="loginButton" class="back" type="button" style="margin-left:5px">Log In</button>
+  </div>
+
+  <div id="signedIn" class="hidden">
+    <p id="accountInfo"></p>
+    <button id="logoutButton" class="back" type="button">Log Out</button>
+  </div>
+
+  <p id="authMessage" role="status" aria-live="polite"></p>
+</section>
+
   <input
     id="search"
     class="search"
@@ -331,6 +358,154 @@ searchInput.addEventListener("input", () => {
 
   renderCategories(filtered);
 });
+
+const signedOut = document.getElementById("signedOut");
+const signedIn = document.getElementById("signedIn");
+const authMessage = document.getElementById("authMessage");
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+async function refreshAccount() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    signedOut.classList.remove("hidden");
+    signedIn.classList.add("hidden");
+    return;
+  }
+
+  let { data: profile, error } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name, phone, role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    showAuthMessage("Could not load profile: " + error.message);
+    return;
+  }
+
+  if (!profile) {
+    const metadata = user.user_metadata || {};
+
+    const { data, error: insertError } = await supabaseClient
+      .from("profiles")
+      .insert({
+        id: user.id,
+        full_name: metadata.full_name || "",
+        phone: metadata.phone || "",
+        role: metadata.requested_role === "provider"
+          ? "provider"
+          : "customer"
+      })
+      .select("id, full_name, phone, role")
+      .single();
+
+    if (insertError) {
+      showAuthMessage("Account created, but profile setup failed: " + insertError.message);
+      return;
+    }
+
+    profile = data;
+  }
+
+  signedOut.classList.add("hidden");
+  signedIn.classList.remove("hidden");
+
+  document.getElementById("accountInfo").textContent =
+    "Signed in as " + (profile.full_name || user.email) +
+    " · " + profile.role;
+
+  showAuthMessage(
+    profile.role === "provider"
+      ? "Welcome! Your provider account is ready. Publishing services is our next step."
+      : "Welcome to Madan 360!"
+  );
+}
+
+document.getElementById("signupButton").addEventListener("click", async () => {
+  const fullName = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const role = document.getElementById("accountRole").value;
+
+  if (!fullName || !email || password.length < 6) {
+    showAuthMessage("Enter your name, email and a password of at least 6 characters.");
+    return;
+  }
+
+  showAuthMessage("Creating account...");
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
+        phone,
+        requested_role: role
+      }
+    }
+  });
+
+  if (error) {
+    showAuthMessage("Signup failed: " + error.message);
+    return;
+  }
+
+  if (data.session) {
+    await refreshAccount();
+  } else {
+    showAuthMessage("Account created. Check your email to verify your address, then log in.");
+  }
+});
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showAuthMessage("Enter your email and password.");
+    return;
+  }
+
+  showAuthMessage("Logging in...");
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showAuthMessage("Login failed: " + error.message);
+    return;
+  }
+
+  await refreshAccount();
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    showAuthMessage("Logout failed: " + error.message);
+    return;
+  }
+
+  showAuthMessage("You have logged out.");
+  await refreshAccount();
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
+    refreshAccount();
+  }
+});
+
+refreshAccount();
 
 loadCategories();
 </script>
