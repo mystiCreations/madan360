@@ -177,10 +177,43 @@ footer {
     <button id="loginButton" class="back" type="button" style="margin-left:5px">Log In</button>
   </div>
 
-  <div id="signedIn" class="hidden">
-    <p id="accountInfo"></p>
-    <button id="logoutButton" class="back" type="button">Log Out</button>
+  
+<div id="signedIn" class="hidden">
+  <p id="accountInfo"></p>
+
+  <div id="providerArea">
+    <h3>List your business</h3>
+    <p>Apply to offer your products or services on Madan 360.</p>
+
+    <input id="businessName" class="search"
+      placeholder="Business or service name" style="margin-bottom:10px">
+
+    <select id="providerCategory" class="search"
+      style="margin-bottom:10px">
+      <option value="">Choose category</option>
+    </select>
+
+    <input id="businessPhone" class="search"
+      placeholder="Business phone number" type="tel"
+      style="margin-bottom:10px">
+
+    <input id="businessLocation" class="search"
+      placeholder="Location (e.g. Shopian)" style="margin-bottom:10px">
+
+    <textarea id="businessDescription" class="search"
+      placeholder="Describe your products or services"
+      style="min-height:90px;margin-bottom:10px"></textarea>
+
+    <button id="applyProviderButton" class="back" type="button">
+      Submit Provider Application
+    </button>
+
+    <p id="applicationStatus" role="status"></p>
   </div>
+
+  <button id="logoutButton" class="back" type="button">Log Out</button>
+</div>
+
 
   <p id="authMessage" role="status" aria-live="polite"></p>
 </section>
@@ -504,6 +537,83 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
     refreshAccount();
   }
 });
+
+async function loadProviderCategories() {
+  const { data, error } = await supabaseClient
+    .from("categories")
+    .select("id, name")
+    .order("id");
+
+  const select = document.getElementById("providerCategory");
+
+  if (error) {
+    document.getElementById("applicationStatus").textContent =
+      "Could not load categories: " + error.message;
+    return;
+  }
+
+  (data || []).forEach(category => {
+    const option = document.createElement("option");
+    option.value = category.id;
+    option.textContent = category.name;
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("applyProviderButton")
+  .addEventListener("click", async () => {
+    const { data: { user } } = await supabaseClient.auth.getUser();
+
+    if (!user) {
+      document.getElementById("applicationStatus").textContent =
+        "Please log in first.";
+      return;
+    }
+
+    const businessName =
+      document.getElementById("businessName").value.trim();
+    const categoryId =
+      document.getElementById("providerCategory").value;
+    const phone =
+      document.getElementById("businessPhone").value.trim();
+    const location =
+      document.getElementById("businessLocation").value.trim();
+    const description =
+      document.getElementById("businessDescription").value.trim();
+    const status =
+      document.getElementById("applicationStatus");
+
+    if (!businessName || !categoryId || !location) {
+      status.textContent =
+        "Enter your business name, category and location.";
+      return;
+    }
+
+    status.textContent = "Submitting application...";
+
+    const { error } = await supabaseClient
+      .from("provider_applications")
+      .insert({
+        user_id: user.id,
+        business_name: businessName,
+        category_id: categoryId,
+        phone,
+        location,
+        description
+      });
+
+    if (error) {
+      status.textContent = error.code === "23505"
+        ? "You have already submitted an application."
+        : "Application failed: " + error.message;
+      return;
+    }
+
+    status.textContent =
+      "Application submitted! Your application is pending review.";
+  });
+
+loadProviderCategories();
 
 refreshAccount();
 
