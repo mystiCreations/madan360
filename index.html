@@ -50,11 +50,16 @@ async function testConnection() {
     .select("*");
 
   if (error) {
-    console.error("Supabase error:", error.message);
+    console.error(error.message);
     return;
   }
 
-  console.log("Madan 360 categories:", data);
+  document.querySelector(".grid").innerHTML = data.map(c => `
+    <div class="item">
+      <span>${c.icon || "📦"}</span>
+      <p>${c.name || c.title || "Service"}</p>
+    </div>
+  `).join("");
 }
 
 testConnection();
