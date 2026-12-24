@@ -34,5 +34,30 @@ footer{text-align:center;padding:25px;color:#777}
 </div>
 </main>
 <footer>© Madan 360</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ioxhxabwaiosiwijtjma.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function testConnection() {
+  const { data, error } = await supabaseClient
+    .from("categories")
+    .select("*");
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return;
+  }
+
+  console.log("Madan 360 categories:", data);
+}
+
+testConnection();
+</script>
 </body>
 </html>
