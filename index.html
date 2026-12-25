@@ -654,6 +654,7 @@ function formatPrice(price) {
 }
 
 
+
 function categoryIcon(categoryId) {
   const category = allCategories.find(
     item => String(item.id) === String(categoryId)
@@ -661,32 +662,32 @@ function categoryIcon(categoryId) {
 
   if (!category) return "🏪";
 
-  // Keep existing icons saved in Supabase
-  if (category.icon && category.icon.trim()) {
-    return category.icon;
+  const savedIcon = String(category.icon || "").trim();
+
+  // Preserve existing emoji icons; don't display icon names as text.
+  if (savedIcon && !/^[a-z0-9_-]+$/i.test(savedIcon)) {
+    return savedIcon;
   }
 
-  // Automatically assign icons to new categories
   const name = String(category.name || "").toLowerCase();
 
   const icons = [
     { words: ["grocer", "grocery", "vegetable", "fruit"], icon: "🛒" },
-    { words: ["ride", "taxi", "transport", "travel"], icon: "🚗" },
-    { words: ["food", "restaurant", "meal", "catering"], icon: "🍔" },
-    { words: ["repair", "plumb", "electric", "mechanic"], icon: "🔧" },
-    { words: ["health", "medical", "doctor", "hospital"], icon: "🏥" },
-    { words: ["education", "tutor", "school", "coaching"], icon: "📚" },
-    { words: ["home", "clean", "housekeeping"], icon: "🏠" },
-    { words: ["beauty", "salon", "makeup", "spa"], icon: "💇" },
-    { words: ["delivery", "courier", "shipping"], icon: "📦" },
-    { words: ["shop", "store", "retail"], icon: "🏬" },
-    { words: ["computer", "software", "technical", "it service"], icon: "💻" },
-    { words: ["construction", "building", "carpenter", "painting"], icon: "🛠️" },
-    { words: ["farm", "agriculture", "gardening"], icon: "🌱" },
-    { words: ["beautician", "fashion", "tailor", "clothing"], icon: "👕" },
-    { words: ["event", "photography", "decoration"], icon: "📸" },
-    { words: ["legal", "lawyer"], icon: "⚖️" },
-    { words: ["pet", "animal", "veterinary"], icon: "🐾" }
+    { words: ["ride", "taxi", "transport"], icon: "🚕" },
+    { words: ["food", "tiffin", "restaurant", "beverage"], icon: "🍔" },
+    { words: ["room", "hostel", "accommodation"], icon: "🏠" },
+    { words: ["home service", "repair", "maintenance", "plumb", "electric"], icon: "🔧" },
+    { words: ["beauty", "personal care", "salon", "spa"], icon: "💇" },
+    { words: ["education", "tutoring", "tutor", "school"], icon: "📚" },
+    { words: ["software", "digital", "laptop", "computer", "technology"], icon: "💻" },
+    { words: ["shopping", "retail", "shop", "store"], icon: "🛍️" },
+    { words: ["book"], icon: "📚" },
+    { words: ["delivery", "courier"], icon: "📦" },
+    { words: ["health", "medical", "doctor"], icon: "🏥" },
+    { words: ["construction", "carpenter", "building"], icon: "🛠️" },
+    { words: ["farm", "agriculture", "garden"], icon: "🌱" },
+    { words: ["fashion", "tailor", "clothing"], icon: "👕" },
+    { words: ["photo", "event"], icon: "📸" }
   ];
 
   const match = icons.find(item =>
@@ -695,6 +696,7 @@ function categoryIcon(categoryId) {
 
   return match ? match.icon : "✨";
 }
+
 
 
 function setButtonLoading(button, loading, loadingText, normalText) {
