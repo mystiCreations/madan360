@@ -1,74 +1,83 @@
 
 "use strict";
 
-/* ACCOUNT STATE */
-let authRequestInProgress = false;
+/* ACCOUNT STATE — use variables already declared in app.js */
 
 /* LOAD ACCOUNT */
 async function refreshAccount() {
   if (authRequestInProgress) return;
+
   authRequestInProgress = true;
 
   try {
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
+    const client = window.supabaseClient;
 
-    if (userError) throw userError;
+    if (!client) {
+      throw new Error("Supabase client is not initialized.");
+    }
 
-    currentUser = userData.user || null;
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+    currentUser = session?.user || null;
+
+    const signedOut = $("signedOut");
+    const signedIn = $("signedIn");
 
     if (!currentUser) {
       currentProfile = null;
-      $("signedOut").classList.remove("hidden");
-      $("signedIn").classList.add("hidden");
+
+      signedOut?.classList.remove("hidden");
+      signedIn?.classList.add("hidden");
+
       return;
     }
 
-    $("signedOut").classList.add("hidden");
-    $("signedIn").classList.remove("hidden");
+    signedOut?.classList.add("hidden");
+    signedIn?.classList.remove("hidden");
 
-    const { data: profile, error: profileError } =
-      await supabaseClient
-        .from("profiles")
-        .select("id, full_name, phone, role")
-        .eq("id", currentUser.id)
-        .maybeSingle();
+    /* LOAD EXISTING PROFILE */
+    const { data: profile, error: profileError } = await client
+      .from("profiles")
+      .select("id, full_name, phone, role")
+      .eq("id", currentUser.id)
+      .maybeSingle();
 
     if (profileError) throw profileError;
 
     currentProfile = profile;
 
+    /* CREATE PROFILE IF MISSING */
     if (!currentProfile) {
       const metadata = currentUser.user_metadata || {};
-
-      const requestedRole =
-        metadata.requested_role === "provider"
-          ? "provider"
-          : "customer";
 
       const newProfile = {
         id: currentUser.id,
         full_name: metadata.full_name || "",
         phone: metadata.phone || "",
-        role: requestedRole
+        role: metadata.requested_role === "provider"
+          ? "provider"
+          : "customer"
       };
 
       const { data: insertedProfile, error: insertError } =
-        await supabaseClient
+        await client
           .from("profiles")
           .insert(newProfile)
           .select("id, full_name, phone, role")
           .maybeSingle();
 
       if (insertError) {
+        currentProfile = newProfile;
+
         setAccountMessage(
-          "You are logged in, but your profile could not be created: " +
-          errorText(insertError) +
-          ". Check the profiles table permissions.",
+          "You are logged in, but your profile could not be saved: " +
+          errorText(insertError),
           true
         );
-
-        currentProfile = newProfile;
       } else {
         currentProfile = insertedProfile || newProfile;
         setAccountMessage("");
@@ -77,22 +86,29 @@ async function refreshAccount() {
       setAccountMessage("");
     }
 
+    /* DISPLAY USER INFORMATION */
     const displayName =
       currentProfile.full_name ||
+      currentUser.user_metadata?.full_name ||
       currentUser.email ||
       "Madan 360 member";
 
-    $("accountInfo").textContent = displayName;
+    if ($("accountInfo")) {
+      $("accountInfo").textContent = displayName;
+    }
 
-    $("accountRoleDisplay").textContent =
-      (currentProfile.role || "customer").toUpperCase() +
-      " ACCOUNT · " +
-      (currentUser.email || "");
+    if ($("accountRoleDisplay")) {
+      $("accountRoleDisplay").textContent =
+        String(currentProfile.role || "customer").toUpperCase() +
+        " ACCOUNT · " +
+        (currentUser.email || "");
+    }
 
+    /* ADMIN / PROVIDER AREA */
     const isAdmin = currentProfile.role === "admin";
 
-    $("adminNotice").classList.toggle("hidden", !isAdmin);
-    $("providerArea").classList.toggle("hidden", isAdmin);
+    $("adminNotice")?.classList.toggle("hidden", !isAdmin);
+    $("providerArea")?.classList.toggle("hidden", isAdmin);
 
     if (!isAdmin) {
       await loadMyApplicationStatus(currentUser.id);
@@ -102,44 +118,63 @@ async function refreshAccount() {
       "Unable to load account details: " + errorText(error),
       true
     );
+
+    // Do not falsely display the signed-out panel for a profile error.
+    if (currentUser) {
+      $("signedOut")?.classList.add("hidden");
+      $("signedIn")?.classList.remove("hidden");
+    }
   } finally {
     authRequestInProgress = false;
   }
 }
 
 /* LOG OUT */
-$("logoutButton").addEventListener("click", async () => {
-  const button = $("logoutButton");
+const logoutButton = $("logoutButton");
 
-  button.disabled = true;
-  button.textContent = "Logging out…";
-
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) throw error;
-
-    currentUser = null;
-    currentProfile = null;
-
-    window.location.href = "./login.html";
-  } catch (error) {
-    setAccountMessage(
-      "Unable to log out: " + errorText(error),
-      true
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    setButtonLoading(
+      logoutButton,
+      true,
+      "Logging out…",
+      "Log out"
     );
 
-    button.disabled = false;
-    button.textContent = "Log out";
-  }
-});
+    try {
+      const { error } = await window.supabaseClient.auth.signOut();
+
+      if (error) throw error;
+
+      currentUser = null;
+      currentProfile = null;
+
+      $("signedIn")?.classList.add("hidden");
+      $("signedOut")?.classList.remove("hidden");
+
+      window.location.href = "./login.html";
+    } catch (error) {
+      setAccountMessage(
+        "Unable to log out: " + errorText(error),
+        true
+      );
+
+      setButtonLoading(
+        logoutButton,
+        false,
+        "Logging out…",
+        "Log out"
+      );
+    }
+  });
+}
 
 /* PROVIDER APPLICATION STATUS */
 async function loadMyApplicationStatus(userId) {
   setApplicationMessage("Checking your application…");
 
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await window.supabaseClient
       .from("provider_applications")
       .select("id, business_name, status, created_at")
       .eq("user_id", userId)
@@ -148,214 +183,180 @@ async function loadMyApplicationStatus(userId) {
 
     if (error) throw error;
 
+    const statusElement = $("applicationStatus");
+
     if (!data || data.length === 0) {
       setApplicationMessage(
         "You have not submitted a business application yet."
       );
+
+      statusElement?.classList.remove(
+        "pending", "approved", "rejected"
+      );
+
       return;
     }
 
     const application = data[0];
+    const status = String(application.status || "pending").toLowerCase();
 
-    const status =
-      String(application.status || "pending").toLowerCase();
+    let message;
 
-    const message =
-      status === "approved"
-        ? "Approved: " + application.business_name +
-          ". Your application has been approved."
-        : status === "rejected"
-        ? "Rejected: " + application.business_name +
-          ". Please review your details before submitting another application."
-        : "Pending review: " + application.business_name +
-          ". Your application is awaiting administrator review.";
+    if (status === "approved") {
+      message = "Approved: " + application.business_name +
+        ". Your application has been approved.";
+    } else if (status === "rejected") {
+      message = "Rejected: " + application.business_name +
+        ". Please review your details before applying again.";
+    } else {
+      message = "Pending review: " + application.business_name +
+        ". Your application is awaiting administrator review.";
+    }
 
     setApplicationMessage(message);
 
-    $("applicationStatus").classList.remove(
-      "pending",
-      "approved",
-      "rejected"
+    statusElement?.classList.remove(
+      "pending", "approved", "rejected"
     );
 
-    $("applicationStatus").classList.add(
-      "status-label",
-      status
-    );
+    statusElement?.classList.add("status-label", status);
   } catch (error) {
     setApplicationMessage(
-      "Unable to check application status: " +
-      errorText(error),
+      "Unable to check application status: " + errorText(error),
       true
     );
   }
 }
 
 /* SUBMIT PROVIDER APPLICATION */
-$("providerForm").addEventListener("submit", async event => {
-  event.preventDefault();
+const providerForm = $("providerForm");
 
-  if (!currentUser) {
-    setAccountMessage(
-      "Please log in before submitting an application.",
-      true
+if (providerForm) {
+  providerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      setAccountMessage(
+        "Please log in before submitting an application.",
+        true
+      );
+      return;
+    }
+
+    const businessName = $("businessName").value.trim();
+    const phone = $("businessPhone").value.trim();
+    const categoryId = $("providerCategory").value;
+    const location = $("businessLocation").value.trim();
+    const description = $("businessDescription").value.trim();
+    const button = $("applyProviderButton");
+
+    if (!businessName || !phone || !categoryId ||
+        !location || !description) {
+      setAccountMessage(
+        "Please complete all business application fields.",
+        true
+      );
+      return;
+    }
+
+    setButtonLoading(
+      button, true, "Submitting…", "Submit application"
     );
-    return;
-  }
 
-  const businessName = $("businessName").value.trim();
-  const phone = $("businessPhone").value.trim();
-  const categoryId = $("providerCategory").value;
-  const location = $("businessLocation").value.trim();
-  const description = $("businessDescription").value.trim();
-  const button = $("applyProviderButton");
+    try {
+      const client = window.supabaseClient;
 
-  if (
-    !businessName ||
-    !phone ||
-    !categoryId ||
-    !location ||
-    !description
-  ) {
-    setAccountMessage(
-      "Please complete all business application fields.",
-      true
-    );
-    return;
-  }
-
-  setButtonLoading(
-    button,
-    true,
-    "Submitting…",
-    "Submit application"
-  );
-
-  try {
-    const { data: existing, error: checkError } =
-      await supabaseClient
+      const { data: existing, error: checkError } = await client
         .from("provider_applications")
         .select("id, status")
         .eq("user_id", currentUser.id)
         .eq("status", "pending")
         .limit(1);
 
-    if (checkError) throw checkError;
+      if (checkError) throw checkError;
 
-    if (existing && existing.length) {
+      if (existing?.length) {
+        setAccountMessage(
+          "You already have an application awaiting review."
+        );
+
+        await loadMyApplicationStatus(currentUser.id);
+        return;
+      }
+
+      const { error } = await client
+        .from("provider_applications")
+        .insert({
+          user_id: currentUser.id,
+          business_name: businessName,
+          phone,
+          category_id: Number(categoryId),
+          location,
+          description,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
       setAccountMessage(
-        "You already have an application awaiting review."
+        "Your business application was submitted successfully."
       );
 
       await loadMyApplicationStatus(currentUser.id);
-      return;
+
+      providerForm.reset();
+      populateProviderCategories();
+    } catch (error) {
+      setAccountMessage(
+        "Application submission failed: " + errorText(error),
+        true
+      );
+    } finally {
+      setButtonLoading(
+        button, false, "Submitting…", "Submit application"
+      );
     }
+  });
+}
 
-    const { error } = await supabaseClient
-      .from("provider_applications")
-      .insert({
-        user_id: currentUser.id,
-        business_name: businessName,
-        phone,
-        category_id: Number(categoryId),
-        location,
-        description,
-        status: "pending"
-      });
+/* BRAND HOME LINK */
+const brandHome = $("brandHome");
 
-    if (error) throw error;
+if (brandHome) {
+  brandHome.addEventListener("click", event => {
+    event.preventDefault();
 
-    setAccountMessage(
-      "Your business application was submitted successfully."
-    );
+    closeBusinessDetails();
 
-    await loadMyApplicationStatus(currentUser.id);
+    $("categoryPage")?.classList.add("hidden");
+    $("home")?.classList.remove("hidden");
+    $("marketplaceTop")?.classList.remove("hidden");
+    $("account")?.classList.remove("hidden");
 
-    $("providerForm").reset();
-    populateProviderCategories();
-  } catch (error) {
-    setAccountMessage(
-      "Application submission failed: " +
-      errorText(error) +
-      ". Check the provider_applications table permissions and column names.",
-      true
-    );
-  } finally {
-    setButtonLoading(
-      button,
-      false,
-      "Submitting…",
-      "Submit application"
-    );
-  }
-});
-
-
-/* BOTTOM NAVIGATION */
-document.querySelectorAll(".bottom-nav [data-target]").forEach(button => {
-  button.addEventListener("click", () => {
-    const targetId = button.dataset.target;
-    const target = document.getElementById(targetId);
-
-    if (!target) return;
-
-    // Close business details when changing navigation sections.
-    document.getElementById("businessDetails")?.classList.add("hidden");
-    document.getElementById("categoryPage")?.classList.add("hidden");
-
-    document.getElementById("marketplaceTop")?.classList.remove("hidden");
-    document.getElementById("home")?.classList.remove("hidden");
-    document.getElementById("account")?.classList.remove("hidden");
-
-    if (targetId === "marketplaceTop") {
-      document.getElementById("home")?.classList.add("hidden");
-      document.getElementById("account")?.classList.add("hidden");
-    } else if (targetId === "home") {
-      document.getElementById("marketplaceTop")?.classList.add("hidden");
-      document.getElementById("account")?.classList.add("hidden");
-    } else if (targetId === "account") {
-      document.getElementById("marketplaceTop")?.classList.add("hidden");
-      document.getElementById("home")?.classList.add("hidden");
-    }
-
-    document.querySelectorAll(".bottom-nav [data-target]").forEach(item => {
-      item.classList.toggle("active", item === button);
+    document.querySelectorAll(".bottom-nav [data-target]").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.target === "marketplaceTop"
+      );
     });
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
-});
-
-
-/* BRAND HOME LINK */
-$("brandHome").addEventListener("click", event => {
-  event.preventDefault();
-
-  closeBusinessDetails();
-
-  $("categoryPage").classList.add("hidden");
-  $("home").classList.remove("hidden");
-  $("marketplaceTop").classList.remove("hidden");
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-});
+}
 
 /* AUTH SESSION CHANGES */
-supabaseClient.auth.onAuthStateChange((event, session) => {
+window.supabaseClient.auth.onAuthStateChange((event, session) => {
   if (
     event === "SIGNED_IN" ||
     event === "SIGNED_OUT" ||
     event === "USER_UPDATED" ||
-    event === "INITIAL_SESSION"
+    event === "INITIAL_SESSION" ||
+    event === "TOKEN_REFRESHED"
   ) {
+    // Defer Supabase queries until its auth callback has finished.
     Promise.resolve().then(() => refreshAccount());
   }
 });
 
 /* STARTUP */
-loadCategories();
-loadTrendingListings();
 refreshAccount();
