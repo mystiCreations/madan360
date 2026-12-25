@@ -345,3 +345,54 @@ $("providerForm").addEventListener("submit", async event => {
     );
   }
 });
+/* BOTTOM NAVIGATION */
+document.querySelectorAll(".bottom-nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    const targetId = button.dataset.target;
+
+    if (!$("businessDetails").classList.contains("hidden")) {
+      closeBusinessDetails();
+    }
+
+    if (targetId === "home") {
+      $("categoryPage").classList.add("hidden");
+      $("home").classList.remove("hidden");
+    }
+
+    document.querySelectorAll(".bottom-nav button").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    const target = $(targetId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+
+$("brandHome").addEventListener("click", event => {
+  event.preventDefault();
+  closeBusinessDetails();
+  $("categoryPage").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  $("marketplaceTop").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* AUTH SESSION CHANGES */
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (
+    event === "SIGNED_IN" ||
+    event === "SIGNED_OUT" ||
+    event === "USER_UPDATED" ||
+    event === "INITIAL_SESSION"
+  ) {
+    Promise.resolve().then(() => refreshAccount());
+  }
+});
+
+/* STARTUP */
+loadProviderCategories();
+loadCategories();
+loadTrendingListings();
+refreshAccount();
