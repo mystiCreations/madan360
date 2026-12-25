@@ -571,3 +571,32 @@ if (document.readyState === "loading") {
 } else {
   startMarketplace();
 }
+/* MAIN BOTTOM NAVIGATION */
+document.querySelectorAll(".bottom-nav button[data-target]").forEach(button => {
+  button.addEventListener("click", function () {
+    const targetId = this.dataset.target;
+
+    const marketplace = document.getElementById("marketplaceTop");
+    const categories = document.getElementById("home");
+    const account = document.getElementById("account");
+    const categoryPage = document.getElementById("categoryPage");
+    const details = document.getElementById("businessDetails");
+
+    // Hide secondary views first.
+    categoryPage?.classList.add("hidden");
+    details?.classList.add("hidden");
+
+    // Show the selected main section only.
+    marketplace?.classList.toggle("hidden", targetId !== "marketplaceTop");
+    categories?.classList.toggle("hidden", targetId !== "home");
+    account?.classList.toggle("hidden", targetId !== "account");
+
+    // Update selected navigation button.
+    document.querySelectorAll(".bottom-nav button[data-target]")
+      .forEach(navButton => {
+        navButton.classList.toggle("active", navButton === this);
+      });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
