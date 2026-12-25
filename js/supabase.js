@@ -1,6 +1,11 @@
 
-/*
- * Madan 360 — Supabase client
- * Existing configuration will be moved here
- * during the code separation stage.
- */
+"use strict";
+
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://ioxhxabwaiosiwijtjma.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
