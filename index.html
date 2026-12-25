@@ -310,6 +310,21 @@
             <h3>Add a service</h3>
 
             <form id="listingForm">
+              
+<div class="form-field">
+  <label for="listingType">What do you want to list?</label>
+  <select id="listingType" name="listingType" required>
+    <option value="service">Service</option>
+    <option value="product">Product for sale</option>
+    <option value="vehicle">Vehicle / Taxi</option>
+    <option value="property">Room / Property</option>
+    <option value="rental">Item / Equipment for rent</option>
+    <option value="job">Job / Labour</option>
+  </select>
+</div>
+
+<div id="listingDynamicFields"></div>
+
               <div class="dashboard-field">
                 <label for="listingTitle">Service name</label>
                 <input class="field" id="listingTitle" type="text"
