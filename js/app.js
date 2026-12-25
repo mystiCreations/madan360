@@ -416,6 +416,27 @@ if (categoryName) {
 
   card.appendChild(badge);
 }
+     const listingTypeLabels = {
+  service: "🛠️ Service",
+  product: "🛍️ Product",
+  rental: "🏠 Rental"
+};
+
+const listingType = String(
+  listing.listing_type || "service"
+).toLowerCase();
+
+const typeLabel = listingTypeLabels[listingType];
+
+if (typeLabel) {
+  card.appendChild(
+    makeElement(
+      "span",
+      typeLabel,
+      "listing-type-badge"
+    )
+  );
+}
     card.appendChild(
       makeElement(
         "div",
