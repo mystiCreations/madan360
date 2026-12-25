@@ -617,7 +617,7 @@ if (listingForm) {
         location,
         contact_phone: phone || currentProfile?.phone || null,
         listing_type: "service",
-        status: "pending"
+        status: "active"
       };
 
       const { error: insertError } = await window.supabaseClient
