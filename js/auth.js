@@ -541,6 +541,100 @@ if (providerApplicationForm) {
   });
 }
 
+/* ---------- UNIVERSAL LISTING FIELDS ---------- */
+
+const listingTypeSelect = accountElement("listingType");
+const listingDynamicFields = accountElement("listingDynamicFields");
+
+function renderListingTypeFields() {
+  if (!listingTypeSelect || !listingDynamicFields) return;
+
+  const type = listingTypeSelect.value;
+
+  const fields = {
+    service: [],
+    product: [
+      ["quantity", "Stock quantity", "number"],
+      ["condition", "Product condition", "text"]
+    ],
+    vehicle: [
+      ["vehicle_type", "Vehicle type", "text"],
+      ["capacity", "Passenger capacity", "number"]
+    ],
+    property: [
+      ["property_type", "Property type", "text"],
+      ["bedrooms", "Number of bedrooms", "number"],
+      ["facilities", "Facilities", "text"]
+    ],
+    rental: [
+      ["item_condition", "Item condition", "text"],
+      ["deposit", "Security deposit (₹)", "number"]
+    ],
+    job: [
+      ["work_type", "Type of work", "text"],
+      ["experience", "Experience required", "text"]
+    ]
+  };
+
+  listingDynamicFields.replaceChildren();
+
+  (fields[type] || []).forEach(([name, labelText, inputType]) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-field";
+
+    const label = document.createElement("label");
+    label.htmlFor = "detail_" + name;
+    label.textContent = labelText;
+
+    const input = document.createElement("input");
+    input.id = "detail_" + name;
+    input.name = name;
+    input.type = inputType;
+    input.dataset.listingDetail = name;
+    input.placeholder = labelText;
+
+    if (inputType === "number") {
+      input.min = "0";
+    }
+
+    wrapper.append(label, input);
+    listingDynamicFields.appendChild(wrapper);
+  });
+
+  const priceUnitWrapper = document.createElement("div");
+  priceUnitWrapper.className = "form-field";
+
+  const priceUnitLabel = document.createElement("label");
+  priceUnitLabel.htmlFor = "listingPriceUnit";
+  priceUnitLabel.textContent = "Price charged";
+
+  const priceUnit = document.createElement("select");
+  priceUnit.id = "listingPriceUnit";
+  priceUnit.name = "price_unit";
+
+  [
+    ["fixed", "Fixed price"],
+    ["per_item", "Per item"],
+    ["per_hour", "Per hour"],
+    ["per_day", "Per day"],
+    ["per_month", "Per month"],
+    ["per_trip", "Per trip"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    priceUnit.appendChild(option);
+  });
+
+  priceUnitWrapper.append(priceUnitLabel, priceUnit);
+  listingDynamicFields.appendChild(priceUnitWrapper);
+}
+
+if (listingTypeSelect) {
+  listingTypeSelect.addEventListener("change", renderListingTypeFields);
+  renderListingTypeFields();
+}
+
 /* ---------- PUBLISH SERVICE IMMEDIATELY ---------- */
 
 const listingForm = accountElement("listingForm");
