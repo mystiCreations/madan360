@@ -15,8 +15,6 @@ function showSignupForm() {
   setAuthMessage("");
 }
 
-$("showLoginTab").addEventListener("click", showLoginForm);
-$("showSignupTab").addEventListener("click", showSignupForm);
 
 async function refreshAccount() {
   if (authRequestInProgress) return;
