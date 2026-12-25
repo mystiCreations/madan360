@@ -1676,3 +1676,70 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* MADAN 360 — FLAT BUSINESS DASHBOARD */
+
+#providerDashboard {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 0 !important;
+}
+
+/* Business dashboard heading */
+#providerDashboard > .dashboard-overview {
+  padding: 4px 0 12px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Add a service and My Services */
+#providerDashboard > .dashboard-section {
+  width: 100%;
+  min-width: 0;
+  padding: 16px 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid #e5e7eb !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep headings compact */
+#providerDashboard > .dashboard-overview h3,
+#providerDashboard > .dashboard-section h3 {
+  margin: 0 0 10px !important;
+}
+
+/* Remove unnecessary form wrapper spacing */
+#listingForm {
+  width: 100%;
+  max-width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Prevent narrow or overflowing fields */
+#listingForm .form-field,
+#listingForm .dashboard-field {
+  min-width: 0;
+}
+
+#listingForm input,
+#listingForm select,
+#listingForm textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Phone layout */
+@media (max-width: 600px) {
+  #providerDashboard > .dashboard-section {
+    padding: 12px 0 !important;
+  }
+}
