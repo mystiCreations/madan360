@@ -402,7 +402,20 @@ function renderListingCards(listings, container, source) {
     );
 
     card.appendChild(title);
+const categoryName = allCategories.find(
+  category =>
+    String(category.id) === String(listing.category_id)
+)?.name;
 
+if (categoryName) {
+  const badge = makeElement(
+    "span",
+    categoryIcon(listing.category_id) + " " + categoryName,
+    "listing-category-badge"
+  );
+
+  card.appendChild(badge);
+}
     card.appendChild(
       makeElement(
         "div",
