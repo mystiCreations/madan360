@@ -670,3 +670,201 @@ footer{
     font-size: 18px;
   }
 }
+
+/* =========================================
+   MADAN 360 — LISTING DASHBOARD & EDIT STYLES
+   ========================================= */
+
+.dashboard-listing-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 16px 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-listing-card h3 {
+  margin: 0 0 10px;
+  color: #172554;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.dashboard-listing-card p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 6px 0;
+}
+
+.dashboard-listing-card button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.dashboard-listing-card button:active {
+  transform: scale(0.97);
+}
+
+.listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.listing-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.listing-edit-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+}
+
+.listing-edit-form .form-field label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.listing-edit-form input,
+.listing-edit-form textarea,
+.listing-edit-form select,
+#listingDynamicFields input,
+#listingDynamicFields textarea,
+#listingDynamicFields select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.listing-edit-form textarea,
+#listingDynamicFields textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.listing-edit-form input:focus,
+.listing-edit-form textarea:focus,
+.listing-edit-form select:focus,
+#listingDynamicFields input:focus,
+#listingDynamicFields select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.listing-edit-form .form-field.full-width,
+.listing-edit-form > .full-width {
+  grid-column: 1 / -1;
+}
+
+.listing-edit-form button[type="submit"],
+.listing-edit-form .primary-button {
+  background: #166534;
+  color: #ffffff;
+}
+
+.listing-edit-form .secondary-button {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.dashboard-listing-card button.danger-button {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.dashboard-listing-card button.success-button {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.dashboard-listing-card button.primary-button {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+#listingDynamicFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+#listingDynamicFields .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#listingDynamicFields label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#myListingsMessage {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .dashboard-listing-card {
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  .listing-edit-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 13px;
+  }
+
+  #listingDynamicFields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .listing-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dashboard-listing-card button {
+    width: 100%;
+    padding: 10px 8px;
+  }
+}
