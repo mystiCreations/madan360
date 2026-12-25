@@ -196,7 +196,31 @@ async function loadMyApplicationStatus(userId) {
 
       return;
     }
+const application = data[0];
+const providerForm = $("providerForm");
 
+if (application.status === "approved") {
+  if (providerForm) {
+    providerForm.classList.add("hidden");
+  }
+
+  $("accountRoleDisplay").textContent =
+    "APPROVED BUSINESS · " + (currentUser?.email || "");
+
+  setApplicationMessage(
+    "Approved! Your business application has been accepted. " +
+    "Business listing management will be available here."
+  );
+
+  statusElement?.classList.remove("pending", "rejected");
+  statusElement?.classList.add("approved");
+
+  return;
+}
+
+if (providerForm) {
+  providerForm.classList.remove("hidden");
+}
     const application = data[0];
     const status = String(application.status || "pending").toLowerCase();
 
