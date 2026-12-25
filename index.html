@@ -752,9 +752,10 @@ function renderCategories() {
     const button = makeElement("button", "", "category-card");
     button.type = "button";
 
-    button.appendChild(
-      makeElement("span", category.icon || "🏪", "category-icon")
-    );
+    
+button.appendChild(
+  makeElement("span", categoryIcon(category.id), "category-icon")
+);
 
     button.appendChild(
       makeElement("span", category.name || "Services", "category-name")
