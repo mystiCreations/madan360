@@ -113,74 +113,108 @@
       </div>
     </div>
 
-    <div id="signedOut" class="panel">
-      
-<div class="auth-tabs">
-  <a id="showLoginTab" class="primary-button"
-     href="./login.html"
-     style="display:inline-block;text-align:center;text-decoration:none">
-    Log in
-  </a>
-  <a id="showSignupTab" class="secondary-button"
-     href="./signup.html"
-     style="display:inline-block;text-align:center;text-decoration:none">
-    Create account
-  </a>
-</div>
-
-
-      <div id="signedIn" class="panel hidden">
-      <div class="account-info">
-        <strong id="accountInfo">Your account</strong>
-        <span id="accountRoleDisplay">Madan 360 member</span>
-      </div>
-
-      <div id="providerArea">
-        <h3>Register your business</h3>
-        <p class="panel-description">Submit your business details for administrator review. Your application status will appear here.</p>
-        <div id="applicationStatus" class="status-message" role="status" aria-live="polite">Checking your application…</div>
-
-        <form id="providerForm">
-          <div class="form-group">
-            <label for="businessName">Business or service name</label>
-            <input class="field" id="businessName" type="text" maxlength="150" required>
-          </div>
-          <div class="form-grid two-columns" style="margin-top:12px">
-            <div class="form-group">
-              <label for="businessPhone">Business phone</label>
-              <input class="field" id="businessPhone" type="tel" maxlength="20" required>
-            </div>
-            <div class="form-group">
-              <label for="providerCategory">Category</label>
-              <select class="field" id="providerCategory" required>
-                <option value="">Select a category</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group" style="margin-top:12px">
-            <label for="businessLocation">Business location</label>
-            <input class="field" id="businessLocation" type="text" maxlength="200" placeholder="e.g. Pinjoora, Shopian" required>
-          </div>
-          <div class="form-group" style="margin-top:12px">
-            <label for="businessDescription">Describe your business or service</label>
-            <textarea class="field" id="businessDescription" maxlength="1500" placeholder="Explain what you offer…" required></textarea>
-          </div>
-          <div class="form-actions">
-            <button id="applyProviderButton" class="primary-button" type="submit">Submit application</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="adminNotice" class="status-message hidden">
-        Administrator account active. Manage applications on the separate admin page.
-      </div>
-
-      <div class="form-actions">
-        <button id="logoutButton" class="danger-button" type="button">Log out</button>
-      </div>
-      <div id="accountMessage" class="status-message" role="status" aria-live="polite"></div>
+    
+<section class="section" id="account">
+  <div class="section-heading">
+    <div>
+      <h2>Your account</h2>
+      <p>Sign in to manage your account or offer a service.</p>
     </div>
-  </section>
+  </div>
+
+  <div id="signedOut" class="panel">
+    <div class="auth-tabs">
+      <a class="primary-button"
+         href="./login.html"
+         style="display:inline-block;text-align:center;text-decoration:none">
+        Log in
+      </a>
+
+      <a class="secondary-button"
+         href="./signup.html"
+         style="display:inline-block;text-align:center;text-decoration:none">
+        Create account
+      </a>
+    </div>
+  </div>
+
+  <div id="signedIn" class="panel hidden">
+    <div class="account-info">
+      <strong id="accountInfo">Your account</strong>
+      <span id="accountRoleDisplay">Madan 360 member</span>
+    </div>
+
+    <div id="providerArea">
+      <h3>Register your business</h3>
+      <p class="panel-description">
+        Submit your business details for administrator review.
+        Your application status will appear here.
+      </p>
+
+      <div id="applicationStatus" class="status-message"
+           role="status" aria-live="polite">
+        Checking your application…
+      </div>
+
+      <form id="providerForm">
+        <div class="form-group">
+          <label for="businessName">Business or service name</label>
+          <input class="field" id="businessName" type="text"
+                 maxlength="150" required>
+        </div>
+
+        <div class="form-grid two-columns" style="margin-top:12px">
+          <div class="form-group">
+            <label for="businessPhone">Business phone</label>
+            <input class="field" id="businessPhone" type="tel"
+                   maxlength="20" required>
+          </div>
+
+          <div class="form-group">
+            <label for="providerCategory">Category</label>
+            <select class="field" id="providerCategory" required>
+              <option value="">Select a category</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:12px">
+          <label for="businessLocation">Business location</label>
+          <input class="field" id="businessLocation" type="text"
+                 maxlength="200" placeholder="e.g. Pinjoora, Shopian"
+                 required>
+        </div>
+
+        <div class="form-group" style="margin-top:12px">
+          <label for="businessDescription">
+            Describe your business or service
+          </label>
+          <textarea class="field" id="businessDescription"
+                    maxlength="1500"
+                    placeholder="Explain what you offer…" required></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button id="applyProviderButton" class="primary-button"
+                  type="submit">Submit application</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="adminNotice" class="status-message hidden">
+      Administrator account active. Manage applications on the separate admin page.
+    </div>
+
+    <div class="form-actions">
+      <button id="logoutButton" class="danger-button" type="button">
+        Log out
+      </button>
+    </div>
+
+    <div id="accountMessage" class="status-message"
+         role="status" aria-live="polite"></div>
+  </div>
+</section>
 
   <footer>
     <strong>Madan 360</strong> · One App. Everything.
