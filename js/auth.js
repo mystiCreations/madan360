@@ -339,97 +339,101 @@ async function loadMyApplicationStatus(userId) {
 
 /* ---------- LOAD BUSINESS LISTINGS ---------- */
 
-async function loadMyListings(userId) {
-  const container = accountElement("myListings");
-  if (!container) return;
 
-  container.replaceChildren();
+/* ---------- UNIVERSAL LISTING FIELDS ---------- */
 
-  const loading = document.createElement("div");
-  loading.className = "empty-state";
-  loading.textContent = "Loading your services…";
-  container.appendChild(loading);
+const listingTypeSelect = accountElement("listingType");
+const listingDynamicFields = accountElement("listingDynamicFields");
 
-  try {
-    const { data, error } = await window.supabaseClient
-      .from("listings")
-      .select(
-        "id, title, description, price, location, status, created_at, listing_type"
-      )
-      .eq("owner_id", userId)
-      .order("created_at", { ascending: false });
+function renderListingTypeFields() {
+  if (!listingTypeSelect || !listingDynamicFields) return;
 
-    if (error) throw error;
+  const type = listingTypeSelect.value;
 
-    container.replaceChildren();
+  const fields = {
+    service: [],
+    product: [
+      ["quantity", "Stock quantity", "number"],
+      ["condition", "Product condition", "text"]
+    ],
+    vehicle: [
+      ["vehicle_type", "Vehicle type", "text"],
+      ["capacity", "Passenger capacity", "number"]
+    ],
+    property: [
+      ["property_type", "Property type", "text"],
+      ["bedrooms", "Number of bedrooms", "number"],
+      ["facilities", "Facilities", "text"]
+    ],
+    rental: [
+      ["item_condition", "Item condition", "text"],
+      ["deposit", "Security deposit (₹)", "number"]
+    ],
+    job: [
+      ["work_type", "Type of work", "text"],
+      ["experience", "Experience required", "text"]
+    ]
+  };
 
-    if (!data || data.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "You haven't published any services yet.";
-      container.appendChild(empty);
+  listingDynamicFields.replaceChildren();
 
-      accountMessage("myListingsMessage", "");
-      return;
+  (fields[type] || []).forEach(([name, labelText, inputType]) => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "form-field";
+
+    const label = document.createElement("label");
+    label.htmlFor = "detail_" + name;
+    label.textContent = labelText;
+
+    const input = document.createElement("input");
+    input.id = "detail_" + name;
+    input.name = name;
+    input.type = inputType;
+    input.dataset.listingDetail = name;
+    input.placeholder = labelText;
+
+    if (inputType === "number") {
+      input.min = "0";
     }
 
-    data.forEach(listing => {
-      const card = document.createElement("article");
-      card.className = "dashboard-listing-card";
+    wrapper.append(label, input);
+    listingDynamicFields.appendChild(wrapper);
+  });
 
-      const title = document.createElement("h4");
-      title.textContent = listing.title || "Untitled service";
-      card.appendChild(title);
+  const priceUnitWrapper = document.createElement("div");
+  priceUnitWrapper.className = "form-field";
 
-      const description = document.createElement("p");
-      description.textContent =
-        listing.description || "No description provided.";
-      card.appendChild(description);
+  const priceUnitLabel = document.createElement("label");
+  priceUnitLabel.htmlFor = "listingPriceUnit";
+  priceUnitLabel.textContent = "Price charged";
 
-      const location = document.createElement("p");
-      location.textContent =
-        "Location: " + (listing.location || "Not specified");
-      card.appendChild(location);
+  const priceUnit = document.createElement("select");
+  priceUnit.id = "listingPriceUnit";
+  priceUnit.name = "price_unit";
 
-      const price = document.createElement("p");
-      price.textContent = "Price: " + accountFormatPrice(listing.price);
-      card.appendChild(price);
+  [
+    ["fixed", "Fixed price"],
+    ["per_item", "Per item"],
+    ["per_hour", "Per hour"],
+    ["per_day", "Per day"],
+    ["per_month", "Per month"],
+    ["per_trip", "Per trip"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    priceUnit.appendChild(option);
+  });
 
-      const status = document.createElement("span");
-      status.className = "listing-status";
-      status.classList.add(
-        String(listing.status || "pending").toLowerCase()
-      );
-      status.textContent =
-        "Status: " + accountEscapeStatus(listing.status || "pending");
-      card.appendChild(status);
-
-      container.appendChild(card);
-    });
-
-    accountMessage(
-      "myListingsMessage",
-      "You have " + data.length + " service listing(s)."
-    );
-
-  } catch (error) {
-    console.error("Loading provider listings failed:", error);
-
-    container.replaceChildren();
-
-    const message = document.createElement("div");
-    message.className = "empty-state";
-    message.textContent = "Unable to load your listings.";
-    container.appendChild(message);
-
-    accountMessage(
-      "myListingsMessage",
-      "Unable to load listings: " +
-      (error.message || String(error)),
-      true
-    );
-  }
+  priceUnitWrapper.append(priceUnitLabel, priceUnit);
+  listingDynamicFields.appendChild(priceUnitWrapper);
 }
+
+if (listingTypeSelect) {
+  listingTypeSelect.addEventListener("change", renderListingTypeFields);
+  renderListingTypeFields();
+}
+
 
 /* ---------- SUBMIT BUSINESS APPLICATION ---------- */
 
