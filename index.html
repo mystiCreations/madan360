@@ -1311,7 +1311,7 @@ function formatDate(value) {
 }
 
 function renderApplications(applications) {
-  applicationList.replaceChildren();
+  
 
   if (!applications.length) {
     applicationList.appendChild(
@@ -1421,7 +1421,7 @@ async function loadApplications() {
 
   if (authError || !user) {
     setAdminMessage("Please log in with your admin account.");
-    applicationList.replaceChildren();
+    
     return;
   }
 
@@ -1434,7 +1434,7 @@ async function loadApplications() {
   if (profileError || !profile || profile.role !== "admin") {
     adminDashboard.classList.add("hidden");
     setAdminMessage("Administrator access is required.");
-    applicationList.replaceChildren();
+    
     return;
   }
 
