@@ -348,7 +348,6 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 /* STARTUP */
-loadProviderCategories();
 loadCategories();
 loadTrendingListings();
 refreshAccount();
