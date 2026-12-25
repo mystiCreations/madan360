@@ -1426,19 +1426,27 @@ async function loadTrendingListings() {
   renderTrendingListings();
 }
 
+
 function renderTrendingListings() {
   const container = document.getElementById("trendingListings");
+
   const query = document.getElementById("marketSearch")
     .value.trim().toLowerCase();
+
   const location = document.getElementById("locationSelect").value;
 
   const filtered = marketplaceListings.filter(item => {
     const text = [
-      item.title, item.description, item.location
+      item.title,
+      item.description,
+      item.location
     ].join(" ").toLowerCase();
 
-    const matchesSearch = !query || text.includes(query);
-    const itemLocation = (item.location || "").toLowerCase();
+    const matchesSearch =
+      !query || text.includes(query);
+
+    const itemLocation =
+      (item.location || "").toLowerCase();
 
     const matchesLocation =
       location === "all" ||
@@ -1453,7 +1461,7 @@ function renderTrendingListings() {
     container.appendChild(
       makeElement(
         "p",
-        "No matching active listings found. Try another search or location.",
+        "No matching businesses found. Try another search or location.",
         "muted"
       )
     );
@@ -1463,28 +1471,67 @@ function renderTrendingListings() {
   filtered.forEach(item => {
     const card = makeElement("article", null, "trending-card");
 
-    card.appendChild(makeElement("h3", item.title || "Local service"));
-    card.appendChild(
-      makeElement("p", item.location || "Location not specified")
+    const title = makeElement(
+      "h3",
+      item.title || "Local business"
     );
+
+    const place = makeElement(
+      "p",
+      "📍 " + (item.location || "Location not specified")
+    );
+
+    const price = makeElement(
+      "p",
+      item.price == null || item.price === ""
+        ? "Contact for pricing"
+        : "₹" + item.price,
+      "trending-price"
+    );
+
+    card.appendChild(title);
+    card.appendChild(place);
 
     if (item.description) {
-      card.appendChild(
-        makeElement("p", item.description)
+      const description = makeElement(
+        "p",
+        item.description
       );
+
+      card.appendChild(description);
     }
 
-    card.appendChild(
-      makeElement(
-        "p",
-        item.price == null ? "Price on request" : "₹" + item.price,
-        "trending-price"
-      )
+    card.appendChild(price);
+
+    const detailsButton = makeElement(
+      "button",
+      "View details"
     );
 
+    detailsButton.type = "button";
+    detailsButton.className = "listing-details-button";
+
+    detailsButton.addEventListener("click", () => {
+      alert(
+        (item.title || "Local business") +
+        "\n\nLocation: " +
+        (item.location || "Not specified") +
+        "\n\nDescription: " +
+        (item.description || "No description provided") +
+        "\n\nPrice: " +
+        (
+          item.price == null || item.price === ""
+            ? "Contact for pricing"
+            : "₹" + item.price
+        )
+      );
+    });
+
+    card.appendChild(detailsButton);
     container.appendChild(card);
   });
 }
+
 
 document.getElementById("marketSearch")
   .addEventListener("input", renderTrendingListings);
