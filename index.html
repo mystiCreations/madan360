@@ -214,6 +214,29 @@ footer {
   <button id="logoutButton" class="back" type="button">Log Out</button>
 </div>
 
+<!-- MADAN 360 ADMIN DASHBOARD -->
+<section id="adminDashboard" class="hidden"
+  style="background:white;padding:16px;border-radius:14px;margin:18px 0;border:1px solid #ddd">
+
+  <h2 style="margin-top:0">Admin Dashboard</h2>
+  <p>Manage provider applications on Madan 360.</p>
+
+  <button id="refreshApplications" class="back" type="button">
+    Refresh Applications
+  </button>
+
+  <p id="adminMessage" role="status" aria-live="polite"></p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="back" type="button" data-app-filter="pending">Pending</button>
+    <button class="back" type="button" data-app-filter="approved">Approved</button>
+    <button class="back" type="button" data-app-filter="rejected">Rejected</button>
+    <button class="back" type="button" data-app-filter="all">All</button>
+  </div>
+
+  <div id="applicationList"></div>
+</section>
+
 
   <p id="authMessage" role="status" aria-live="polite"></p>
 </section>
