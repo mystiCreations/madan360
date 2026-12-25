@@ -212,9 +212,7 @@ $("logoutButton").addEventListener("click", async () => {
     currentProfile = null;
     $("signedIn").classList.add("hidden");
     $("signedOut").classList.remove("hidden");
-    showLoginForm();
-    setAccountMessage("");
-    setAuthMessage("You have been logged out.");
+    window.location.href = "./login.html";
   } catch (error) {
     setAccountMessage(
       "Unable to log out: " + errorText(error),
