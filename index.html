@@ -1472,8 +1472,7 @@ async function loadTrendingListings() {
 
   const { data, error } = await supabaseClient
     .from("listings")
-    .select("id, title, description, price, location, status")
-    .eq("status", "active")
+    .select("id, title, description, price, location, status, contact_phone") .eq("status", "active")
     .limit(50);
 
   if (error) {
