@@ -987,7 +987,7 @@ async function refreshAccount() {
   if (!user) {
     signedOut.classList.remove("hidden");
     signedIn.classList.add("hidden");
-    adminDashboard.classList.add("hidden");
+    
     applicationList.replaceChildren();
     return;
   }
