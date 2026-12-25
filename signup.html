@@ -8,10 +8,10 @@
   <title>Create Account — Madan 360</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body>
-  <header>
+<body class="auth-page">
+  <header class="auth-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./index.html" aria-label="Madan 360 home">
         <span class="brand-icon">🍎</span>
         <span>Madan <span>360</span></span>
       </a>
@@ -19,21 +19,25 @@
     </div>
   </header>
 
-  <main class="container">
-    <section class="panel" style="max-width:460px;margin:35px auto;padding:24px">
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-eyebrow">🍎 JOIN MADAN 360</div>
       <h1>Create your account</h1>
-      <p>Join Madan 360 to discover local services.</p>
+      <p class="auth-description">
+        Join your local marketplace to discover services and connect with providers.
+      </p>
 
-      <div id="signupMessage" role="status" aria-live="polite"></div>
+      <div id="signupMessage" class="auth-message" role="status"
+        aria-live="polite" hidden></div>
 
-      <form id="signupPageForm">
+      <form id="signupPageForm" class="auth-form">
         <label for="fullName">Full name</label>
         <input id="fullName" type="text" autocomplete="name"
-          placeholder="Your full name" required>
+          placeholder="Enter your full name" required>
 
         <label for="phone">Phone number</label>
         <input id="phone" type="tel" autocomplete="tel"
-          placeholder="Your phone number" required>
+          placeholder="Enter your phone number" required>
 
         <label for="signupEmail">Email address</label>
         <input id="signupEmail" type="email" autocomplete="email"
@@ -44,22 +48,26 @@
           autocomplete="new-password" minlength="6"
           placeholder="At least 6 characters" required>
 
-        <label for="accountRole">Account type</label>
+        <label for="accountRole">I want to</label>
         <select id="accountRole" required>
-          <option value="customer">Customer</option>
-          <option value="provider">Service provider</option>
+          <option value="customer">Find local services</option>
+          <option value="provider">Offer my services</option>
         </select>
 
-        <button id="signupSubmit" class="primary-button"
-          type="submit" style="width:100%;margin-top:18px">
-          Create account
+        <button id="signupSubmit" class="auth-submit" type="submit">
+          Create my account
         </button>
       </form>
 
-      <p style="margin-top:20px">
-        Already registered? <a href="./login.html">Log in</a>
+      <p class="auth-footer">
+        Already have an account? <a href="./login.html">Log in</a>
       </p>
-      <p><a href="./index.html">← Back to marketplace</a></p>
+
+      <div class="auth-trust">
+        Your account details are submitted securely through Supabase.
+      </div>
+
+      <a class="auth-back" href="./index.html">← Back to marketplace</a>
     </section>
   </main>
 
@@ -76,9 +84,9 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-
       button.disabled = true;
       button.textContent = "Creating account…";
+      message.hidden = true;
       message.textContent = "";
 
       try {
@@ -98,16 +106,19 @@
 
         if (data.session) {
           message.textContent = "Account created successfully. Opening Madan 360…";
+          message.hidden = false;
           window.location.href = "./index.html";
         } else {
           message.textContent =
             "Account created. Check your email and confirm your address before logging in.";
+          message.hidden = false;
         }
       } catch (error) {
         message.textContent = error.message || "Unable to create account.";
+        message.hidden = false;
       } finally {
         button.disabled = false;
-        button.textContent = "Create account";
+        button.textContent = "Create my account";
       }
     });
   </script>
