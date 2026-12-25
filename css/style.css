@@ -1287,3 +1287,235 @@ a:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* MADAN 360 — FLAT, SPACIOUS PROVIDER DASHBOARD */
+
+/* Remove the unnecessary nested-card appearance */
+#account #signedIn {
+  padding: 20px;
+}
+
+#account #providerArea {
+  min-width: 0;
+}
+
+#account #providerDashboard {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Turn the dashboard title into a simple heading */
+#providerDashboard > .dashboard-panel:first-child {
+  margin: 0 0 20px;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#providerDashboard > .dashboard-panel:first-child h3 {
+  margin: 0 0 5px;
+  font-size: 24px;
+  color: var(--text);
+}
+
+.dashboard-description {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Arrange Add a service and My services side by side */
+#providerDashboard:not(.hidden) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+#providerDashboard > .dashboard-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(23, 57, 39, .04);
+}
+
+#providerDashboard > .dashboard-panel:nth-child(2),
+#providerDashboard > .dashboard-panel:nth-child(3) {
+  min-width: 0;
+}
+
+#providerDashboard > .dashboard-panel:nth-child(2) h3,
+#providerDashboard > .dashboard-panel:nth-child(3) h3 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+/* Properly style the listing type and dynamic fields */
+#listingForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+#listingForm .dashboard-field {
+  min-width: 0;
+  margin: 0;
+}
+
+#listingForm .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#listingForm .dashboard-field label,
+#listingForm .form-field label {
+  display: block;
+  margin: 0;
+  color: #33483b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#listingForm input,
+#listingForm select,
+#listingForm textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid #d5e0d9;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+}
+
+#listingForm textarea {
+  min-height: 100px;
+}
+
+#listingForm input:focus,
+#listingForm select:focus,
+#listingForm textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(8, 127, 91, .1);
+}
+
+/* Compact dynamic fields */
+#listingDynamicFields {
+  margin: 0;
+  gap: 12px;
+}
+
+#listingForm .dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+#listingForm .dashboard-grid > div {
+  min-width: 0;
+}
+
+/* Publish button */
+#listingForm .dashboard-actions {
+  margin: 0;
+}
+
+#publishListingButton {
+  width: 100%;
+  min-height: 48px;
+}
+
+/* Services should use the available panel width */
+#myListings {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+#myListings .dashboard-listing-card {
+  min-width: 0;
+  margin: 0;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+#myListings .listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#myListings .listing-actions button {
+  flex: 1 1 90px;
+  min-width: 0;
+}
+
+/* Wider desktop dashboard */
+@media (min-width: 850px) {
+  #account #signedIn {
+    padding: 28px;
+  }
+
+  #providerDashboard:not(.hidden) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 20px;
+  }
+
+  #providerDashboard > .dashboard-panel:first-child {
+    grid-column: 1 / -1;
+  }
+
+  #providerDashboard > .dashboard-panel:nth-child(2),
+  #providerDashboard > .dashboard-panel:nth-child(3) {
+    grid-column: auto;
+  }
+
+  #myListings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile: no narrow columns or squeezed form fields */
+@media (max-width: 599px) {
+  #account #signedIn {
+    padding: 14px;
+  }
+
+  #providerDashboard > .dashboard-panel {
+    padding: 15px;
+  }
+
+  #listingForm .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  #listingDynamicFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #myListings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #providerDashboard > .dashboard-panel:first-child h3 {
+    font-size: 22px;
+  }
+}
