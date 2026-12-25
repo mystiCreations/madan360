@@ -3,10 +3,10 @@
 
 /* =========================================================
    MADAN 360 — ACCOUNT & PROVIDER DASHBOARD
-   Uses shared variables and helpers from js/app.js
+   Business registration requires admin approval.
+   Approved businesses can publish services immediately.
+   Uses shared variables and helpers from js/app.js.
 ========================================================= */
-
-const accountClient = window.supabaseClient;
 
 /* ---------- HELPERS ---------- */
 
@@ -43,6 +43,7 @@ function accountClearStatusClasses(element) {
     "pending",
     "approved",
     "rejected",
+    "active",
     "success",
     "error"
   );
@@ -69,11 +70,7 @@ async function populateListingCategories() {
   if (!select) return;
 
   if (!Array.isArray(allCategories) || allCategories.length === 0) {
-    try {
-      await loadCategories();
-    } catch (error) {
-      console.error("Unable to load listing categories:", error);
-    }
+    await loadCategories();
   }
 
   const previousValue = select.value;
@@ -129,14 +126,12 @@ async function refreshAccount() {
 
       signedOut?.classList.remove("hidden");
       signedIn?.classList.add("hidden");
-
       return;
     }
 
     signedOut?.classList.add("hidden");
     signedIn?.classList.remove("hidden");
 
-    /* LOAD PROFILE */
     const { data: profile, error: profileError } = await client
       .from("profiles")
       .select("id, full_name, phone, role")
@@ -148,6 +143,7 @@ async function refreshAccount() {
     currentProfile = profile;
 
     /* CREATE MISSING PROFILE */
+
     if (!currentProfile) {
       const metadata = currentUser.user_metadata || {};
 
@@ -155,9 +151,7 @@ async function refreshAccount() {
         id: currentUser.id,
         full_name: metadata.full_name || "",
         phone: metadata.phone || "",
-        role: metadata.requested_role === "provider"
-          ? "provider"
-          : "customer"
+        role: "customer"
       };
 
       const { data: insertedProfile, error: insertError } = await client
@@ -168,7 +162,7 @@ async function refreshAccount() {
 
       if (insertError) {
         throw new Error(
-          "Your account is signed in, but its profile could not be loaded: " +
+          "Your account profile could not be created: " +
           insertError.message
         );
       }
@@ -182,9 +176,8 @@ async function refreshAccount() {
       currentUser.email ||
       "Madan 360 member";
 
-    if (accountElement("accountInfo")) {
-      accountElement("accountInfo").textContent = displayName;
-    }
+    const accountInfo = accountElement("accountInfo");
+    if (accountInfo) accountInfo.textContent = displayName;
 
     const isAdmin = currentProfile.role === "admin";
 
@@ -195,8 +188,11 @@ async function refreshAccount() {
       accountElement("providerApplicationArea")?.classList.add("hidden");
       accountElement("providerDashboard")?.classList.add("hidden");
 
-      accountElement("accountRoleDisplay").textContent =
-        "ADMIN ACCOUNT · " + (currentUser.email || "");
+      const roleDisplay = accountElement("accountRoleDisplay");
+      if (roleDisplay) {
+        roleDisplay.textContent =
+          "ADMIN ACCOUNT · " + (currentUser.email || "");
+      }
 
       return;
     }
@@ -222,15 +218,15 @@ async function refreshAccount() {
   }
 }
 
-/* ---------- PROVIDER APPLICATION STATUS ---------- */
+/* ---------- BUSINESS APPLICATION STATUS ---------- */
 
 async function loadMyApplicationStatus(userId) {
-  accountMessage("applicationStatus", "Checking your application…");
-
   const statusElement = accountElement("applicationStatus");
   const applicationArea = accountElement("providerApplicationArea");
   const dashboard = accountElement("providerDashboard");
   const roleDisplay = accountElement("accountRoleDisplay");
+
+  accountMessage("applicationStatus", "Checking your application…");
 
   try {
     const { data, error } = await window.supabaseClient
@@ -258,7 +254,10 @@ async function loadMyApplicationStatus(userId) {
         "You have not submitted a business application yet."
       );
 
-      await populateProviderCategories();
+      if (typeof populateProviderCategories === "function") {
+        await populateProviderCategories();
+      }
+
       return;
     }
 
@@ -274,20 +273,17 @@ async function loadMyApplicationStatus(userId) {
           "APPROVED BUSINESS · " + (currentUser?.email || "");
       }
 
-      if (statusElement) {
-        statusElement.classList.add("approved");
-      }
+      statusElement?.classList.add("approved");
 
       accountMessage(
         "applicationStatus",
         "Approved: " + application.business_name +
-        ". You can now submit service listings."
+        ". You can publish services immediately."
       );
 
       await populateListingCategories();
       await loadMyListings(userId);
 
-      /* Pre-fill the contact number when available. */
       const phoneInput = accountElement("listingPhone");
 
       if (phoneInput && !phoneInput.value) {
@@ -304,31 +300,29 @@ async function loadMyApplicationStatus(userId) {
     applicationArea?.classList.remove("hidden");
 
     if (status === "rejected") {
-      if (statusElement) {
-        statusElement.classList.add("rejected");
-      }
+      statusElement?.classList.add("rejected");
 
       accountMessage(
         "applicationStatus",
         "Application rejected: " + application.business_name +
-        ". You may review your details and submit a new application."
+        ". You may submit a new application."
       );
 
-      await populateProviderCategories();
+      if (typeof populateProviderCategories === "function") {
+        await populateProviderCategories();
+      }
+
       return;
     }
 
-    if (statusElement) {
-      statusElement.classList.add("pending");
-    }
+    statusElement?.classList.add("pending");
 
     accountMessage(
       "applicationStatus",
       "Pending review: " + application.business_name +
-      ". Please wait for the administrator's decision."
+      ". Your business must be approved before you can publish services."
     );
 
-    /* Do not allow duplicate applications while pending. */
     applicationArea?.classList.add("hidden");
 
   } catch (error) {
@@ -343,11 +337,10 @@ async function loadMyApplicationStatus(userId) {
   }
 }
 
-/* ---------- LOAD PROVIDER'S OWN LISTINGS ---------- */
+/* ---------- LOAD BUSINESS LISTINGS ---------- */
 
 async function loadMyListings(userId) {
   const container = accountElement("myListings");
-
   if (!container) return;
 
   container.replaceChildren();
@@ -373,9 +366,10 @@ async function loadMyListings(userId) {
     if (!data || data.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent =
-        "You haven't submitted any service listings yet.";
+      empty.textContent = "You haven't published any services yet.";
       container.appendChild(empty);
+
+      accountMessage("myListingsMessage", "");
       return;
     }
 
@@ -393,7 +387,8 @@ async function loadMyListings(userId) {
       card.appendChild(description);
 
       const location = document.createElement("p");
-      location.textContent = "Location: " + (listing.location || "Not specified");
+      location.textContent =
+        "Location: " + (listing.location || "Not specified");
       card.appendChild(location);
 
       const price = document.createElement("p");
@@ -402,6 +397,9 @@ async function loadMyListings(userId) {
 
       const status = document.createElement("span");
       status.className = "listing-status";
+      status.classList.add(
+        String(listing.status || "pending").toLowerCase()
+      );
       status.textContent =
         "Status: " + accountEscapeStatus(listing.status || "pending");
       card.appendChild(status);
@@ -411,7 +409,7 @@ async function loadMyListings(userId) {
 
     accountMessage(
       "myListingsMessage",
-      "Loaded " + data.length + " of your service listing(s)."
+      "You have " + data.length + " service listing(s)."
     );
 
   } catch (error) {
@@ -433,7 +431,7 @@ async function loadMyListings(userId) {
   }
 }
 
-/* ---------- SUBMIT PROVIDER APPLICATION ---------- */
+/* ---------- SUBMIT BUSINESS APPLICATION ---------- */
 
 const providerApplicationForm = accountElement("providerForm");
 
@@ -450,11 +448,16 @@ if (providerApplicationForm) {
       return;
     }
 
-    const businessName = accountElement("businessName").value.trim();
-    const phone = accountElement("businessPhone").value.trim();
-    const categoryId = accountElement("providerCategory").value;
-    const location = accountElement("businessLocation").value.trim();
-    const description = accountElement("businessDescription").value.trim();
+    const businessName =
+      accountElement("businessName").value.trim();
+    const phone =
+      accountElement("businessPhone").value.trim();
+    const categoryId =
+      accountElement("providerCategory").value;
+    const location =
+      accountElement("businessLocation").value.trim();
+    const description =
+      accountElement("businessDescription").value.trim();
     const button = accountElement("applyProviderButton");
 
     if (
@@ -505,20 +508,22 @@ if (providerApplicationForm) {
           category_id: Number(categoryId),
           location,
           description,
-          status: "active"
+          status: "pending"
         });
 
       if (error) throw error;
 
       accountMessage(
         "accountMessage",
-        "Your business application was submitted successfully."
+        "Business application submitted. You can publish services after approval."
       );
 
       providerApplicationForm.reset();
       await loadMyApplicationStatus(currentUser.id);
 
     } catch (error) {
+      console.error("Business application submission failed:", error);
+
       accountMessage(
         "accountMessage",
         "Application submission failed: " +
@@ -536,7 +541,7 @@ if (providerApplicationForm) {
   });
 }
 
-/* ---------- PUBLISH SERVICE LISTING ---------- */
+/* ---------- PUBLISH SERVICE IMMEDIATELY ---------- */
 
 const listingForm = accountElement("listingForm");
 
@@ -555,7 +560,8 @@ if (listingForm) {
 
     const title = accountElement("listingTitle").value.trim();
     const categoryId = accountElement("listingCategory").value;
-    const description = accountElement("listingDescription").value.trim();
+    const description =
+      accountElement("listingDescription").value.trim();
     const priceText = accountElement("listingPrice").value.trim();
     const phone = accountElement("listingPhone").value.trim();
     const location = accountElement("listingLocation").value.trim();
@@ -585,29 +591,28 @@ if (listingForm) {
       }
     }
 
-    accountSetLoading(button, true, "Submitting…", "Publish service");
+    accountSetLoading(button, true, "Publishing…", "Publish service");
 
     try {
-      /*
-       * Confirm that the user currently has an approved application.
-       * Supabase RLS must also enforce provider authorization.
-       */
-      const { data: applications, error: applicationError } =
-        await window.supabaseClient
-          .from("provider_applications")
-          .select("id, status")
-          .eq("user_id", currentUser.id)
-          .eq("status", "approved")
-          .limit(1);
+      const client = window.supabaseClient;
+
+      /* Verify that this business has been approved. */
+      const { data: applications, error: applicationError } = await client
+        .from("provider_applications")
+        .select("id")
+        .eq("user_id", currentUser.id)
+        .eq("status", "approved")
+        .limit(1);
 
       if (applicationError) throw applicationError;
 
       if (!applications || applications.length === 0) {
         throw new Error(
-          "An approved business application is required to publish services."
+          "Your business must be approved before publishing services."
         );
       }
 
+      /* Publish as active instead of pending. */
       const listing = {
         owner_id: currentUser.id,
         category_id: Number(categoryId),
@@ -620,7 +625,7 @@ if (listingForm) {
         status: "active"
       };
 
-      const { error: insertError } = await window.supabaseClient
+      const { error: insertError } = await client
         .from("listings")
         .insert(listing);
 
@@ -628,8 +633,10 @@ if (listingForm) {
 
       listingForm.reset();
 
-      if (accountElement("listingPhone")) {
-        accountElement("listingPhone").value =
+      const phoneInput = accountElement("listingPhone");
+
+      if (phoneInput) {
+        phoneInput.value =
           currentProfile?.phone ||
           currentUser?.user_metadata?.phone ||
           "";
@@ -637,17 +644,22 @@ if (listingForm) {
 
       accountMessage(
         "listingFormMessage",
-        "Service submitted successfully. It is pending review before appearing publicly."
+        "Service published successfully! It is now active and available to customers."
       );
 
       await loadMyListings(currentUser.id);
 
+      /* Refresh public marketplace listings if the function exists. */
+      if (typeof loadTrendingListings === "function") {
+        await loadTrendingListings();
+      }
+
     } catch (error) {
-      console.error("Service submission failed:", error);
+      console.error("Service publishing failed:", error);
 
       accountMessage(
         "listingFormMessage",
-        "Unable to submit service: " +
+        "Unable to publish service: " +
         (error.message || String(error)),
         true
       );
@@ -655,7 +667,7 @@ if (listingForm) {
       accountSetLoading(
         button,
         false,
-        "Submitting…",
+        "Publishing…",
         "Publish service"
       );
     }
@@ -740,9 +752,6 @@ if (window.supabaseClient) {
       event === "INITIAL_SESSION" ||
       event === "TOKEN_REFRESHED"
     ) {
-      /*
-       * Defer account queries until the auth callback has completed.
-       */
       Promise.resolve().then(() => refreshAccount());
     }
   });
