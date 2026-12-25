@@ -290,34 +290,42 @@ $("providerForm").addEventListener("submit", async event => {
   }
 });
 
+
 /* BOTTOM NAVIGATION */
-document.querySelectorAll(".bottom-nav button").forEach(button => {
+document.querySelectorAll(".bottom-nav [data-target]").forEach(button => {
   button.addEventListener("click", () => {
     const targetId = button.dataset.target;
+    const target = document.getElementById(targetId);
 
-    if (!$("businessDetails").classList.contains("hidden")) {
-      closeBusinessDetails();
+    if (!target) return;
+
+    // Close business details when changing navigation sections.
+    document.getElementById("businessDetails")?.classList.add("hidden");
+    document.getElementById("categoryPage")?.classList.add("hidden");
+
+    document.getElementById("marketplaceTop")?.classList.remove("hidden");
+    document.getElementById("home")?.classList.remove("hidden");
+    document.getElementById("account")?.classList.remove("hidden");
+
+    if (targetId === "marketplaceTop") {
+      document.getElementById("home")?.classList.add("hidden");
+      document.getElementById("account")?.classList.add("hidden");
+    } else if (targetId === "home") {
+      document.getElementById("marketplaceTop")?.classList.add("hidden");
+      document.getElementById("account")?.classList.add("hidden");
+    } else if (targetId === "account") {
+      document.getElementById("marketplaceTop")?.classList.add("hidden");
+      document.getElementById("home")?.classList.add("hidden");
     }
 
-    if (targetId === "home") {
-      $("categoryPage").classList.add("hidden");
-      $("home").classList.remove("hidden");
-    }
-
-    document.querySelectorAll(".bottom-nav button").forEach(item => {
+    document.querySelectorAll(".bottom-nav [data-target]").forEach(item => {
       item.classList.toggle("active", item === button);
     });
 
-    const target = $(targetId);
-
-    if (target) {
-      target.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 });
+
 
 /* BRAND HOME LINK */
 $("brandHome").addEventListener("click", event => {
