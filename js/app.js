@@ -80,6 +80,7 @@ function formatPrice(price) {
     : String(price);
 }
 
+
 function categoryIcon(categoryId) {
   const category = allCategories.find(
     item => String(item.id) === String(categoryId)
@@ -87,12 +88,21 @@ function categoryIcon(categoryId) {
 
   if (!category) return "🏪";
 
-  const savedIcon = String(category.icon || "").trim();
+  const name = String(category.name || "").trim().toLowerCase();
 
-  // Keep existing emoji icons; replace icon-name text with suitable emoji.
-  if (savedIcon && !/^[a-z0-9_-]+$/i.test(savedIcon)) {
-    return savedIcon;
-  }
+  const icons = {
+    "groceries & shops": "🛒",
+    "food & delivery": "🍔",
+    "room rentals": "🏠",
+    "home & professional services": "🔧",
+    "beauty & personal care": "💇",
+    "education & learning": "🎓",
+    "events & digital services": "📸"
+  };
+
+  return icons[name] || "✨";
+}
+
 
   const name = String(category.name || "").toLowerCase();
 
