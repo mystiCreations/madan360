@@ -588,22 +588,29 @@ document.getElementById("loginButton").addEventListener("click", async () => {
   await refreshAccount();
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  const button = document.getElementById("logoutButton");
-  button.disabled = true;
 
-  const { error } = await supabaseClient.auth.signOut();
+document.getElementById("logoutButton").onclick = async function () {
+  this.disabled = true;
 
-  button.disabled = false;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
 
-  if (error) {
+    if (error) {
+      showAuthMessage("Logout failed: " + error.message);
+      return;
+    }
+
+    signedOut.classList.remove("hidden");
+    signedIn.classList.add("hidden");
+    adminDashboard.classList.add("hidden");
+    showAuthMessage("You have logged out.");
+  } catch (error) {
     showAuthMessage("Logout failed: " + error.message);
-    return;
+  } finally {
+    this.disabled = false;
   }
+};
 
-  showAuthMessage("You have logged out.");
-  await refreshAccount();
-});
 
 supabaseClient.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_IN" || event === "SIGNED_OUT" ||
