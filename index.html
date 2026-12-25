@@ -5,817 +5,527 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#087f5b">
+<meta name="description" content="Discover local services and businesses with Madan 360.">
 <title>Madan 360 — One App. Everything.</title>
 
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-:root {
-  --green: #078653;
-  --dark-green: #056641;
-  --light-green: #e7f7ee;
-  --gold: #f5c744;
-  --text: #17231d;
-  --muted: #738078;
-  --background: #f5f8f6;
-  --white: #ffffff;
-  --border: #e8eee9;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: var(--text);
-  background: var(--background);
-  padding-bottom: 76px;
-}
-
-header {
-  background: linear-gradient(145deg, #056641, #09985f);
-  color: white;
-  padding: 25px 18px 24px;
-  border-radius: 0 0 24px 24px;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 29px;
-  font-weight: 800;
-  letter-spacing: -.8px;
-}
-
-header p {
-  margin: 7px 0 0;
-  color: #e2f8eb;
-  font-size: 14px;
-}
-
-main {
-  width: 100%;
-  max-width: 760px;
-  margin: auto;
-  padding: 16px;
-}
-
-h2 {
-  font-size: 21px;
-  letter-spacing: -.4px;
-  margin: 25px 0 15px;
-}
-
-h3 {
-  font-size: 17px;
-}
-
-.search {
-  display: block;
-  width: 100%;
-  min-height: 49px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  font-family: inherit;
-  font-size: 15px;
-  color: var(--text);
-  background: white;
-  outline: none;
-  box-shadow: 0 3px 12px #153c2510;
-}
-
-.search:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px #07865318;
-}
-
-input, select, textarea, button {
-  font-family: inherit;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.item {
-  width: 100%;
-  min-height: 118px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 17px 10px;
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: white;
-  color: var(--text);
-  box-shadow: 0 4px 14px #173b2510;
-  text-align: center;
-  cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
-}
-
-.item:active {
-  transform: scale(.97);
-}
-
-.item:focus-visible {
-  outline: 2px solid var(--green);
-}
-
-.item span {
-  font-size: 32px;
-  margin-bottom: 10px;
-}
-
-.item p {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-#account {
-  box-shadow: 0 5px 22px #173b2508;
-}
-
-#account h2 {
-  line-height: 1.35;
-}
-
-#account h3 {
-  margin-top: 22px;
-}
-
-#account p {
-  line-height: 1.5;
-}
-
-.back {
-  display: inline-block;
-  padding: 12px 16px;
-  margin: 4px 4px 4px 0;
-  border: 0;
-  border-radius: 11px;
-  background: var(--green);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.back:active {
-  transform: scale(.98);
-}
-
-.back:disabled {
-  opacity: .55;
-  cursor: wait;
-}
-
-.secondary {
-  background: #53635a;
-}
-
-.danger {
-  background: #b42318;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#status, #authMessage, #applicationStatus, #adminMessage {
-  font-size: 13px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-#status {
-  color: var(--muted);
-  margin-top: 18px;
-}
-
-#results {
-  margin-top: 16px;
-}
-
-.listing, .application-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-  box-shadow: 0 3px 12px #173b2508;
-}
-
-.listing h3, .application-card h3 {
-  margin: 0 0 9px;
-}
-
-.listing p, .application-card p {
-  margin: 8px 0;
-  color: #58665e;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.status-label {
-  display: inline-block;
-  padding: 6px 10px;
-  margin-bottom: 8px;
-  border-radius: 20px;
-  background: var(--light-green);
-  color: var(--dark-green);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.filter-active {
-  outline: 2px solid #a9e2c4;
-  background: var(--dark-green);
-}
-
-#applicationFilters {
-  gap: 5px;
-}
-
-#applicationFilters .back {
-  padding: 10px 12px;
-}
-
-footer {
-  padding: 24px 15px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-@media (min-width: 600px) {
-  main {
-    padding: 22px;
-  }
-
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 400px) {
-  header {
-    padding: 22px 15px;
-  }
-
-  header h1 {
-    font-size: 26px;
-  }
-
-  main {
-    padding: 12px;
-  }
-
-  .grid {
-    gap: 9px;
-  }
-
-  .item {
-    min-height: 108px;
-  }
-
-  .back {
-    padding: 11px 12px;
-  }
-}
-  
-
-/* Madan 360 marketplace homepage */
-#marketplaceTop {
-  padding: 8px 2px 18px;
-}
-
-.location-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.location-label {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  color: #738078;
-}
-
-#locationSelect {
-  margin-top: 5px;
-  border: 0;
-  background: transparent;
-  color: #087f5b;
-  font-size: 15px;
-  font-weight: 700;
-  max-width: 190px;
-  padding: 5px 0;
-}
-
-.marketplace-mark {
-  font-size: 24px;
-  font-weight: 900;
-  color: #087f5b;
-}
-
-.marketplace-mark span {
-  color: #f1b92b;
-}
-
-.marketplace-heading {
-  margin: 25px 0 5px;
-  font-size: 27px;
-  line-height: 1.2;
-}
-
-.marketplace-subtitle {
-  margin: 8px 0 18px;
-  color: #738078;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.marketplace-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  min-height: 54px;
-  background: white;
-  border: 1px solid #e4ebe5;
-  border-radius: 15px;
-  box-shadow: 0 5px 18px #173b250c;
-}
-
-.marketplace-search span {
-  font-size: 28px;
-  color: #078653;
-}
-
-.marketplace-search input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font-size: 14px;
-}
-
-#trendingSection {
-  margin: 8px 0 28px;
-}
-
-.section-heading h2 {
-  margin-bottom: 5px;
-}
-
-.section-heading p {
-  color: #738078;
-  font-size: 13px;
-  margin: 0 0 14px;
-}
-
-.trending-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-
-.trending-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: 16px;
-  background: #ffffff;
-  border: 1px solid #e4ece6;
-  border-radius: 18px;
-  box-shadow: 0 5px 18px rgba(20, 60, 35, 0.06);
-  overflow-wrap: anywhere;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.trending-card:active {
-  transform: scale(0.985);
-}
-
-.trending-card h3 {
-  margin: 0 0 10px;
-  color: #183c2b;
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 800;
-}
-
-.trending-card p {
-  color: #718078;
-  font-size: 12px;
-  line-height: 1.55;
-  margin: 5px 0;
-}
-
-.trending-card .trending-price {
-  margin-top: 12px;
-  color: #087f5b;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.listing-details-button {
-  width: 100%;
-  margin-top: 14px;
-  padding: 11px 10px;
-  border: none;
-  border-radius: 11px;
-  background: #087f5b;
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.listing-details-button:hover {
-  background: #066b4d;
-}
-
-.listing-details-button:focus-visible {
-  outline: 2px solid #087f5b;
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .trending-card:hover {
-    box-shadow: 0 8px 24px rgba(20, 60, 35, 0.11);
-    transform: translateY(-2px);
-  }
-}
-
-
-.trending-card h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.trending-card p {
-  color: #738078;
-  font-size: 12px;
-  line-height: 1.5;
-  margin: 6px 0;
-}
-
-.trending-price {
-  color: #078653 !important;
-  font-weight: 800;
-  font-size: 15px !important;
-}
-
-.marketplace-nav {
-  position: fixed;
-  z-index: 20;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
-  background: white;
-  border-top: 1px solid #e5ece6;
-  box-shadow: 0 -4px 18px #173b250c;
-}
-
-.marketplace-nav button {
-  border: 0;
-  background: transparent;
-  color: #65736a;
-  padding: 7px 4px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.marketplace-nav button span {
-  display: block;
-  font-size: 20px;
-  margin-bottom: 4px;
-}
-
-.marketplace-nav button:focus-visible {
-  outline: 2px solid #078653;
-  border-radius: 8px;
-}
-
-@media (min-width: 600px) {
-  .trending-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.business-details-card {
-  margin-top: 16px;
-  padding: 22px 18px;
-  background: #ffffff;
-  border: 1px solid #e4ece6;
-  border-radius: 20px;
-  box-shadow: 0 6px 22px rgba(20, 60, 35, 0.06);
-  overflow-wrap: anywhere;
-}
-
-.business-details-label {
-  margin: 0 0 10px;
-  color: #087f5b;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-}
-
-#businessDetailTitle {
-  margin: 0 0 10px;
-  color: #183c2b;
-  font-size: 25px;
-  line-height: 1.3;
-}
-
-#businessDetailLocation {
-  color: #718078;
-  font-size: 14px;
-}
-
-.business-detail-divider {
-  height: 1px;
-  background: #e8eee9;
-  margin: 20px 0;
-}
-
-.business-details-card h3 {
-  margin-bottom: 8px;
-  font-size: 16px;
-}
-
-#businessDetailDescription {
-  color: #58675e;
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-wrap;
-}
-
-.business-detail-price {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 22px;
-  padding: 16px;
-  background: #f0f8f2;
-  border-radius: 13px;
-}
-
-.business-detail-price span {
-  color: #65736a;
-  font-size: 13px;
-}
-
-.business-detail-price strong {
-  color: #087f5b;
-  font-size: 20px;
-}
-
-.business-call-button {
-  display: block;
-  margin-top: 16px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #087f5b;
-  color: white;
-  text-align: center;
-  text-decoration: none;
-  font-weight: 800;
-}
-
-.business-call-button:hover {
-  background: #066b4d;
-}
-
-#backToListings {
-  width: auto;
-  margin-top: 12px;
-}
-
-#businessNoPhone {
-  text-align: center;
-  font-size: 12px;
-  margin-top: 14px;
-}
-
-
+*{box-sizing:border-box}
+:root{
+  --green:#087f5b;
+  --green-dark:#056044;
+  --green-light:#e8f7ef;
+  --bg:#f5f8f6;
+  --text:#17251f;
+  --muted:#68776f;
+  --border:#e1e9e4;
+  --white:#fff;
+  --red:#c0392b;
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.hidden{display:none!important}
+.container{width:min(100% - 28px,1050px);margin:auto}
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.header-inner{
+  min-height:66px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--text);
+  text-decoration:none;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-.6px;
+}
+.brand-icon{
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  background:var(--green-light);
+  font-size:23px;
+}
+.brand span:last-child{color:var(--green)}
+.header-tag{
+  font-size:11px;
+  color:var(--muted);
+  background:#f1f5f2;
+  padding:7px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+main{padding:18px 0 105px}
+.hero{
+  background:linear-gradient(135deg,#075b42,#078653 65%,#16a06c);
+  color:white;
+  padding:28px 22px;
+  border-radius:24px;
+  overflow:hidden;
+  position:relative;
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  width:170px;height:170px;
+  border:25px solid rgba(255,255,255,.08);
+  border-radius:50%;
+  right:-55px;top:-55px;
+}
+.eyebrow{
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  font-size:11px;
+  font-weight:700;
+  opacity:.8;
+}
+.hero h1{
+  font-size:clamp(27px,6vw,42px);
+  line-height:1.13;
+  letter-spacing:-1px;
+  margin:10px 0;
+  max-width:600px;
+}
+.hero p{font-size:14px;opacity:.9;max-width:470px;margin:0}
+.hero-search{margin-top:23px;display:flex;gap:8px;position:relative;z-index:1}
+.hero-search input{
+  min-width:0;flex:1;
+  background:white;color:var(--text);
+  border:0;border-radius:12px;
+  padding:14px 13px;outline:none;
+}
+.hero-search button{
+  border:0;border-radius:12px;
+  background:#d7f5e5;color:#075b42;
+  padding:0 17px;font-weight:800;
+}
+.section{margin-top:27px}
+.section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:14px;
+}
+.section-heading h2{font-size:19px;letter-spacing:-.4px;margin:0}
+.section-heading p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.text-button{
+  border:0;background:transparent;color:var(--green);
+  font-weight:700;padding:8px 0;
+}
+.search-bar{
+  display:flex;gap:9px;flex-wrap:wrap;
+  margin:15px 0;
+}
+.field{
+  width:100%;min-width:0;
+  border:1px solid var(--border);
+  background:#fff;border-radius:11px;
+  padding:12px 13px;color:var(--text);
+  outline:none;
+}
+.field:focus{border-color:var(--green);box-shadow:0 0 0 3px #087f5b15}
+.search-bar .search-field{flex:1;min-width:160px}
+.search-bar select{width:auto;min-width:135px;max-width:100%}
+.category-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+.category-card{
+  background:white;border:1px solid var(--border);
+  border-radius:16px;padding:16px 12px;
+  display:flex;align-items:center;gap:12px;
+  text-align:left;color:var(--text);
+  min-height:83px;
+  transition:transform .15s,border-color .15s;
+}
+.category-card:hover{border-color:#91cbb0;transform:translateY(-2px)}
+.category-icon{
+  width:46px;height:46px;flex-shrink:0;
+  border-radius:14px;background:var(--green-light);
+  display:grid;place-items:center;font-size:24px;
+}
+.category-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.category-arrow{margin-left:auto;color:#91a39a;font-size:18px}
+.listing-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.listing-card{
+  background:white;border:1px solid var(--border);
+  border-radius:16px;padding:15px;
+  display:flex;flex-direction:column;min-width:0;
+}
+.listing-card h3{font-size:15px;line-height:1.35;margin:0 0 7px;overflow-wrap:anywhere}
+.listing-description{
+  color:var(--muted);font-size:12px;
+  margin:7px 0;overflow-wrap:anywhere;
+  white-space:pre-line;
+}
+.listing-location{font-size:12px;color:var(--muted);margin-top:2px}
+.listing-price{font-size:17px;color:var(--green);font-weight:800;margin-top:auto;padding-top:12px}
+.primary-button,.secondary-button,.danger-button{
+  border:0;border-radius:11px;padding:12px 15px;
+  font-weight:700;text-align:center;
+}
+.primary-button{background:var(--green);color:white}
+.primary-button:hover{background:var(--green-dark)}
+.secondary-button{background:var(--green-light);color:var(--green-dark)}
+.danger-button{background:#fff0ee;color:var(--red)}
+.listing-card .primary-button{margin-top:12px;width:100%;font-size:13px}
+.status-message{
+  margin:12px 0;padding:11px 13px;border-radius:10px;
+  font-size:13px;background:#edf7f0;color:#216342;
+  overflow-wrap:anywhere;
+}
+.status-message.error{background:#fff0ee;color:#a42e23}
+.status-message:empty{display:none}
+.empty-state{
+  grid-column:1/-1;text-align:center;
+  padding:25px 16px;background:white;
+  border:1px dashed #cddbd2;border-radius:15px;
+  color:var(--muted);font-size:14px;
+}
+.panel{
+  background:white;border:1px solid var(--border);
+  border-radius:18px;padding:18px;margin-top:16px;
+}
+.panel h2,.panel h3{margin:0 0 8px;letter-spacing:-.3px}
+.panel h2{font-size:21px}
+.panel h3{font-size:17px}
+.panel-description{color:var(--muted);font-size:13px;margin:0 0 17px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.form-group{min-width:0}
+.form-group label{
+  display:block;font-size:13px;font-weight:700;margin-bottom:6px;
+}
+.form-group textarea{resize:vertical;min-height:90px}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.form-actions button{flex:1;min-width:120px}
+.auth-tabs{display:flex;gap:8px;margin:15px 0}
+.auth-tabs button{flex:1}
+.account-info{
+  padding:14px;border-radius:12px;
+  background:var(--green-light);margin-bottom:14px;
+  overflow-wrap:anywhere;
+}
+.account-info strong{display:block;font-size:15px}
+.account-info span{font-size:12px;color:#426b57}
+.status-label{
+  display:inline-block;margin-top:8px;
+  border-radius:20px;background:#edf2ef;
+  padding:5px 10px;font-size:12px;font-weight:700;
+}
+.status-label.pending{background:#fff4d8;color:#815c00}
+.status-label.approved{background:#dff6e8;color:#17653c}
+.status-label.rejected{background:#ffe8e5;color:#a42e23}
+.detail-card{
+  background:white;border:1px solid var(--border);
+  border-radius:20px;padding:20px;
+}
+.detail-icon{
+  width:58px;height:58px;border-radius:17px;
+  background:var(--green-light);display:grid;
+  place-items:center;font-size:28px;margin-bottom:15px;
+}
+.detail-card h1{font-size:25px;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
+.detail-card .detail-description{
+  white-space:pre-line;overflow-wrap:anywhere;
+  color:#53635a;margin:17px 0;
+}
+.detail-price{font-size:24px;font-weight:800;color:var(--green);margin:16px 0}
+.detail-meta{color:var(--muted);font-size:13px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.detail-actions button,.detail-actions a{flex:1;min-width:140px;text-decoration:none}
+a.primary-button{display:inline-flex;align-items:center;justify-content:center}
+footer{
+  text-align:center;color:var(--muted);font-size:12px;
+  padding:28px 10px 10px;
+}
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:rgba(255,255,255,.97);
+  border-top:1px solid var(--border);
+  padding:8px max(12px,env(safe-area-inset-left))
+    calc(8px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(12px);
+}
+.bottom-nav button{
+  border:0;background:transparent;color:var(--muted);
+  padding:7px 3px;font-size:11px;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.bottom-nav button span{font-size:20px}
+.bottom-nav button.active{color:var(--green)}
+@media(min-width:650px){
+  .container{width:min(100% - 40px,1050px)}
+  main{padding-top:25px}
+  .hero{padding:38px}
+  .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .listing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .form-grid.two-columns{grid-template-columns:1fr 1fr}
+  .panel{padding:24px}
+}
+@media(min-width:900px){
+  .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .listing-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
+
 <body>
 <header>
-  <h1>Madan 360</h1>
-  <p>One app. Everything you need.</p>
+  <div class="container header-inner">
+    <a class="brand" href="#" id="brandHome" aria-label="Madan 360 home">
+      <span class="brand-icon">🍎</span>
+      <span>Madan <span>360</span></span>
+    </a>
+    <span class="header-tag">Local services, simplified</span>
+  </div>
 </header>
 
-<main>
+<main class="container">
+  <div id="status" class="status-message" role="status" aria-live="polite"></div>
 
-<section id="marketplaceTop">
-  <div class="location-row">
-    <div>
-      <div class="location-label">YOUR LOCATION</div>
-      <select id="locationSelect" aria-label="Choose location">
-        <option value="Shopian">📍 Shopian</option>
-        <option value="Pinjoora">Pinjoora</option>
-        <option value="Pulwama">Pulwama</option>
-        <option value="Srinagar">Srinagar</option>
-        <option value="all">All locations</option>
-      </select>
-    </div>
-    <div class="marketplace-mark">M<span>360</span></div>
-  </div>
-
-  <h2 class="marketplace-heading">Find what you need.</h2>
-  <p class="marketplace-subtitle">
-    Discover local shops, services and businesses.
-  </p>
-
-  <div class="marketplace-search">
-    <span aria-hidden="true">⌕</span>
-    <input id="marketSearch"
-      type="search"
-      placeholder="Shops, mechanics, electricians..."
-      aria-label="Search marketplace">
-  </div>
-</section>
-
-<section id="trendingSection">
-  <div class="section-heading">
-    <div>
-      <h2>Trending Near You</h2>
-      <p>Discover services listed on Madan 360</p>
-    </div>
-  </div>
-  <div id="trendingListings" class="trending-list">
-    <p class="muted">Loading local listings...</p>
-  </div>
-</section>
-
-<section id="businessDetails" class="hidden">
-  <button type="button" id="backToListings" class="listing-details-button">
-    ← Back to listings
-  </button>
-
-  <div class="business-details-card">
-    <p class="business-details-label">MADAN 360 BUSINESS</p>
-    <h2 id="businessDetailTitle">Business name</h2>
-    <p id="businessDetailLocation">Location</p>
-
-    <div class="business-detail-divider"></div>
-
-    <h3>About this business</h3>
-    <p id="businessDetailDescription">
-      Business description
-    </p>
-
-    <div class="business-detail-price">
-      <span>Price</span>
-      <strong id="businessDetailPrice">Contact for pricing</strong>
+  <section id="marketplaceTop">
+    <div class="hero">
+      <div class="eyebrow">Discover your neighbourhood</div>
+      <h1>One place for your local needs.</h1>
+      <p>Find local businesses, services and people who can help you get things done.</p>
+      <form id="heroSearchForm" class="hero-search">
+        <input id="marketSearch" type="search" placeholder="What service do you need?" aria-label="Search services">
+        <button type="submit">Search</button>
+      </form>
     </div>
 
-    <a
-      id="businessCallButton"
-      class="business-call-button hidden"
-      href="#"
-    >Call Business</a>
+    <section class="section" id="trendingSection">
+      <div class="section-heading">
+        <div>
+          <h2>Explore local services</h2>
+          <p>Discover available businesses and listings.</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <select id="locationSelect" class="field" aria-label="Filter by location">
+          <option value="">All locations</option>
+          <option value="Shopian">Shopian</option>
+          <option value="Pulwama">Pulwama</option>
+          <option value="Srinagar">Srinagar</option>
+          <option value="Anantnag">Anantnag</option>
+          <option value="Kulgam">Kulgam</option>
+          <option value="Budgam">Budgam</option>
+          <option value="Baramulla">Baramulla</option>
+          <option value="Other">Other locations</option>
+        </select>
+      </div>
+      <div id="trendingListings" class="listing-grid">
+        <div class="empty-state">Loading listings…</div>
+      </div>
+    </section>
+  </section>
 
-    <p id="businessNoPhone" class="muted">
-      Phone number not available.
-    </p>
-  </div>
-</section>
+  <section class="section" id="home">
+    <div class="section-heading">
+      <div>
+        <h2>Browse categories</h2>
+        <p>Choose a category to find the right service.</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input id="search" class="field search-field" type="search" placeholder="Search categories…" aria-label="Search categories">
+    </div>
+    <div id="categories" class="category-grid">
+      <div class="empty-state">Loading categories…</div>
+    </div>
+  </section>
 
-<section id="account"
-  style="background:white;padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #eee">
+  <section class="section hidden" id="categoryPage">
+    <div class="section-heading">
+      <div>
+        <h2 id="categoryTitle">Category</h2>
+        <p>Available listings in this category.</p>
+      </div>
+      <button id="backButton" class="text-button" type="button">← Categories</button>
+    </div>
+    <div id="results" class="listing-grid">
+      <div class="empty-state">Loading services…</div>
+    </div>
+  </section>
 
-  <h2 style="margin-top:0">Your Madan 360 Account</h2>
+  <section class="section hidden" id="businessDetails">
+    <button id="backToListings" class="text-button" type="button">← Back to listings</button>
+    <article class="detail-card">
+      <div id="businessDetailIcon" class="detail-icon">🏪</div>
+      <h1 id="businessDetailTitle">Business name</h1>
+      <div id="businessDetailLocation" class="detail-meta"></div>
+      <div id="businessDetailPrice" class="detail-price"></div>
+      <div id="businessDetailDescription" class="detail-description"></div>
+      <div class="detail-actions">
+        <a id="businessCallButton" class="primary-button hidden" href="#">Call Business</a>
+        <button id="businessNoPhone" class="secondary-button hidden" type="button" disabled>Phone number not available</button>
+      </div>
+    </article>
+  </section>
 
-  <div id="signedOut">
-    <input id="fullName" class="search" placeholder="Full name"
-      autocomplete="name" style="margin-bottom:10px">
-
-    <input id="phone" class="search" placeholder="Phone number"
-      type="tel" autocomplete="tel" style="margin-bottom:10px">
-
-    <input id="email" class="search" placeholder="Email address"
-      type="email" autocomplete="email" style="margin-bottom:10px">
-
-    <input id="password" class="search"
-      placeholder="Password (minimum 6 characters)"
-      type="password" autocomplete="current-password"
-      style="margin-bottom:10px">
-
-    <select id="accountRole" class="search" style="margin-bottom:10px">
-      <option value="customer">I want to find services</option>
-      <option value="provider">I want to offer services</option>
-    </select>
-
-    <button id="signupButton" class="back" type="button">
-      Create Account
-    </button>
-    <button id="loginButton" class="back secondary" type="button">
-      Log In
-    </button>
-  </div>
-
-  <div id="signedIn" class="hidden">
-    <p id="accountInfo"></p>
-
-    <div id="providerArea">
-      <h3>List your business</h3>
-      <p>Apply to offer your products or services on Madan 360.</p>
-
-      <input id="businessName" class="search"
-        placeholder="Business or service name" style="margin-bottom:10px">
-
-      <select id="providerCategory" class="search"
-        style="margin-bottom:10px">
-        <option value="">Choose category</option>
-      </select>
-
-      <input id="businessPhone" class="search"
-        placeholder="Business phone number" type="tel"
-        style="margin-bottom:10px">
-
-      <input id="businessLocation" class="search"
-        placeholder="Location (e.g. Shopian)" style="margin-bottom:10px">
-
-      <textarea id="businessDescription" class="search"
-        placeholder="Describe your products or services"
-        style="min-height:90px;margin-bottom:10px"></textarea>
-
-      <button id="applyProviderButton" class="back" type="button">
-        Submit Provider Application
-      </button>
-
-      <p id="applicationStatus" role="status" aria-live="polite"></p>
+  <section class="section" id="account">
+    <div class="section-heading">
+      <div>
+        <h2>Your account</h2>
+        <p>Sign in to manage your account or offer a service.</p>
+      </div>
     </div>
 
-    <button id="logoutButton" class="back secondary" type="button">
-      Log Out
-    </button>
-  </div>
+    <div id="signedOut" class="panel">
+      <div class="auth-tabs">
+        <button id="showLoginTab" type="button" class="primary-button">Log in</button>
+        <button id="showSignupTab" type="button" class="secondary-button">Create account</button>
+      </div>
 
-  
+      <div id="loginForm">
+        <h3>Welcome back</h3>
+        <p class="panel-description">Log in to your Madan 360 account.</p>
+        <form id="loginFormElement">
+          <div class="form-group">
+            <label for="loginEmail">Email address</label>
+            <input class="field" id="loginEmail" type="email" autocomplete="email" required>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label for="loginPassword">Password</label>
+            <input class="field" id="loginPassword" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-actions">
+            <button id="loginButton" class="primary-button" type="submit">Log in</button>
+          </div>
+        </form>
+      </div>
 
-  <p id="authMessage" role="status" aria-live="polite"></p>
-</section>
+      <div id="signupForm" class="hidden">
+        <h3>Create your account</h3>
+        <p class="panel-description">Join Madan 360 to discover or provide services.</p>
+        <form id="signupFormElement">
+          <div class="form-group">
+            <label for="fullName">Full name</label>
+            <input class="field" id="fullName" type="text" autocomplete="name" maxlength="100" required>
+          </div>
+          <div class="form-grid two-columns" style="margin-top:12px">
+            <div class="form-group">
+              <label for="phone">Phone number</label>
+              <input class="field" id="phone" type="tel" autocomplete="tel" maxlength="20" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input class="field" id="email" type="email" autocomplete="email" maxlength="254" required>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label for="password">Password</label>
+            <input class="field" id="password" type="password" autocomplete="new-password" minlength="6" required>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label for="accountRole">I want to</label>
+            <select class="field" id="accountRole" required>
+              <option value="customer">Find local services</option>
+              <option value="provider">Offer a service</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button id="signupButton" class="primary-button" type="submit">Create account</button>
+          </div>
+        </form>
+      </div>
+      <div id="authMessage" class="status-message" role="status" aria-live="polite"></div>
+    </div>
 
-<input id="search" class="search" type="search"
-  placeholder="Search shops, rides, rooms and services"
-  aria-label="Search services">
+    <div id="signedIn" class="panel hidden">
+      <div class="account-info">
+        <strong id="accountInfo">Your account</strong>
+        <span id="accountRoleDisplay">Madan 360 member</span>
+      </div>
 
-<section id="home">
-  <h2>Explore Madan 360</h2>
-  <div class="grid" id="categories">
-    <p>Loading categories...</p>
-  </div>
-</section>
+      <div id="providerArea">
+        <h3>Register your business</h3>
+        <p class="panel-description">Submit your business details for administrator review. Your application status will appear here.</p>
+        <div id="applicationStatus" class="status-message" role="status" aria-live="polite">Checking your application…</div>
 
-<section id="categoryPage" class="hidden">
-  <button class="back" id="backButton" type="button">
-    ← Back to categories
-  </button>
-  <h2 id="categoryTitle">Services</h2>
-  <div id="results"></div>
-</section>
+        <form id="providerForm">
+          <div class="form-group">
+            <label for="businessName">Business or service name</label>
+            <input class="field" id="businessName" type="text" maxlength="150" required>
+          </div>
+          <div class="form-grid two-columns" style="margin-top:12px">
+            <div class="form-group">
+              <label for="businessPhone">Business phone</label>
+              <input class="field" id="businessPhone" type="tel" maxlength="20" required>
+            </div>
+            <div class="form-group">
+              <label for="providerCategory">Category</label>
+              <select class="field" id="providerCategory" required>
+                <option value="">Select a category</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label for="businessLocation">Business location</label>
+            <input class="field" id="businessLocation" type="text" maxlength="200" placeholder="e.g. Pinjoora, Shopian" required>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label for="businessDescription">Describe your business or service</label>
+            <textarea class="field" id="businessDescription" maxlength="1500" placeholder="Explain what you offer…" required></textarea>
+          </div>
+          <div class="form-actions">
+            <button id="applyProviderButton" class="primary-button" type="submit">Submit application</button>
+          </div>
+        </form>
+      </div>
 
-<p id="status" role="status">Connecting to Madan 360...</p>
+      <div id="adminNotice" class="status-message hidden">
+        Administrator account active. Manage applications on the separate admin page.
+      </div>
+
+      <div class="form-actions">
+        <button id="logoutButton" class="danger-button" type="button">Log out</button>
+      </div>
+      <div id="accountMessage" class="status-message" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>Madan 360</strong> · One App. Everything.
+    <div style="margin-top:5px">Connecting people with local services.</div>
+  </footer>
 </main>
 
-<footer>© Madan 360</footer>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button type="button" data-target="marketplaceTop" class="active"><span>⌂</span>Discover</button>
+  <button type="button" data-target="home"><span>▦</span>Categories</button>
+  <button type="button" data-target="account"><span>♙</span>Account</button>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 "use strict";
 
+/* SUPABASE CONFIGURATION */
 const SUPABASE_URL = "https://ioxhxabwaiosiwijtjma.supabase.co";
 const SUPABASE_KEY = "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj";
 
@@ -824,832 +534,774 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-const categoryContainer = document.getElementById("categories");
-const statusElement = document.getElementById("status");
-const homeSection = document.getElementById("home");
-const categoryPage = document.getElementById("categoryPage");
-const categoryTitle = document.getElementById("categoryTitle");
-const resultsContainer = document.getElementById("results");
-const searchInput = document.getElementById("search");
-
-const signedOut = document.getElementById("signedOut");
-const signedIn = document.getElementById("signedIn");
-const authMessage = document.getElementById("authMessage");
+/* HELPERS */
+const $ = id => document.getElementById(id);
 
 let allCategories = [];
-let currentApplicationFilter = "pending";
-let accountRefreshNumber = 0;
-let applicationLoadNumber = 0;
+let marketplaceListings = [];
+let currentUser = null;
+let currentProfile = null;
+let currentDetailSource = "marketplace";
+let authRequestInProgress = false;
 
-function setStatus(message) {
-  statusElement.textContent = message;
-}
-
-function showAuthMessage(message) {
-  authMessage.textContent = message;
-}
-
-
-function makeElement(tag, text, className) {
+function makeElement(tag, text = "", className = "") {
   const element = document.createElement(tag);
-
-  if (text !== undefined && text !== null) {
-    element.textContent = text;
+  if (text !== null && text !== undefined) {
+    element.textContent = String(text);
   }
-
-  if (className) {
-    element.className = className;
-  }
-
+  if (className) element.className = className;
   return element;
 }
 
-function renderCategories(categories) {
-  categoryContainer.replaceChildren();
-
-  if (!categories.length) {
-    categoryContainer.textContent = "No categories found.";
-    return;
-  }
-
-  categories.forEach(category => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "item";
-
-    const icon = makeElement("span", category.icon || "📦");
-    const name = makeElement("p", category.name || "Service");
-
-    button.append(icon, name);
-    button.addEventListener("click", () => openCategory(category));
-
-    categoryContainer.appendChild(button);
-  });
+function setStatus(message = "", isError = false) {
+  const element = $("status");
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(isError));
 }
 
-async function loadCategories() {
-  setStatus("Loading categories...");
-
-  const { data, error } = await supabaseClient
-    .from("categories")
-    .select("*")
-    .order("id");
-
-  if (error) {
-    console.error("Category loading failed:", error.message);
-    setStatus("Could not load categories: " + error.message);
-    categoryContainer.textContent = "Unable to load categories.";
-    return;
-  }
-
-  allCategories = data || [];
-  renderCategories(allCategories);
-
-  setStatus("Connected. " + allCategories.length + " categories loaded.");
+function setAuthMessage(message = "", isError = false) {
+  const element = $("authMessage");
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(isError));
 }
 
-async function openCategory(category) {
-  homeSection.classList.add("hidden");
-  categoryPage.classList.remove("hidden");
-  categoryTitle.textContent = category.name || "Services";
-  resultsContainer.textContent = "Loading services...";
-  searchInput.value = "";
-
-  const { data, error } = await supabaseClient
-    .from("listings")
-    .select("id, title, description, price, location")
-    .eq("category_id", category.id)
-    .eq("status", "active");
-
-  if (error) {
-    console.error("Listings loading failed:", error.message);
-    resultsContainer.textContent =
-      "Could not load services: " + error.message;
-    return;
-  }
-
-  resultsContainer.replaceChildren();
-
-  if (!data || data.length === 0) {
-    resultsContainer.textContent =
-      "No services listed here yet. Check back soon!";
-    return;
-  }
-
-  data.forEach(listing => {
-    const card = makeElement("article", null, "listing");
-    const title = makeElement("h3", listing.title || "Service");
-    const description = makeElement("p", listing.description || "");
-    const location = makeElement("p", listing.location || "");
-    const price = makeElement(
-      "p",
-      listing.price == null ? "Price on request" : "₹" + listing.price
-    );
-
-    card.append(title, description, location, price);
-    resultsContainer.appendChild(card);
-  });
+function setAccountMessage(message = "", isError = false) {
+  const element = $("accountMessage");
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(isError));
 }
 
-document.getElementById("backButton").addEventListener("click", () => {
-  categoryPage.classList.add("hidden");
-  homeSection.classList.remove("hidden");
-  resultsContainer.replaceChildren();
-});
+function setApplicationMessage(message = "", isError = false) {
+  const element = $("applicationStatus");
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(isError));
+}
 
-searchInput.addEventListener("input", () => {
-  const query = searchInput.value.trim().toLowerCase();
+function errorText(error, fallback = "Something went wrong.") {
+  if (!error) return fallback;
+  return error.message || fallback;
+}
 
-  if (!categoryPage.classList.contains("hidden")) return;
+function showEmpty(container, message) {
+  container.replaceChildren();
+  container.appendChild(makeElement("div", message, "empty-state"));
+}
 
-  renderCategories(
-    allCategories.filter(category =>
-      (category.name || "").toLowerCase().includes(query)
-    )
+function formatPrice(price) {
+  if (price === null || price === undefined || price === "") return "";
+  const number = Number(price);
+  if (Number.isFinite(number)) {
+    return "₹" + number.toLocaleString("en-IN");
+  }
+  return String(price);
+}
+
+function categoryIcon(categoryId) {
+  const category = allCategories.find(
+    item => String(item.id) === String(categoryId)
   );
-});
-
-/* ACCOUNT AND AUTHENTICATION */
-
-async function refreshAccount() {
-  const refreshId = ++accountRefreshNumber;
-
-  const { data: { user }, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (refreshId !== accountRefreshNumber) return;
-
-  if (userError) {
-    showAuthMessage("Could not verify your session: " + userError.message);
-    return;
-  }
-
-  if (!user) {
-    signedOut.classList.remove("hidden");
-    signedIn.classList.add("hidden");
-    
-    
-    return;
-  }
-
-  let { data: profile, error } = await supabaseClient
-    .from("profiles")
-    .select("id, full_name, phone, role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (refreshId !== accountRefreshNumber) return;
-
-  if (error) {
-    showAuthMessage("Could not load profile: " + error.message);
-    return;
-  }
-
-  if (!profile) {
-    const metadata = user.user_metadata || {};
-
-    const { data, error: insertError } = await supabaseClient
-      .from("profiles")
-      .insert({
-        id: user.id,
-        full_name: metadata.full_name || "",
-        phone: metadata.phone || "",
-        role: metadata.requested_role === "provider"
-          ? "provider"
-          : "customer"
-      })
-      .select("id, full_name, phone, role")
-      .single();
-
-    if (refreshId !== accountRefreshNumber) return;
-
-    if (insertError) {
-      showAuthMessage(
-        "Account exists, but profile setup failed: " + insertError.message
-      );
-      return;
-    }
-
-    profile = data;
-  }
-
-  signedOut.classList.add("hidden");
-  signedIn.classList.remove("hidden");
-
-  document.getElementById("accountInfo").textContent =
-    "Signed in as " + (profile.full_name || user.email) +
-    " · " + profile.role;
-
-  
-
-  if (profile.role === "admin") {
-    showAuthMessage("Administrator account active.");
-    await loadApplications();
-  } else {
-    showAuthMessage(
-      profile.role === "provider"
-        ? "Your provider account is registered. Listing access requires approval."
-        : "Welcome to Madan 360!"
-    );
-  }
+  return category && category.icon ? category.icon : "🏪";
 }
 
-document.getElementById("signupButton").addEventListener("click", async () => {
-  const fullName = document.getElementById("fullName").value.trim();
-  const phone = document.getElementById("phone").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const role = document.getElementById("accountRole").value;
+function setButtonLoading(button, loading, loadingText, normalText) {
+  button.disabled = loading;
+  button.textContent = loading ? loadingText : normalText;
+}
 
-  if (!fullName || !email || password.length < 6) {
-    showAuthMessage(
-      "Enter your name, email and a password of at least 6 characters."
-    );
-    return;
-  }
+function safePhone(phone) {
+  return String(phone || "").replace(/[^\d+]/g, "");
+}
 
-  showAuthMessage("Creating account...");
-
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-        phone,
-        requested_role: role
-      }
-    }
-  });
-
-  if (error) {
-    showAuthMessage("Signup failed: " + error.message);
-    return;
-  }
-
-  if (data.session) {
-    await refreshAccount();
-  } else {
-    showAuthMessage(
-      "Account created. Check your email to verify your address, then log in."
-    );
-  }
-});
-
-document.getElementById("loginButton").addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) {
-    showAuthMessage("Enter your email and password.");
-    return;
-  }
-
-  showAuthMessage("Logging in...");
-
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    showAuthMessage("Login failed: " + error.message);
-    return;
-  }
-
-  await refreshAccount();
-});
-
-
-document.getElementById("logoutButton").onclick = async function () {
-  this.disabled = true;
+/* CATEGORY LIST */
+async function loadCategories() {
+  const container = $("categories");
+  container.replaceChildren();
+  container.appendChild(makeElement("div", "Loading categories…", "empty-state"));
 
   try {
-    const { error } = await supabaseClient.auth.signOut();
+    const { data, error } = await supabaseClient
+      .from("categories")
+      .select("*")
+      .order("id", { ascending: true });
 
-    if (error) {
-      showAuthMessage("Logout failed: " + error.message);
-      return;
-    }
+    if (error) throw error;
 
-    signedOut.classList.remove("hidden");
-    signedIn.classList.add("hidden");
-    
-    showAuthMessage("You have logged out.");
+    allCategories = data || [];
+    renderCategories();
+    populateProviderCategories();
   } catch (error) {
-    showAuthMessage("Logout failed: " + error.message);
-  } finally {
-    this.disabled = false;
-  }
-};
-
-
-supabaseClient.auth.onAuthStateChange((event) => {
-  if (event === "SIGNED_IN" || event === "SIGNED_OUT" ||
-      event === "USER_UPDATED") {
-    // Defer profile queries until the auth callback has returned.
-    Promise.resolve().then(() => refreshAccount());
-  }
-});
-
-/* PROVIDER APPLICATION FORM */
-
-async function loadProviderCategories() {
-  const select = document.getElementById("providerCategory");
-
-  const { data, error } = await supabaseClient
-    .from("categories")
-    .select("id, name")
-    .order("id");
-
-  if (error) {
-    document.getElementById("applicationStatus").textContent =
-      "Could not load categories: " + error.message;
-    return;
-  }
-
-  select.replaceChildren(
-    new Option("Choose category", "")
-  );
-
-  (data || []).forEach(category => {
-    select.add(new Option(category.name, category.id));
-  });
-}
-
-async function loadMyApplicationStatus(userId) {
-  const statusElement = document.getElementById("applicationStatus");
-
-  const { data, error } = await supabaseClient
-    .from("provider_applications")
-    .select("business_name, status, created_at")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(1);
-
-  if (error) {
-    statusElement.textContent =
-      "Your account is active, but application status could not be loaded.";
-    console.error("Application status error:", error.message);
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    statusElement.textContent = "You have not submitted an application yet.";
-    return;
-  }
-
-  const application = data[0];
-  const status = String(application.status || "pending").toLowerCase();
-
-  statusElement.textContent =
-    "Application for " + application.business_name + ": " +
-    status.charAt(0).toUpperCase() + status.slice(1) + ".";
-
-  if (status === "approved") {
-    statusElement.textContent +=
-      " Your application is approved. Listing access is subject to account permissions.";
-  } else if (status === "rejected") {
-    statusElement.textContent +=
-      " Please contact Madan 360 support if you need clarification.";
+    showEmpty(
+      container,
+      "Unable to load categories: " + errorText(error)
+    );
   }
 }
 
-document.getElementById("applyProviderButton")
-  .addEventListener("click", async () => {
-    const button = document.getElementById("applyProviderButton");
-    const statusElement = document.getElementById("applicationStatus");
-
-    const { data: { user }, error: authError } =
-      await supabaseClient.auth.getUser();
-
-    if (authError || !user) {
-      statusElement.textContent = "Please log in first.";
-      return;
-    }
-
-    const businessName =
-      document.getElementById("businessName").value.trim();
-    const categoryId =
-      document.getElementById("providerCategory").value;
-    const phone =
-      document.getElementById("businessPhone").value.trim();
-    const location =
-      document.getElementById("businessLocation").value.trim();
-    const description =
-      document.getElementById("businessDescription").value.trim();
-
-    if (!businessName || !categoryId || !location) {
-      statusElement.textContent =
-        "Enter your business name, category and location.";
-      return;
-    }
-
-    button.disabled = true;
-    statusElement.textContent = "Submitting application...";
-
-    try {
-      // Prevent duplicate pending applications through the interface.
-      const { data: existing, error: lookupError } = await supabaseClient
-        .from("provider_applications")
-        .select("id, status")
-        .eq("user_id", user.id)
-        .eq("status", "pending")
-        .limit(1);
-
-      if (lookupError) throw lookupError;
-
-      if (existing && existing.length) {
-        statusElement.textContent =
-          "You already have a pending application. Please wait for review.";
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from("provider_applications")
-        .insert({
-          user_id: user.id,
-          business_name: businessName,
-          category_id: Number(categoryId),
-          phone,
-          location,
-          description
-        });
-
-      if (error) {
-        statusElement.textContent =
-          "Application failed: " + error.message;
-        return;
-      }
-
-      statusElement.textContent =
-        "Application submitted successfully. Status: Pending review.";
-
-      document.getElementById("businessName").value = "";
-      document.getElementById("providerCategory").value = "";
-      document.getElementById("businessPhone").value = "";
-      document.getElementById("businessLocation").value = "";
-      document.getElementById("businessDescription").value = "";
-    } catch (error) {
-      statusElement.textContent =
-        "Could not submit application: " + error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-/*ADMIN APPLICATION DASHBOARD */
-
-function formatDate(value) {
-  if (!value) return "Date unavailable";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-
-  return date.toLocaleString();
-}
-
-function renderApplications(applications) {
-  
-
-  if (!applications.length) {
-    applicationList.appendChild(
-      makeElement("p", "No applications found for this filter.", "muted")
-    );
-    return;
-  }
-
-  applications.forEach(application => {
-    const card = makeElement("article", null, "application-card");
-
-    const title = makeElement(
-      "h3",
-      application.business_name || "Unnamed business"
-    );
-
-    const badge = makeElement(
-      "span",
-      application.status || "pending",
-      "status-label"
-    );
-
-    const category = makeElement(
-      "p",
-      "Category ID: " +
-        (application.category_id == null ? "Not specified" :
-          application.category_id)
-    );
-
-    const phone = makeElement(
-      "p",
-      "Phone: " + (application.phone || "Not provided")
-    );
-
-    const location = makeElement(
-      "p",
-      "Location: " + (application.location || "Not provided")
-    );
-
-    const description = makeElement(
-      "p",
-      "Description: " + (application.description || "Not provided")
-    );
-
-    const applicant = makeElement("p", "Applicant ID: " + application.user_id);
-    applicant.className = "muted";
-
-    const submitted = makeElement(
-      "p",
-      "Submitted: " + formatDate(application.created_at)
-    );
-    submitted.className = "muted";
-
-    const idLine = makeElement("p", "Application ID: " + application.id);
-    idLine.className = "muted";
-
-    card.append(
-      title, badge, category, phone, location,
-      description, applicant, submitted, idLine
-    );
-
-    const status = String(application.status || "pending").toLowerCase();
-
-    if (status === "pending") {
-      const actions = makeElement("div");
-
-      const approveButton = makeElement(
-        "button", "Approve", "back"
-      );
-      approveButton.type = "button";
-
-      const rejectButton = makeElement(
-        "button", "Reject", "back danger"
-      );
-      rejectButton.type = "button";
-
-      approveButton.addEventListener("click", () => {
-        updateApplicationStatus(application.id, "approved", approveButton, rejectButton);
-      });
-
-      rejectButton.addEventListener("click", () => {
-        updateApplicationStatus(application.id, "rejected", approveButton, rejectButton);
-      });
-
-      actions.append(approveButton, rejectButton);
-      card.appendChild(actions);
-    } else {
-      const info = makeElement(
-        "p",
-        status === "approved"
-          ? "This application has been approved."
-          : "This application has been rejected.",
-        "muted"
-      );
-      card.appendChild(info);
-    }
-
-    applicationList.appendChild(card);
-  });
-}
-
-async function loadApplications() {
-  const loadId = ++applicationLoadNumber;
-
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    setAdminMessage("Please log in with your admin account.");
-    
-    return;
-  }
-
-  const { data: profile, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profileError || !profile || profile.role !== "admin") {
-    
-    setAdminMessage("Administrator access is required.");
-    
-    return;
-  }
-
-  setAdminMessage("Loading applications...");
-  applicationList.replaceChildren(
-    makeElement("p", "Loading applications...", "muted")
-  );
-
-  let query = supabaseClient
-    .from("provider_applications")
-    .select(
-      "id, user_id, business_name, phone, category_id, location, description, status, created_at"
-    )
-
-
-/* MARKETPLACE LISTINGS */
-
-let marketplaceListings = [];
-
-async function loadTrendingListings() {
-  const container = document.getElementById("trendingListings");
-  container.replaceChildren(
-    makeElement("p", "Loading listings...", "muted")
-  );
-
-  const { data, error } = await supabaseClient
-    .from("listings")
-    .select("id, title, description, price, location, status, contact_phone") .eq("status", "active")
-    .limit(50);
-
-  if (error) {
-    container.replaceChildren(
-      makeElement("p", "Could not load listings: " + error.message, "muted")
-    );
-    return;
-  }
-
-  marketplaceListings = data || [];
-  renderTrendingListings();
-}
-
-
-function renderTrendingListings() {
-  const container = document.getElementById("trendingListings");
-
-  const query = document.getElementById("marketSearch")
-    .value.trim().toLowerCase();
-
-  const location = document.getElementById("locationSelect").value;
-
-  const filtered = marketplaceListings.filter(item => {
-    const text = [
-      item.title,
-      item.description,
-      item.location
-    ].join(" ").toLowerCase();
-
-    const matchesSearch =
-      !query || text.includes(query);
-
-    const itemLocation =
-      (item.location || "").toLowerCase();
-
-    const matchesLocation =
-      location === "all" ||
-      itemLocation.includes(location.toLowerCase());
-
-    return matchesSearch && matchesLocation;
-  });
+function renderCategories() {
+  const container = $("categories");
+  const searchTerm = $("search").value.trim().toLowerCase();
 
   container.replaceChildren();
 
+  const filtered = allCategories.filter(category =>
+    String(category.name || "").toLowerCase().includes(searchTerm)
+  );
+
   if (!filtered.length) {
-    container.appendChild(
-      makeElement(
-        "p",
-        "No matching businesses found. Try another search or location.",
-        "muted"
-      )
-    );
+    showEmpty(container, "No matching categories found.");
     return;
   }
 
-  filtered.forEach(item => {
-    const card = makeElement("article", null, "trending-card");
+  filtered.forEach(category => {
+    const button = makeElement("button", "", "category-card");
+    button.type = "button";
 
-    const title = makeElement(
-      "h3",
-      item.title || "Local business"
+    button.appendChild(
+      makeElement("span", category.icon || "🏪", "category-icon")
     );
 
-    const place = makeElement(
-      "p",
-      "📍 " + (item.location || "Location not specified")
+    button.appendChild(
+      makeElement("span", category.name || "Services", "category-name")
     );
 
-    const price = makeElement(
-      "p",
-      item.price == null || item.price === ""
-        ? "Contact for pricing"
-        : "₹" + item.price,
-      "trending-price"
+    button.appendChild(
+      makeElement("span", "›", "category-arrow")
     );
 
-    card.appendChild(title);
-    card.appendChild(place);
+    button.addEventListener("click", () => openCategory(category));
+    container.appendChild(button);
+  });
+}
 
-    if (item.description) {
-      const description = makeElement(
-        "p",
-        item.description
-      );
+async function openCategory(category) {
+  closeBusinessDetails();
+  $("home").classList.add("hidden");
+  $("categoryPage").classList.remove("hidden");
+  $("categoryTitle").textContent = category.name || "Services";
 
-      card.appendChild(description);
-    }
+  const container = $("results");
+  showEmpty(container, "Loading services…");
 
-    card.appendChild(price);
+  try {
+    const { data, error } = await supabaseClient
+      .from("listings")
+      .select("id, title, description, price, location, status, contact_phone, category_id")
+      .eq("status", "active")
+      .eq("category_id", category.id)
+      .order("id", { ascending: false });
 
-    const detailsButton = makeElement(
-      "button",
-      "View details"
+    if (error) throw error;
+
+    renderListingCards(data || [], container, "category");
+  } catch (error) {
+    showEmpty(
+      container,
+      "Unable to load services: " + errorText(error)
     );
-
-    detailsButton.type = "button";
-    detailsButton.className = "listing-details-button";
-
-    
-detailsButton.addEventListener("click", () => {
-  document.getElementById("businessDetailTitle").textContent =
-    item.title || "Local business";
-
-  document.getElementById("businessDetailLocation").textContent =
-    "📍 " + (item.location || "Location not specified");
-
-  document.getElementById("businessDetailDescription").textContent =
-    item.description || "No description provided.";
-
-  document.getElementById("businessDetailPrice").textContent =
-    item.price == null || item.price === ""
-      ? "Contact for pricing"
-      : "₹" + item.price;
-
-  const callButton = document.getElementById("businessCallButton");
-  const noPhone = document.getElementById("businessNoPhone");
-  const phone = (item.contact_phone || "").trim();
-
-  if (phone) {
-    callButton.href = "tel:" + phone.replace(/[^\d+]/g, "");
-    callButton.classList.remove("hidden");
-    noPhone.classList.add("hidden");
-  } else {
-    callButton.removeAttribute("href");
-    callButton.classList.add("hidden");
-    noPhone.classList.remove("hidden");
   }
 
-  document.getElementById("marketplaceTop").classList.add("hidden");
-  document.getElementById("trendingSection").classList.add("hidden");
-  document.getElementById("businessDetails").classList.remove("hidden");
-
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("backButton").addEventListener("click", () => {
+  $("categoryPage").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  window.scrollTo({ top: $("home").offsetTop - 80, behavior: "smooth" });
 });
 
+$("search").addEventListener("input", renderCategories);
 
-    card.appendChild(detailsButton);
+/* MARKETPLACE LISTINGS */
+async function loadTrendingListings() {
+  const container = $("trendingListings");
+  showEmpty(container, "Loading listings…");
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("listings")
+      .select("id, title, description, price, location, status, contact_phone, category_id")
+      .eq("status", "active")
+      .order("id", { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    marketplaceListings = data || [];
+    renderTrendingListings();
+  } catch (error) {
+    showEmpty(
+      container,
+      "Unable to load listings: " + errorText(error) +
+      ". Check that the listings table and its public read policy are configured."
+    );
+  }
+}
+
+function renderListingCards(listings, container, source) {
+  container.replaceChildren();
+
+  if (!listings.length) {
+    showEmpty(container, "No active listings found here yet.");
+    return;
+  }
+
+  listings.forEach(listing => {
+    const card = makeElement("article", "", "listing-card");
+    card.appendChild(
+      makeElement("h3", listing.title || "Local service")
+    );
+
+    card.appendChild(
+      makeElement(
+        "div",
+        "📍 " + (listing.location || "Location not provided"),
+        "listing-location"
+      )
+    );
+
+    if (listing.description) {
+      card.appendChild(
+        makeElement("p", listing.description, "listing-description")
+      );
+    }
+
+    const price = formatPrice(listing.price);
+    if (price) {
+      card.appendChild(makeElement("div", price, "listing-price"));
+    }
+
+    const button = makeElement("button", "View details", "primary-button");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      openBusinessDetails(listing, source);
+    });
+
+    card.appendChild(button);
     container.appendChild(card);
   });
 }
 
+function renderTrendingListings() {
+  const container = $("trendingListings");
+  const searchTerm = $("marketSearch").value.trim().toLowerCase();
+  const location = $("locationSelect").value.trim().toLowerCase();
 
-document.getElementById("marketSearch")
-  .addEventListener("input", renderTrendingListings);
+  const filtered = marketplaceListings.filter(listing => {
+    const text = [
+      listing.title,
+      listing.description,
+      listing.location
+    ].join(" ").toLowerCase();
 
-document.getElementById("locationSelect")
-  .addEventListener("change", renderTrendingListings);
+    const matchesSearch = !searchTerm || text.includes(searchTerm);
+    const listingLocation = String(listing.location || "").toLowerCase();
 
-document.getElementById("backToListings")
-  .addEventListener("click", () => {
-    document.getElementById("businessDetails").classList.add("hidden");
-    document.getElementById("marketplaceTop").classList.remove("hidden");
-    document.getElementById("trendingSection").classList.remove("hidden");
+    let matchesLocation = true;
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (location === "other") {
+      const knownLocations = [
+        "shopian", "pulwama", "srinagar", "anantnag",
+        "kulgam", "budgam", "baramulla"
+      ];
+      matchesLocation = !knownLocations.some(place =>
+        listingLocation.includes(place)
+      );
+    } else if (location) {
+      matchesLocation = listingLocation.includes(location);
+    }
+
+    return matchesSearch && matchesLocation;
   });
 
-/* MOBILE BOTTOM NAVIGATION */
+  renderListingCards(filtered, container, "marketplace");
+}
 
-const bottomNav = document.createElement("nav");
-bottomNav.className = "marketplace-nav";
-bottomNav.setAttribute("aria-label", "Main navigation");
+$("marketSearch").addEventListener("input", renderTrendingListings);
+$("locationSelect").addEventListener("change", renderTrendingListings);
 
-[
-  { label: "Home", icon: "⌂", target: "marketplaceTop" },
-  { label: "Categories", icon: "▦", target: "home" },
-  { label: "Account", icon: "♙", target: "account" }
-].forEach(item => {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.innerHTML =
-    "<span aria-hidden='true'>" + item.icon + "</span>" + item.label;
-
-  button.addEventListener("click", () => {
-    document.getElementById(item.target).scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  });
-
-  bottomNav.appendChild(button);
+$("heroSearchForm").addEventListener("submit", event => {
+  event.preventDefault();
+  closeBusinessDetails();
+  $("marketplaceTop").scrollIntoView({ behavior: "smooth" });
+  renderTrendingListings();
 });
 
-document.body.appendChild(bottomNav);
+/* BUSINESS DETAILS */
+function openBusinessDetails(listing, source = "marketplace") {
+  currentDetailSource = source;
+
+  $("businessDetailIcon").textContent = categoryIcon(listing.category_id);
+  $("businessDetailTitle").textContent = listing.title || "Local service";
+  $("businessDetailLocation").textContent =
+    "📍 " + (listing.location || "Location not provided");
+
+  $("businessDetailPrice").textContent = formatPrice(listing.price);
+  $("businessDetailPrice").classList.toggle(
+    "hidden",
+    !formatPrice(listing.price)
+  );
+
+  $("businessDetailDescription").textContent =
+    listing.description || "No description has been provided.";
+
+  const phone = safePhone(listing.contact_phone);
+  const callButton = $("businessCallButton");
+  const noPhoneButton = $("businessNoPhone");
+
+  if (phone) {
+    callButton.href = "tel:" + phone;
+    callButton.classList.remove("hidden");
+    noPhoneButton.classList.add("hidden");
+  } else {
+    callButton.removeAttribute("href");
+    callButton.classList.add("hidden");
+    noPhoneButton.classList.remove("hidden");
+  }
+
+  $("marketplaceTop").classList.add("hidden");
+  $("home").classList.add("hidden");
+  $("categoryPage").classList.add("hidden");
+  $("businessDetails").classList.remove("hidden");
+  setStatus("");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeBusinessDetails() {
+  $("businessDetails").classList.add("hidden");
+  $("marketplaceTop").classList.remove("hidden");
+
+  if (currentDetailSource === "category") {
+    $("categoryPage").classList.remove("hidden");
+    $("home").classList.add("hidden");
+  } else {
+    $("home").classList.remove("hidden");
+    $("categoryPage").classList.add("hidden");
+  }
+}
+
+$("backToListings").addEventListener("click", () => {
+  closeBusinessDetails();
+});
+
+/* PROVIDER CATEGORY SELECT */
+function populateProviderCategories() {
+  const select = $("providerCategory");
+  const previousValue = select.value;
+
+  select.replaceChildren();
+  select.appendChild(
+    new Option("Select a category", "")
+  );
+
+  allCategories.forEach(category => {
+    select.appendChild(
+      new Option(category.name || "Category", String(category.id))
+    );
+  });
+
+  if (previousValue) select.value = previousValue;
+}
+
+function loadProviderCategories() {
+  populateProviderCategories();
+}
+
+/* AUTHENTICATION */
+function showLoginForm() {
+  $("loginForm").classList.remove("hidden");
+  $("signupForm").classList.add("hidden");
+  $("showLoginTab").className = "primary-button";
+  $("showSignupTab").className = "secondary-button";
+  setAuthMessage("");
+}
+
+function showSignupForm() {
+  $("loginForm").classList.add("hidden");
+  $("signupForm").classList.remove("hidden");
+  $("showLoginTab").className = "secondary-button";
+  $("showSignupTab").className = "primary-button";
+  setAuthMessage("");
+}
+
+$("showLoginTab").addEventListener("click", showLoginForm);
+$("showSignupTab").addEventListener("click", showSignupForm);
+
+async function refreshAccount() {
+  if (authRequestInProgress) return;
+  authRequestInProgress = true;
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError) throw userError;
+
+    currentUser = userData.user || null;
+
+    if (!currentUser) {
+      currentProfile = null;
+      $("signedOut").classList.remove("hidden");
+      $("signedIn").classList.add("hidden");
+      setAuthMessage("");
+      return;
+    }
+
+    $("signedOut").classList.add("hidden");
+    $("signedIn").classList.remove("hidden");
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("id, full_name, phone, role")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    currentProfile = profile;
+
+    if (!currentProfile) {
+      const metadata = currentUser.user_metadata || {};
+      const requestedRole = metadata.requested_role === "provider"
+        ? "provider"
+        : "customer";
+
+      const newProfile = {
+        id: currentUser.id,
+        full_name: metadata.full_name || "",
+        phone: metadata.phone || "",
+        role: requestedRole
+      };
+
+      const { data: insertedProfile, error: insertError } =
+        await supabaseClient
+          .from("profiles")
+          .insert(newProfile)
+          .select("id, full_name, phone, role")
+          .maybeSingle();
+
+      if (insertError) {
+        setAccountMessage(
+          "You are logged in, but your profile could not be created: " +
+          errorText(insertError) +
+          ". Check the profiles table permissions.",
+          true
+        );
+        currentProfile = newProfile;
+      } else {
+        currentProfile = insertedProfile || newProfile;
+        setAccountMessage("");
+      }
+    } else {
+      setAccountMessage("");
+    }
+
+    const displayName =
+      currentProfile.full_name ||
+      currentUser.email ||
+      "Madan 360 member";
+
+    $("accountInfo").textContent = displayName;
+    $("accountRoleDisplay").textContent =
+      (currentProfile.role || "customer").toUpperCase() +
+      " ACCOUNT · " + (currentUser.email || "");
+
+    const isAdmin = currentProfile.role === "admin";
+
+    $("adminNotice").classList.toggle("hidden", !isAdmin);
+    $("providerArea").classList.toggle("hidden", isAdmin);
+
+    if (!isAdmin) {
+      await loadMyApplicationStatus(currentUser.id);
+    }
+  } catch (error) {
+    setAccountMessage(
+      "Unable to load account details: " + errorText(error),
+      true
+    );
+  } finally {
+    authRequestInProgress = false;
+  }
+}
+
+$("signupFormElement").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const fullName = $("fullName").value.trim();
+  const phone = $("phone").value.trim();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const requestedRole = $("accountRole").value;
+  const button = $("signupButton");
+
+  if (!fullName || !phone || !email || !password) {
+    setAuthMessage("Please complete all required fields.", true);
+    return;
+  }
+
+  setButtonLoading(button, true, "Creating account…", "Create account");
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone,
+          requested_role: requestedRole
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await refreshAccount();
+      setAccountMessage("Your account has been created successfully.");
+      $("account").scrollIntoView({ behavior: "smooth" });
+    } else {
+      setAuthMessage(
+        "Account created. Check your email for the confirmation link, then return here and log in."
+      );
+      $("loginEmail").value = email;
+      showLoginForm();
+      setAuthMessage(
+        "Account created. Check your email for the confirmation link, then log in."
+      );
+    }
+  } catch (error) {
+    setAuthMessage(errorText(error, "Unable to create account."), true);
+  } finally {
+    setButtonLoading(button, false, "Creating account…", "Create account");
+  }
+});
+
+$("loginFormElement").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  const button = $("loginButton");
+
+  setButtonLoading(button, true, "Logging in…", "Log in");
+
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await refreshAccount();
+    setAuthMessage("");
+    $("account").scrollIntoView({ behavior: "smooth" });
+  } catch (error) {
+    setAuthMessage(
+      errorText(error, "Unable to log in. Check your email and password."),
+      true
+    );
+  } finally {
+    setButtonLoading(button, false, "Logging in…", "Log in");
+  }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  const button = $("logoutButton");
+  button.disabled = true;
+  button.textContent = "Logging out…";
+
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+
+    currentUser = null;
+    currentProfile = null;
+    $("signedIn").classList.add("hidden");
+    $("signedOut").classList.remove("hidden");
+    showLoginForm();
+    setAccountMessage("");
+    setAuthMessage("You have been logged out.");
+  } catch (error) {
+    setAccountMessage(
+      "Unable to log out: " + errorText(error),
+      true
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Log out";
+  }
+});
+
+/* PROVIDER APPLICATION STATUS */
+async function loadMyApplicationStatus(userId) {
+  setApplicationMessage("Checking your application…");
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("provider_applications")
+      .select("id, business_name, status, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      setApplicationMessage("You have not submitted a business application yet.");
+      return;
+    }
+
+    const application = data[0];
+    const status = String(application.status || "pending").toLowerCase();
+
+    const message = status === "approved"
+      ? "Approved: " + application.business_name +
+        ". Your application has been approved."
+      : status === "rejected"
+      ? "Rejected: " + application.business_name +
+        ". Please review your details before submitting another application."
+      : "Pending review: " + application.business_name +
+        ". Your application is awaiting administrator review.";
+
+    setApplicationMessage(message);
+
+    $("applicationStatus").classList.remove(
+      "pending", "approved", "rejected"
+    );
+    $("applicationStatus").classList.add("status-label", status);
+  } catch (error) {
+    setApplicationMessage(
+      "Unable to check application status: " + errorText(error),
+      true
+    );
+  }
+}
+
+/* SUBMIT PROVIDER APPLICATION */
+$("providerForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    setAccountMessage("Please log in before submitting an application.", true);
+    return;
+  }
+
+  const businessName = $("businessName").value.trim();
+  const phone = $("businessPhone").value.trim();
+  const categoryId = $("providerCategory").value;
+  const location = $("businessLocation").value.trim();
+  const description = $("businessDescription").value.trim();
+  const button = $("applyProviderButton");
+
+  if (!businessName || !phone || !categoryId || !location || !description) {
+    setAccountMessage("Please complete all business application fields.", true);
+    return;
+  }
+
+  setButtonLoading(
+    button, true, "Submitting…", "Submit application"
+  );
+
+  try {
+    const { data: existing, error: checkError } =
+      await supabaseClient
+        .from("provider_applications")
+        .select("id, status")
+        .eq("user_id", currentUser.id)
+        .eq("status", "pending")
+        .limit(1);
+
+    if (checkError) throw checkError;
+
+    if (existing && existing.length) {
+      setAccountMessage(
+        "You already have an application awaiting review."
+      );
+      await loadMyApplicationStatus(currentUser.id);
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("provider_applications")
+      .insert({
+        user_id: currentUser.id,
+        business_name: businessName,
+        phone,
+        category_id: Number(categoryId),
+        location,
+        description,
+        status: "pending"
+      });
+
+    if (error) throw error;
+
+    setAccountMessage("Your business application was submitted successfully.");
+    await loadMyApplicationStatus(currentUser.id);
+    $("providerForm").reset();
+    populateProviderCategories();
+  } catch (error) {
+    setAccountMessage(
+      "Application submission failed: " + errorText(error) +
+      ". Check the provider_applications table permissions and column names.",
+      true
+    );
+  } finally {
+    setButtonLoading(
+      button, false, "Submitting…", "Submit application"
+    );
+  }
+});
+
+/* BOTTOM NAVIGATION */
+document.querySelectorAll(".bottom-nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    const targetId = button.dataset.target;
+
+    if (!$("businessDetails").classList.contains("hidden")) {
+      closeBusinessDetails();
+    }
+
+    if (targetId === "home") {
+      $("categoryPage").classList.add("hidden");
+      $("home").classList.remove("hidden");
+    }
+
+    document.querySelectorAll(".bottom-nav button").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    const target = $(targetId);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+
+$("brandHome").addEventListener("click", event => {
+  event.preventDefault();
+  closeBusinessDetails();
+  $("categoryPage").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  $("marketplaceTop").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* AUTH SESSION CHANGES */
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (
+    event === "SIGNED_IN" ||
+    event === "SIGNED_OUT" ||
+    event === "USER_UPDATED" ||
+    event === "INITIAL_SESSION"
+  ) {
+    Promise.resolve().then(() => refreshAccount());
+  }
+});
 
 /* STARTUP */
-
 loadProviderCategories();
 loadCategories();
 loadTrendingListings();
