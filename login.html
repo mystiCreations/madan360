@@ -4,9 +4,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign In — Madan 360</title>
+  <meta name="theme-color" content="#087f5b">
+  <title>Log In — Madan 360</title>
+  <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <p>Madan 360 — Login page setup in progress.</p>
+  <header>
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon">🍎</span>
+        <span>Madan <span>360</span></span>
+      </a>
+      <a href="./signup.html">Create account</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" style="max-width:460px;margin:40px auto;padding:24px">
+      <h1>Welcome back</h1>
+      <p>Log in to your Madan 360 account.</p>
+
+      <div id="loginMessage" role="status" aria-live="polite"></div>
+
+      <form id="loginPageForm">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" autocomplete="email"
+          placeholder="you@example.com" required>
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password"
+          autocomplete="current-password" placeholder="Your password"
+          required>
+
+        <button id="loginSubmit" class="primary-button"
+          type="submit" style="width:100%;margin-top:18px">
+          Log in
+        </button>
+      </form>
+
+      <p style="margin-top:20px">
+        Don't have an account? <a href="./signup.html">Sign up</a>
+      </p>
+      <p><a href="./index.html">← Back to marketplace</a></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const client = window.supabase.createClient(
+      "https://ioxhxabwaiosiwijtjma.supabase.co",
+      "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj"
+    );
+
+    const form = document.getElementById("loginPageForm");
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginSubmit");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = "Logging in…";
+      message.textContent = "";
+
+      try {
+        const { error } = await client.auth.signInWithPassword({
+          email: document.getElementById("loginEmail").value.trim(),
+          password: document.getElementById("loginPassword").value
+        });
+
+        if (error) throw error;
+
+        window.location.href = "./index.html";
+      } catch (error) {
+        message.textContent = error.message || "Unable to log in.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Log in";
+      }
+    });
+  </script>
 </body>
 </html>
