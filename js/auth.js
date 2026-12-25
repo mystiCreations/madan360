@@ -707,17 +707,36 @@ if (listingForm) {
       }
 
       /* Publish as active instead of pending. */
-      const listing = {
-        owner_id: currentUser.id,
-        category_id: Number(categoryId),
-        title,
-        description,
-        price,
-        location,
-        contact_phone: phone || currentProfile?.phone || null,
-        listing_type: "service",
-        status: "active"
-      };
+      
+const listingType = accountElement("listingType")?.value || "service";
+
+const details = {};
+
+document.querySelectorAll("[data-listing-detail]").forEach(input => {
+  if (input.value.trim() !== "") {
+    details[input.dataset.listingDetail] =
+      input.type === "number" ? Number(input.value) : input.value.trim();
+  }
+});
+
+const listing = {
+  owner_id: currentUser.id,
+  category_id: Number(categoryId),
+  title,
+  description,
+  price,
+  location,
+  contact_phone: phone || currentProfile?.phone || null,
+  listing_type: listingType,
+  status: "active",
+  details,
+  price_unit: accountElement("listingPriceUnit")?.value || "fixed",
+  availability_status: "available",
+  quantity: listingType === "product" && details.quantity !== undefined
+    ? details.quantity
+    : null
+};
+
 
       const { error: insertError } = await client
         .from("listings")
