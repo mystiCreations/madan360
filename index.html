@@ -1752,6 +1752,15 @@ document.getElementById("marketSearch")
 document.getElementById("locationSelect")
   .addEventListener("change", renderTrendingListings);
 
+document.getElementById("backToListings")
+  .addEventListener("click", () => {
+    document.getElementById("businessDetails").classList.add("hidden");
+    document.getElementById("marketplaceTop").classList.remove("hidden");
+    document.getElementById("trendingSection").classList.remove("hidden");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
 /* MOBILE BOTTOM NAVIGATION */
 
 const bottomNav = document.createElement("nav");
