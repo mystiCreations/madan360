@@ -3,7 +3,7 @@
 
 /* =========================================================
    MADAN 360 — MAIN MARKETPLACE
-   Seven categories | Search | Location | Listing details
+   Seven categories | Smart search | Listings | Navigation
    ========================================================= */
 
 /* 1. SHARED STATE AND HELPERS */
@@ -27,6 +27,17 @@ function makeElement(tag, text = "", className = "") {
   if (className) element.className = className;
 
   return element;
+}
+
+function normalizeText(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function errorText(error, fallback = "Something went wrong.") {
+  return error?.message || fallback;
 }
 
 function setStatus(message = "", isError = false) {
@@ -61,11 +72,6 @@ function setApplicationMessage(message = "", isError = false) {
   element.classList.toggle("error", Boolean(isError));
 }
 
-function errorText(error, fallback = "Something went wrong.") {
-  if (!error) return fallback;
-  return error.message || fallback;
-}
-
 function showEmpty(container, message) {
   if (!container) return;
 
@@ -73,6 +79,14 @@ function showEmpty(container, message) {
   container.appendChild(
     makeElement("div", message, "empty-state")
   );
+}
+
+function getSupabaseClient() {
+  if (!window.supabaseClient) {
+    throw new Error("Supabase client is not initialized.");
+  }
+
+  return window.supabaseClient;
 }
 
 function formatPrice(price) {
@@ -87,27 +101,22 @@ function formatPrice(price) {
     : String(price);
 }
 
+function formatListingPrice(listing) {
+  const price = formatPrice(listing.price);
+  const unit = String(listing.price_unit || "").trim();
+
+  if (!price) return "";
+  if (!unit) return price;
+
+  return price + " / " + unit.replace(/^\/+/, "");
+}
+
 function safePhone(phone) {
   return String(phone || "").replace(/[^\d+]/g, "");
 }
 
-function normalizeText(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
-
-function getSupabaseClient() {
-  if (!window.supabaseClient) {
-    throw new Error("Supabase client is not initialized.");
-  }
-
-  return window.supabaseClient;
-}
-
 /* =========================================================
-   2. FINAL SEVEN CATEGORIES
+   2. SEVEN APPROVED CATEGORIES
    ========================================================= */
 
 const finalCategoryNames = new Set([
@@ -130,13 +139,15 @@ function isFinalCategory(category) {
   );
 }
 
-function categoryIcon(categoryId) {
+function getCategoryName(categoryId) {
   const category = allCategories.find(
     item => String(item.id) === String(categoryId)
   );
 
-  if (!category) return "🏪";
+  return category?.name || "";
+}
 
+function categoryIcon(categoryId) {
   const icons = {
     "groceries & shops": "🛒",
     "food & delivery": "🍔",
@@ -147,19 +158,72 @@ function categoryIcon(categoryId) {
     "events & digital services": "📸"
   };
 
-  return icons[normalizedCategoryName(category)] || "✨";
+  return icons[
+    normalizeText(getCategoryName(categoryId))
+  ] || "🏪";
 }
 
-function setButtonLoading(
-  button,
-  loading,
-  loadingText,
-  normalText
-) {
-  if (!button) return;
+/* Listing type labels */
 
-  button.disabled = loading;
-  button.textContent = loading ? loadingText : normalText;
+function getListingTypeInfo(type) {
+  const value = normalizeText(type).replace(/[_-]+/g, " ");
+
+  if (
+    ["product", "products", "goods", "item", "items"]
+      .includes(value)
+  ) {
+    return { label: "🛍️ Product", value: "product" };
+  }
+
+  if (
+    [
+      "rental",
+      "rentals",
+      "room",
+      "rooms",
+      "accommodation",
+      "property",
+      "vehicle rental"
+    ].includes(value)
+  ) {
+    return { label: "🏠 Rental", value: "rental" };
+  }
+
+  if (
+    ["cab", "taxi", "ride", "rides", "transport"]
+      .includes(value)
+  ) {
+    return { label: "🚕 Transport", value: "transport" };
+  }
+
+  if (
+    ["service", "services", ""].includes(value)
+  ) {
+    return { label: "🛠️ Service", value: "service" };
+  }
+
+  return {
+    label: "📌 " + String(type).trim(),
+    value
+  };
+}
+
+/* Availability labels */
+
+function getAvailabilityLabel(status) {
+  const value = normalizeText(status);
+
+  const labels = {
+    available: "Available",
+    unavailable: "Unavailable",
+    busy: "Currently busy",
+    booked: "Booked",
+    sold: "Sold",
+    out_of_stock: "Out of stock",
+    "out of stock": "Out of stock"
+  };
+
+  return labels[value] || "";
 }
 
 /* =========================================================
@@ -190,7 +254,7 @@ async function loadCategories() {
 
     if (allCategories.length !== 7) {
       console.warn(
-        "Expected seven Madan 360 categories. Found:",
+        "Expected seven approved categories. Found:",
         allCategories.length,
         allCategories.map(category => category.name)
       );
@@ -223,11 +287,7 @@ function renderCategories() {
   }
 
   filtered.forEach(category => {
-    const button = makeElement(
-      "button",
-      "",
-      "category-card"
-    );
+    const button = makeElement("button", "", "category-card");
 
     button.type = "button";
     button.setAttribute(
@@ -263,8 +323,6 @@ function renderCategories() {
   });
 }
 
-/* Category search */
-
 const categorySearch = $("search");
 
 if (categorySearch) {
@@ -272,7 +330,7 @@ if (categorySearch) {
 }
 
 /* =========================================================
-   4. CATEGORY LISTINGS AND NAVIGATION
+   4. CATEGORY LISTINGS
    ========================================================= */
 
 async function openCategory(category) {
@@ -301,7 +359,7 @@ async function openCategory(category) {
     const { data, error } = await client
       .from("listings")
       .select(
-        "id, title, description, price, location, status, contact_phone, category_id"
+        "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, created_at"
       )
       .eq("status", "active")
       .eq("category_id", category.id)
@@ -354,7 +412,7 @@ async function loadTrendingListings() {
     const { data, error } = await client
       .from("listings")
       .select(
-        "id, title, description, price, location, status, contact_phone, category_id, created_at"
+        "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, created_at"
       )
       .eq("status", "active")
       .order("created_at", { ascending: false })
@@ -390,53 +448,40 @@ function renderListingCards(listings, container, source) {
   }
 
   listings.forEach(listing => {
-    const card = makeElement(
-      "article",
-      "",
-      "listing-card"
+    const card = makeElement("article", "", "listing-card");
+
+    card.appendChild(
+      makeElement("h3", listing.title || "Local listing")
     );
 
-    const title = makeElement(
-      "h3",
-      listing.title || "Local listing"
+    /* Category badge */
+
+    const categoryName = getCategoryName(listing.category_id);
+
+    if (categoryName) {
+      card.appendChild(
+        makeElement(
+          "span",
+          categoryIcon(listing.category_id) + " " + categoryName,
+          "listing-category-badge"
+        )
+      );
+    }
+
+    /* Listing type badge */
+
+    const typeInfo = getListingTypeInfo(listing.listing_type);
+
+    card.appendChild(
+      makeElement(
+        "span",
+        typeInfo.label,
+        "listing-type-badge"
+      )
     );
 
-    card.appendChild(title);
-const categoryName = allCategories.find(
-  category =>
-    String(category.id) === String(listing.category_id)
-)?.name;
+    /* Location */
 
-if (categoryName) {
-  const badge = makeElement(
-    "span",
-    categoryIcon(listing.category_id) + " " + categoryName,
-    "listing-category-badge"
-  );
-
-  card.appendChild(badge);
-}
-     const listingTypeLabels = {
-  service: "🛠️ Service",
-  product: "🛍️ Product",
-  rental: "🏠 Rental"
-};
-
-const listingType = String(
-  listing.listing_type || "service"
-).toLowerCase();
-
-const typeLabel = listingTypeLabels[listingType];
-
-if (typeLabel) {
-  card.appendChild(
-    makeElement(
-      "span",
-      typeLabel,
-      "listing-type-badge"
-    )
-  );
-}
     card.appendChild(
       makeElement(
         "div",
@@ -444,6 +489,30 @@ if (typeLabel) {
         "listing-location"
       )
     );
+
+    /* Availability */
+
+    const availability = getAvailabilityLabel(
+      listing.availability_status
+    );
+
+    if (availability) {
+      const availabilityElement = makeElement(
+        "span",
+        availability,
+        "listing-availability"
+      );
+
+      availabilityElement.classList.toggle(
+        "unavailable",
+        ["unavailable", "booked", "sold", "out of stock"]
+          .includes(normalizeText(availability))
+      );
+
+      card.appendChild(availabilityElement);
+    }
+
+    /* Description */
 
     if (listing.description) {
       card.appendChild(
@@ -455,11 +524,30 @@ if (typeLabel) {
       );
     }
 
-    const price = formatPrice(listing.price);
+    /* Price and unit */
+
+    const price = formatListingPrice(listing);
 
     if (price) {
       card.appendChild(
         makeElement("div", price, "listing-price")
+      );
+    }
+
+    /* Quantity for product listings, when provided */
+
+    if (
+      typeInfo.value === "product" &&
+      listing.quantity !== null &&
+      listing.quantity !== undefined &&
+      listing.quantity !== ""
+    ) {
+      card.appendChild(
+        makeElement(
+          "div",
+          "Quantity: " + listing.quantity,
+          "listing-quantity"
+        )
       );
     }
 
@@ -481,7 +569,7 @@ if (typeLabel) {
 }
 
 /* =========================================================
-   7. SMART MARKETPLACE SEARCH AND LOCATION FILTER
+   7. SMART SEARCH AND LOCATION FILTER
    ========================================================= */
 
 function renderTrendingListings() {
@@ -495,56 +583,54 @@ function renderTrendingListings() {
     .split(/\s+/)
     .filter(Boolean);
 
-  const categoryNames = new Map(
-    allCategories.map(category => [
-      String(category.id),
-      normalizeText(category.name)
-    ])
-  );
-
-  const knownLocations = [
-    "shopian",
-    "pulwama",
-    "srinagar",
-    "anantnag",
-    "kulgam",
-    "budgam",
-    "baramulla",
-    "bandipora",
-    "ganderbal",
-    "kupwara",
-    "handwara",
-    "awantipora",
-    "pampore",
-    "sopore",
-    "udhampur",
-    "jammu",
-    "kashmir"
-  ];
-
   const filtered = marketplaceListings.filter(listing => {
-    const listingLocation = normalizeText(listing.location);
+    const categoryName = getCategoryName(listing.category_id);
+    const typeInfo = getListingTypeInfo(listing.listing_type);
 
     const searchableText = normalizeText([
       listing.title,
       listing.description,
       listing.location,
-      categoryNames.get(String(listing.category_id)),
-      listing.price
+      categoryName,
+      listing.listing_type,
+      typeInfo.label,
+      listing.price,
+      listing.price_unit,
+      listing.availability_status
     ].filter(value =>
       value !== null &&
       value !== undefined &&
       value !== ""
     ).join(" "));
 
-    // All words must match somewhere in the listing.
     const matchesSearch = searchWords.every(word =>
       searchableText.includes(word)
     );
 
+    const listingLocation = normalizeText(listing.location);
     let matchesLocation = true;
 
     if (location === "other") {
+      const knownLocations = [
+        "shopian",
+        "pulwama",
+        "srinagar",
+        "anantnag",
+        "kulgam",
+        "budgam",
+        "baramulla",
+        "bandipora",
+        "ganderbal",
+        "kupwara",
+        "handwara",
+        "awantipora",
+        "pampore",
+        "sopore",
+        "udhampur",
+        "jammu",
+        "kashmir"
+      ];
+
       matchesLocation = !knownLocations.some(place =>
         listingLocation.includes(place)
       );
@@ -555,14 +641,10 @@ function renderTrendingListings() {
     return matchesSearch && matchesLocation;
   });
 
-  renderListingCards(
-    filtered,
-    container,
-    "marketplace"
-  );
+  renderListingCards(filtered, container, "marketplace");
 }
 
-/* Marketplace search input */
+/* Marketplace search */
 
 const marketSearch = $("marketSearch");
 
@@ -610,13 +692,10 @@ if (heroSearchForm) {
 }
 
 /* =========================================================
-   8. LISTING DETAILS AND PHONE CALLS
+   8. LISTING DETAILS AND CONTACT
    ========================================================= */
 
-function openBusinessDetails(
-  listing,
-  source = "marketplace"
-) {
+function openBusinessDetails(listing, source = "marketplace") {
   if (!listing) return;
 
   currentDetailSource = source;
@@ -642,7 +721,7 @@ function openBusinessDetails(
       "📍 " + (listing.location || "Location not provided");
   }
 
-  const price = formatPrice(listing.price);
+  const price = formatListingPrice(listing);
 
   if (priceElement) {
     priceElement.textContent = price;
@@ -650,9 +729,29 @@ function openBusinessDetails(
   }
 
   if (description) {
-    description.textContent =
-      listing.description ||
-      "No description has been provided.";
+    const details = [
+      listing.description || "No description has been provided.",
+      "Type: " + getListingTypeInfo(listing.listing_type).label
+    ];
+
+    const availability = getAvailabilityLabel(
+      listing.availability_status
+    );
+
+    if (availability) {
+      details.push("Availability: " + availability);
+    }
+
+    if (
+      listing.quantity !== null &&
+      listing.quantity !== undefined &&
+      listing.quantity !== "" &&
+      getListingTypeInfo(listing.listing_type).value === "product"
+    ) {
+      details.push("Quantity: " + listing.quantity);
+    }
+
+    description.textContent = details.join("\n\n");
   }
 
   const phone = safePhone(listing.contact_phone);
@@ -713,10 +812,7 @@ function closeBusinessDetails() {
 const backToListings = $("backToListings");
 
 if (backToListings) {
-  backToListings.addEventListener(
-    "click",
-    closeBusinessDetails
-  );
+  backToListings.addEventListener("click", closeBusinessDetails);
 }
 
 /* =========================================================
@@ -735,10 +831,7 @@ function populateProviderCategories() {
 
   allCategories.forEach(category => {
     select.appendChild(
-      new Option(
-        category.name,
-        String(category.id)
-      )
+      new Option(category.name, String(category.id))
     );
   });
 
@@ -785,35 +878,26 @@ document
     button.addEventListener("click", function () {
       const targetId = this.dataset.target;
 
-      const marketplace = $("marketplaceTop");
-      const categories = $("home");
-      const account = $("account");
-      const categoryPage = $("categoryPage");
-      const details = $("businessDetails");
+      $("categoryPage")?.classList.add("hidden");
+      $("businessDetails")?.classList.add("hidden");
 
-      // Close any secondary view.
-      categoryPage?.classList.add("hidden");
-      details?.classList.add("hidden");
-
-      // Display only the selected main section.
-      marketplace?.classList.toggle(
+      $("marketplaceTop")?.classList.toggle(
         "hidden",
         targetId !== "marketplaceTop"
       );
 
-      categories?.classList.toggle(
+      $("home")?.classList.toggle(
         "hidden",
         targetId !== "home"
       );
 
-      account?.classList.toggle(
+      $("account")?.classList.toggle(
         "hidden",
         targetId !== "account"
       );
 
       currentDetailSource = "marketplace";
 
-      // Update navigation selection.
       document
         .querySelectorAll(".bottom-nav button[data-target]")
         .forEach(navButton => {
@@ -823,9 +907,6 @@ document
           );
         });
 
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
