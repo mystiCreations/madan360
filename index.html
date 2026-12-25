@@ -296,9 +296,177 @@ footer {
   }
 }
   
-body {
-  background: #ffcccc !important;
+
+/* Madan 360 marketplace homepage */
+#marketplaceTop {
+  padding: 8px 2px 18px;
 }
+
+.location-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.location-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #738078;
+}
+
+#locationSelect {
+  margin-top: 5px;
+  border: 0;
+  background: transparent;
+  color: #087f5b;
+  font-size: 15px;
+  font-weight: 700;
+  max-width: 190px;
+  padding: 5px 0;
+}
+
+.marketplace-mark {
+  font-size: 24px;
+  font-weight: 900;
+  color: #087f5b;
+}
+
+.marketplace-mark span {
+  color: #f1b92b;
+}
+
+.marketplace-heading {
+  margin: 25px 0 5px;
+  font-size: 27px;
+  line-height: 1.2;
+}
+
+.marketplace-subtitle {
+  margin: 8px 0 18px;
+  color: #738078;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.marketplace-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 54px;
+  background: white;
+  border: 1px solid #e4ebe5;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px #173b250c;
+}
+
+.marketplace-search span {
+  font-size: 28px;
+  color: #078653;
+}
+
+.marketplace-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+#trendingSection {
+  margin: 8px 0 28px;
+}
+
+.section-heading h2 {
+  margin-bottom: 5px;
+}
+
+.section-heading p {
+  color: #738078;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+.trending-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.trending-card {
+  min-width: 0;
+  padding: 14px;
+  background: white;
+  border: 1px solid #e8eee9;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px #173b2508;
+  overflow-wrap: anywhere;
+}
+
+.trending-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.trending-card p {
+  color: #738078;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+
+.trending-price {
+  color: #078653 !important;
+  font-weight: 800;
+  font-size: 15px !important;
+}
+
+.marketplace-nav {
+  position: fixed;
+  z-index: 20;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  background: white;
+  border-top: 1px solid #e5ece6;
+  box-shadow: 0 -4px 18px #173b250c;
+}
+
+.marketplace-nav button {
+  border: 0;
+  background: transparent;
+  color: #65736a;
+  padding: 7px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.marketplace-nav button span {
+  display: block;
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.marketplace-nav button:focus-visible {
+  outline: 2px solid #078653;
+  border-radius: 8px;
+}
+
+@media (min-width: 600px) {
+  .trending-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 
 </style>
 </head>
@@ -309,6 +477,47 @@ body {
 </header>
 
 <main>
+
+<section id="marketplaceTop">
+  <div class="location-row">
+    <div>
+      <div class="location-label">YOUR LOCATION</div>
+      <select id="locationSelect" aria-label="Choose location">
+        <option value="Shopian">📍 Shopian</option>
+        <option value="Pinjoora">Pinjoora</option>
+        <option value="Pulwama">Pulwama</option>
+        <option value="Srinagar">Srinagar</option>
+        <option value="all">All locations</option>
+      </select>
+    </div>
+    <div class="marketplace-mark">M<span>360</span></div>
+  </div>
+
+  <h2 class="marketplace-heading">Find what you need.</h2>
+  <p class="marketplace-subtitle">
+    Discover local shops, services and businesses.
+  </p>
+
+  <div class="marketplace-search">
+    <span aria-hidden="true">⌕</span>
+    <input id="marketSearch"
+      type="search"
+      placeholder="Shops, mechanics, electricians..."
+      aria-label="Search marketplace">
+  </div>
+</section>
+
+<section id="trendingSection">
+  <div class="section-heading">
+    <div>
+      <h2>Trending Near You</h2>
+      <p>Discover services listed on Madan 360</p>
+    </div>
+  </div>
+  <div id="trendingListings" class="trending-list">
+    <p class="muted">Loading local listings...</p>
+  </div>
+</section>
 
 <section id="account"
   style="background:white;padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #eee">
@@ -1190,10 +1399,132 @@ document.querySelectorAll("[data-app-filter]").forEach(button => {
   });
 });
 
+/* MARKETPLACE LISTINGS */
+
+let marketplaceListings = [];
+
+async function loadTrendingListings() {
+  const container = document.getElementById("trendingListings");
+  container.replaceChildren(
+    makeElement("p", "Loading listings...", "muted")
+  );
+
+  const { data, error } = await supabaseClient
+    .from("listings")
+    .select("id, title, description, price, location, status")
+    .eq("status", "active")
+    .limit(50);
+
+  if (error) {
+    container.replaceChildren(
+      makeElement("p", "Could not load listings: " + error.message, "muted")
+    );
+    return;
+  }
+
+  marketplaceListings = data || [];
+  renderTrendingListings();
+}
+
+function renderTrendingListings() {
+  const container = document.getElementById("trendingListings");
+  const query = document.getElementById("marketSearch")
+    .value.trim().toLowerCase();
+  const location = document.getElementById("locationSelect").value;
+
+  const filtered = marketplaceListings.filter(item => {
+    const text = [
+      item.title, item.description, item.location
+    ].join(" ").toLowerCase();
+
+    const matchesSearch = !query || text.includes(query);
+    const itemLocation = (item.location || "").toLowerCase();
+
+    const matchesLocation =
+      location === "all" ||
+      itemLocation.includes(location.toLowerCase());
+
+    return matchesSearch && matchesLocation;
+  });
+
+  container.replaceChildren();
+
+  if (!filtered.length) {
+    container.appendChild(
+      makeElement(
+        "p",
+        "No matching active listings found. Try another search or location.",
+        "muted"
+      )
+    );
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = makeElement("article", null, "trending-card");
+
+    card.appendChild(makeElement("h3", item.title || "Local service"));
+    card.appendChild(
+      makeElement("p", item.location || "Location not specified")
+    );
+
+    if (item.description) {
+      card.appendChild(
+        makeElement("p", item.description)
+      );
+    }
+
+    card.appendChild(
+      makeElement(
+        "p",
+        item.price == null ? "Price on request" : "₹" + item.price,
+        "trending-price"
+      )
+    );
+
+    container.appendChild(card);
+  });
+}
+
+document.getElementById("marketSearch")
+  .addEventListener("input", renderTrendingListings);
+
+document.getElementById("locationSelect")
+  .addEventListener("change", renderTrendingListings);
+
+/* MOBILE BOTTOM NAVIGATION */
+
+const bottomNav = document.createElement("nav");
+bottomNav.className = "marketplace-nav";
+bottomNav.setAttribute("aria-label", "Main navigation");
+
+[
+  { label: "Home", icon: "⌂", target: "marketplaceTop" },
+  { label: "Categories", icon: "▦", target: "home" },
+  { label: "Account", icon: "♙", target: "account" }
+].forEach(item => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.innerHTML =
+    "<span aria-hidden='true'>" + item.icon + "</span>" + item.label;
+
+  button.addEventListener("click", () => {
+    document.getElementById(item.target).scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+
+  bottomNav.appendChild(button);
+});
+
+document.body.appendChild(bottomNav);
+
 /* STARTUP */
 
 loadProviderCategories();
 loadCategories();
+loadTrendingListings();
 refreshAccount();
 </script>
 </body>
