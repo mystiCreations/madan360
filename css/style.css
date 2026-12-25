@@ -1591,3 +1591,47 @@ a:focus-visible {
     padding-right: 0 !important;
   }
 }
+
+/* MADAN 360 — FLATTEN ACCOUNT LAYOUT */
+
+#signedIn.panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 12px 0 !important;
+  margin: 0 !important;
+  width: 100%;
+  max-width: 100%;
+}
+
+#account .section-heading {
+  margin-bottom: 12px;
+}
+
+#providerDashboard {
+  gap: 8px !important;
+}
+
+#providerDashboard > .dashboard-panel + .dashboard-panel {
+  border-top: 1px solid #e5e7eb !important;
+}
+
+#listingForm input,
+#listingForm select,
+#listingForm textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#listingForm .dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  #listingForm .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
