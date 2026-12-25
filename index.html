@@ -653,12 +653,49 @@ function formatPrice(price) {
   return String(price);
 }
 
+
 function categoryIcon(categoryId) {
   const category = allCategories.find(
     item => String(item.id) === String(categoryId)
   );
-  return category && category.icon ? category.icon : "🏪";
+
+  if (!category) return "🏪";
+
+  // Keep existing icons saved in Supabase
+  if (category.icon && category.icon.trim()) {
+    return category.icon;
+  }
+
+  // Automatically assign icons to new categories
+  const name = String(category.name || "").toLowerCase();
+
+  const icons = [
+    { words: ["grocer", "grocery", "vegetable", "fruit"], icon: "🛒" },
+    { words: ["ride", "taxi", "transport", "travel"], icon: "🚗" },
+    { words: ["food", "restaurant", "meal", "catering"], icon: "🍔" },
+    { words: ["repair", "plumb", "electric", "mechanic"], icon: "🔧" },
+    { words: ["health", "medical", "doctor", "hospital"], icon: "🏥" },
+    { words: ["education", "tutor", "school", "coaching"], icon: "📚" },
+    { words: ["home", "clean", "housekeeping"], icon: "🏠" },
+    { words: ["beauty", "salon", "makeup", "spa"], icon: "💇" },
+    { words: ["delivery", "courier", "shipping"], icon: "📦" },
+    { words: ["shop", "store", "retail"], icon: "🏬" },
+    { words: ["computer", "software", "technical", "it service"], icon: "💻" },
+    { words: ["construction", "building", "carpenter", "painting"], icon: "🛠️" },
+    { words: ["farm", "agriculture", "gardening"], icon: "🌱" },
+    { words: ["beautician", "fashion", "tailor", "clothing"], icon: "👕" },
+    { words: ["event", "photography", "decoration"], icon: "📸" },
+    { words: ["legal", "lawyer"], icon: "⚖️" },
+    { words: ["pet", "animal", "veterinary"], icon: "🐾" }
+  ];
+
+  const match = icons.find(item =>
+    item.words.some(word => name.includes(word))
+  );
+
+  return match ? match.icon : "✨";
 }
+
 
 function setButtonLoading(button, loading, loadingText, normalText) {
   button.disabled = loading;
