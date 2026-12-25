@@ -290,6 +290,63 @@ footer{
   .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .listing-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+  
+/* Madan 360 — responsive marketplace categories */
+#categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
+}
+
+#categories > *,
+#categories .category-card,
+#categories .category {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+#categories button,
+#categories .category-card,
+#categories .category {
+  cursor: pointer;
+}
+
+#categories button {
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 10px;
+  background: #fff;
+  color: #173b2c;
+  border: 1px solid #e2eee7;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+#categories button:active,
+#categories .category-card:active,
+#categories .category:active {
+  transform: scale(0.97);
+}
+
+@media (min-width: 600px) {
+  #categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  #categories {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 </style>
 </head>
 
