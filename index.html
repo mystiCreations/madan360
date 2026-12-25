@@ -1702,21 +1702,43 @@ function renderTrendingListings() {
     detailsButton.type = "button";
     detailsButton.className = "listing-details-button";
 
-    detailsButton.addEventListener("click", () => {
-      alert(
-        (item.title || "Local business") +
-        "\n\nLocation: " +
-        (item.location || "Not specified") +
-        "\n\nDescription: " +
-        (item.description || "No description provided") +
-        "\n\nPrice: " +
-        (
-          item.price == null || item.price === ""
-            ? "Contact for pricing"
-            : "₹" + item.price
-        )
-      );
-    });
+    
+detailsButton.addEventListener("click", () => {
+  document.getElementById("businessDetailTitle").textContent =
+    item.title || "Local business";
+
+  document.getElementById("businessDetailLocation").textContent =
+    "📍 " + (item.location || "Location not specified");
+
+  document.getElementById("businessDetailDescription").textContent =
+    item.description || "No description provided.";
+
+  document.getElementById("businessDetailPrice").textContent =
+    item.price == null || item.price === ""
+      ? "Contact for pricing"
+      : "₹" + item.price;
+
+  const callButton = document.getElementById("businessCallButton");
+  const noPhone = document.getElementById("businessNoPhone");
+  const phone = (item.contact_phone || "").trim();
+
+  if (phone) {
+    callButton.href = "tel:" + phone.replace(/[^\d+]/g, "");
+    callButton.classList.remove("hidden");
+    noPhone.classList.add("hidden");
+  } else {
+    callButton.removeAttribute("href");
+    callButton.classList.add("hidden");
+    noPhone.classList.remove("hidden");
+  }
+
+  document.getElementById("marketplaceTop").classList.add("hidden");
+  document.getElementById("trendingSection").classList.add("hidden");
+  document.getElementById("businessDetails").classList.remove("hidden");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 
     card.appendChild(detailsButton);
     container.appendChild(card);
