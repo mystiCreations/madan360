@@ -1040,7 +1040,7 @@ async function refreshAccount() {
     "Signed in as " + (profile.full_name || user.email) +
     " · " + profile.role;
 
-  adminDashboard.classList.toggle("hidden", profile.role !== "admin");
+  
 
   if (profile.role === "admin") {
     showAuthMessage("Administrator account active.");
