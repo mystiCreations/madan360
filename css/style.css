@@ -1519,3 +1519,75 @@ a:focus-visible {
     font-size: 22px;
   }
 }
+
+/* MADAN 360 — REMOVE EXCESS DASHBOARD CONTAINERS */
+
+/* Remove outer panel appearance */
+#providerDashboard > .dashboard-panel {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 12px 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* Remove the extra box around personal account details */
+#signedIn > .account-info {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 10px 0 !important;
+  margin: 0 !important;
+}
+
+/* Remove unnecessary inner field containers */
+#listingForm .dashboard-field,
+#listingForm .dashboard-grid {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Use the available width instead of narrow columns */
+#providerDashboard,
+#listingForm,
+#myListings {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+#listingForm {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#myListings {
+  padding: 0 !important;
+  margin-top: 12px !important;
+}
+
+/* Keep useful separation without another enclosing box */
+#providerDashboard h2,
+#providerDashboard h3 {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+/* Mobile: reduce wasted side space */
+@media (max-width: 600px) {
+  #signedIn {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  #providerDashboard > .dashboard-panel,
+  #signedIn > .account-info {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
