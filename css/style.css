@@ -1800,3 +1800,257 @@ a:focus-visible {
     min-width: 150px;
   }
 }
+
+/* ==================================================
+   MADAN 360 — FINAL MARKETPLACE UI REFINEMENT
+   ================================================== */
+
+/* Listing grid */
+.listing-grid {
+  align-items: stretch;
+  gap: 14px;
+}
+
+/* Marketplace listing cards */
+.listing-grid .listing-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e1e9e4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(23, 57, 39, 0.045);
+  overflow: hidden;
+}
+
+.listing-grid .listing-card h3 {
+  margin: 0 0 8px;
+  color: #17251f;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.listing-grid .listing-card .listing-description {
+  margin: 4px 0 8px;
+  color: #68776f;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.listing-grid .listing-card .listing-location {
+  margin: 5px 0 0;
+  color: #68776f;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.listing-grid .listing-card .listing-price {
+  margin-top: auto;
+  padding-top: 14px;
+  color: #087f5b;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.listing-grid .listing-card .primary-button {
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+/* Business details page */
+#businessDetails {
+  width: 100%;
+  max-width: 712px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+#businessDetails #backToListings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 40px;
+  margin: 0 0 14px;
+  padding: 9px 13px;
+  font-size: 14px;
+}
+
+#businessDetails .detail-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 22px 18px;
+  border: 1px solid #e1e9e4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(23, 57, 39, .06);
+  overflow-wrap: anywhere;
+}
+
+#businessDetails .detail-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 15px;
+  background: #e8f7ef;
+  font-size: 27px;
+}
+
+#businessDetails #businessDetailTitle {
+  margin: 0 0 12px;
+  color: #17251f;
+  font-size: clamp(22px, 5vw, 29px);
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails #businessDetailLocation {
+  margin: 0;
+  color: #68776f;
+  font-size: 14px;
+  line-height: 1.65;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails #businessDetailPrice {
+  margin: 15px 0 5px;
+  color: #087f5b;
+  font-size: clamp(21px, 4.5vw, 26px);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails #businessDetailDescription {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid #edf1ee;
+  color: #46574d;
+  font-size: 15px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Compact, consistent contact actions */
+#businessDetails .detail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+#businessDetails .detail-actions #businessCallButton,
+#businessDetails .detail-actions #businessNoPhone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails #businessCallButton.hidden,
+#businessDetails #businessNoPhone.hidden {
+  display: none !important;
+}
+
+/* Two-column marketplace on phones */
+@media (max-width: 599px) {
+  .listing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .listing-grid .listing-card {
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .listing-grid .listing-card h3 {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .listing-grid .listing-card .listing-description {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .listing-grid .listing-card .listing-price {
+    font-size: 15px;
+  }
+
+  #businessDetails {
+    padding: 12px;
+  }
+
+  #businessDetails .detail-card {
+    padding: 19px 16px;
+  }
+}
+
+/* Larger screens */
+@media (min-width: 600px) {
+  #businessDetails .detail-card {
+    padding: 28px;
+  }
+
+  #businessDetails .detail-actions {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  #businessDetails .detail-actions #businessCallButton,
+  #businessDetails .detail-actions #businessNoPhone {
+    width: auto;
+    min-width: 150px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 359px) {
+  .listing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
