@@ -1,6 +1,11 @@
 
 "use strict";
 
+/* =========================================================
+   MADAN 360 — MAIN MARKETPLACE
+   Seven-category configuration
+   ========================================================= */
+
 /* HELPERS */
 const $ = id => document.getElementById(id);
 
@@ -19,6 +24,7 @@ function makeElement(tag, text = "", className = "") {
   }
 
   if (className) element.className = className;
+
   return element;
 }
 
@@ -80,6 +86,56 @@ function formatPrice(price) {
     : String(price);
 }
 
+function safePhone(phone) {
+  return String(phone || "").replace(/[^\d+]/g, "");
+}
+
+/* =========================================================
+   FINAL SEVEN CATEGORIES
+   ========================================================= */
+
+const retiredCategoryNames = new Set([
+  "rides",
+  "transport & travel",
+  "health & wellness",
+  "shopping & retail",
+  "food & tiffin",
+  "delivery services",
+  "property & rentals",
+  "rooms & accommodation",
+  "rooms & hostels",
+  "repairs & maintenance",
+  "professional services",
+  "books & shops",
+  "food & restaurants",
+  "education & tutoring",
+  "software & digital services",
+  "events & photography",
+  "groceries",
+  "home services"
+]);
+
+const finalCategoryNames = new Set([
+  "groceries & shops",
+  "food & delivery",
+  "room rentals",
+  "home & professional services",
+  "beauty & personal care",
+  "education & learning",
+  "events & digital services"
+]);
+
+function normalizedCategoryName(category) {
+  return String(category?.name || "")
+    .trim()
+    .toLowerCase();
+}
+
+function isFinalCategory(category) {
+  return finalCategoryNames.has(
+    normalizedCategoryName(category)
+  );
+}
 
 function categoryIcon(categoryId) {
   const category = allCategories.find(
@@ -87,8 +143,6 @@ function categoryIcon(categoryId) {
   );
 
   if (!category) return "🏪";
-
-  const name = String(category.name || "").trim().toLowerCase();
 
   const icons = {
     "groceries & shops": "🛒",
@@ -100,50 +154,25 @@ function categoryIcon(categoryId) {
     "events & digital services": "📸"
   };
 
-  return icons[name] || "✨";
+  return icons[normalizedCategoryName(category)] || "✨";
 }
 
-
-  const name = String(category.name || "").toLowerCase();
-
-  const icons = [
-    { words: ["grocer", "grocery", "vegetable", "fruit"], icon: "🛒" },
-    { words: ["ride", "taxi", "transport"], icon: "🚕" },
-    { words: ["food", "tiffin", "restaurant", "beverage"], icon: "🍔" },
-    { words: ["room", "hostel", "accommodation"], icon: "🏠" },
-    { words: ["home service", "repair", "maintenance", "plumb", "electric"], icon: "🔧" },
-    { words: ["beauty", "personal care", "salon", "spa"], icon: "💇" },
-    { words: ["education", "tutoring", "tutor", "school"], icon: "📚" },
-    { words: ["software", "digital", "laptop", "computer", "technology"], icon: "💻" },
-    { words: ["shopping", "retail", "shop", "store"], icon: "🛍️" },
-    { words: ["book"], icon: "📚" },
-    { words: ["delivery", "courier"], icon: "📦" },
-    { words: ["health", "medical", "doctor"], icon: "🏥" },
-    { words: ["construction", "carpenter", "building"], icon: "🛠️" },
-    { words: ["farm", "agriculture", "garden"], icon: "🌱" },
-    { words: ["fashion", "tailor", "clothing"], icon: "👕" },
-    { words: ["photo", "event"], icon: "📸" }
-  ];
-
-  const match = icons.find(item =>
-    item.words.some(word => name.includes(word))
-  );
-
-  return match ? match.icon : "✨";
-}
-
-function setButtonLoading(button, loading, loadingText, normalText) {
+function setButtonLoading(
+  button,
+  loading,
+  loadingText,
+  normalText
+) {
   if (!button) return;
 
   button.disabled = loading;
   button.textContent = loading ? loadingText : normalText;
 }
 
-function safePhone(phone) {
-  return String(phone || "").replace(/[^\d+]/g, "");
-}
+/* =========================================================
+   LOAD CATEGORIES FROM SUPABASE
+   ========================================================= */
 
-/* CATEGORY LIST */
 async function loadCategories() {
   const container = $("categories");
 
@@ -163,15 +192,29 @@ async function loadCategories() {
 
     if (error) throw error;
 
-    allCategories = data || [];
+    /*
+     * Only show the seven approved category names.
+     * The database remains the source of category IDs.
+     */
+    allCategories = (data || []).filter(isFinalCategory);
 
     renderCategories();
     populateProviderCategories();
+
+    if (allCategories.length !== 7) {
+      console.warn(
+        "Madan 360 expected seven categories but found:",
+        allCategories.length,
+        allCategories.map(category => category.name)
+      );
+    }
   } catch (error) {
     showEmpty(
       container,
       "Unable to load categories: " + errorText(error)
     );
+
+    console.error("Category loading failed:", error);
   }
 }
 
@@ -180,6 +223,7 @@ function renderCategories() {
   if (!container) return;
 
   const searchInput = $("search");
+
   const searchTerm = searchInput
     ? searchInput.value.trim().toLowerCase()
     : "";
@@ -187,7 +231,9 @@ function renderCategories() {
   container.replaceChildren();
 
   const filtered = allCategories.filter(category =>
-    String(category.name || "").toLowerCase().includes(searchTerm)
+    String(category.name || "")
+      .toLowerCase()
+      .includes(searchTerm)
   );
 
   if (!filtered.length) {
@@ -196,28 +242,56 @@ function renderCategories() {
   }
 
   filtered.forEach(category => {
-    const button = makeElement("button", "", "category-card");
+    const button = makeElement(
+      "button",
+      "",
+      "category-card"
+    );
+
     button.type = "button";
 
     button.appendChild(
-      makeElement("span", categoryIcon(category.id), "category-icon")
+      makeElement(
+        "span",
+        categoryIcon(category.id),
+        "category-icon"
+      )
     );
 
     button.appendChild(
-      makeElement("span", category.name || "Services", "category-name")
+      makeElement(
+        "span",
+        category.name,
+        "category-name"
+      )
     );
 
     button.appendChild(
       makeElement("span", "›", "category-arrow")
     );
 
-    button.addEventListener("click", () => openCategory(category));
+    button.addEventListener("click", () => {
+      openCategory(category);
+    });
 
     container.appendChild(button);
   });
 }
 
+/* CATEGORY SEARCH */
+const categorySearch = $("search");
+
+if (categorySearch) {
+  categorySearch.addEventListener("input", renderCategories);
+}
+
+/* =========================================================
+   OPEN A CATEGORY
+   ========================================================= */
+
 async function openCategory(category) {
+  if (!category || !isFinalCategory(category)) return;
+
   closeBusinessDetails();
 
   const home = $("home");
@@ -228,7 +302,9 @@ async function openCategory(category) {
   if (home) home.classList.add("hidden");
   if (categoryPage) categoryPage.classList.remove("hidden");
 
-  if (title) title.textContent = category.name || "Services";
+  if (title) {
+    title.textContent = category.name;
+  }
 
   showEmpty(container, "Loading services…");
 
@@ -250,11 +326,17 @@ async function openCategory(category) {
       container,
       "Unable to load services: " + errorText(error)
     );
+
+    console.error("Category listings failed:", error);
   }
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
+/* CATEGORY BACK BUTTON */
 const backButton = $("backButton");
 
 if (backButton) {
@@ -273,13 +355,10 @@ if (backButton) {
   });
 }
 
-const categorySearch = $("search");
+/* =========================================================
+   MARKETPLACE LISTINGS
+   ========================================================= */
 
-if (categorySearch) {
-  categorySearch.addEventListener("input", renderCategories);
-}
-
-/* MARKETPLACE LISTINGS */
 async function loadTrendingListings() {
   const container = $("trendingListings");
 
@@ -304,15 +383,23 @@ async function loadTrendingListings() {
     if (error) throw error;
 
     marketplaceListings = data || [];
+
     renderTrendingListings();
   } catch (error) {
     showEmpty(
       container,
-      "Unable to load listings: " + errorText(error) +
+      "Unable to load listings: " +
+      errorText(error) +
       ". Check the listings table and its read permissions."
     );
+
+    console.error("Marketplace loading failed:", error);
   }
 }
+
+/* =========================================================
+   LISTING CARDS
+   ========================================================= */
 
 function renderListingCards(listings, container, source) {
   if (!container) return;
@@ -325,10 +412,17 @@ function renderListingCards(listings, container, source) {
   }
 
   listings.forEach(listing => {
-    const card = makeElement("article", "", "listing-card");
+    const card = makeElement(
+      "article",
+      "",
+      "listing-card"
+    );
 
     card.appendChild(
-      makeElement("h3", listing.title || "Local service")
+      makeElement(
+        "h3",
+        listing.title || "Local service"
+      )
     );
 
     card.appendChild(
@@ -341,7 +435,11 @@ function renderListingCards(listings, container, source) {
 
     if (listing.description) {
       card.appendChild(
-        makeElement("p", listing.description, "listing-description")
+        makeElement(
+          "p",
+          listing.description,
+          "listing-description"
+        )
       );
     }
 
@@ -370,19 +468,23 @@ function renderListingCards(listings, container, source) {
   });
 }
 
+/* =========================================================
+   MARKETPLACE SEARCH AND LOCATION FILTER
+   ========================================================= */
+
 function renderTrendingListings() {
   const container = $("trendingListings");
   if (!container) return;
 
   const searchInput = $("marketSearch");
-  const locationSelect = $("locationSelect");
+  const locationInput = $("locationSelect");
 
   const searchTerm = searchInput
     ? searchInput.value.trim().toLowerCase()
     : "";
 
-  const location = locationSelect
-    ? locationSelect.value.trim().toLowerCase()
+  const location = locationInput
+    ? locationInput.value.trim().toLowerCase()
     : "";
 
   const filtered = marketplaceListings.filter(listing => {
@@ -421,40 +523,60 @@ function renderTrendingListings() {
     return matchesSearch && matchesLocation;
   });
 
-  renderListingCards(filtered, container, "marketplace");
+  renderListingCards(
+    filtered,
+    container,
+    "marketplace"
+  );
 }
 
 const marketSearch = $("marketSearch");
 
 if (marketSearch) {
-  marketSearch.addEventListener("input", renderTrendingListings);
+  marketSearch.addEventListener(
+    "input",
+    renderTrendingListings
+  );
 }
 
 const locationSelect = $("locationSelect");
 
 if (locationSelect) {
-  locationSelect.addEventListener("change", renderTrendingListings);
+  locationSelect.addEventListener(
+    "change",
+    renderTrendingListings
+  );
 }
 
+/* HERO SEARCH */
 const heroSearchForm = $("heroSearchForm");
 
 if (heroSearchForm) {
   heroSearchForm.addEventListener("submit", event => {
     event.preventDefault();
+
     closeBusinessDetails();
 
     const marketplaceTop = $("marketplaceTop");
 
     if (marketplaceTop) {
-      marketplaceTop.scrollIntoView({ behavior: "smooth" });
+      marketplaceTop.scrollIntoView({
+        behavior: "smooth"
+      });
     }
 
     renderTrendingListings();
   });
 }
 
-/* BUSINESS DETAILS */
-function openBusinessDetails(listing, source = "marketplace") {
+/* =========================================================
+   BUSINESS DETAILS AND CALL BUTTON
+   ========================================================= */
+
+function openBusinessDetails(
+  listing,
+  source = "marketplace"
+) {
   currentDetailSource = source;
 
   const icon = $("businessDetailIcon");
@@ -465,7 +587,9 @@ function openBusinessDetails(listing, source = "marketplace") {
   const callButton = $("businessCallButton");
   const noPhoneButton = $("businessNoPhone");
 
-  if (icon) icon.textContent = categoryIcon(listing.category_id);
+  if (icon) {
+    icon.textContent = categoryIcon(listing.category_id);
+  }
 
   if (title) {
     title.textContent = listing.title || "Local service";
@@ -485,7 +609,8 @@ function openBusinessDetails(listing, source = "marketplace") {
 
   if (description) {
     description.textContent =
-      listing.description || "No description has been provided.";
+      listing.description ||
+      "No description has been provided.";
   }
 
   const phone = safePhone(listing.contact_phone);
@@ -517,7 +642,10 @@ function openBusinessDetails(listing, source = "marketplace") {
 
   setStatus("");
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 function closeBusinessDetails() {
@@ -536,10 +664,16 @@ function closeBusinessDetails() {
 const backToListings = $("backToListings");
 
 if (backToListings) {
-  backToListings.addEventListener("click", closeBusinessDetails);
+  backToListings.addEventListener(
+    "click",
+    closeBusinessDetails
+  );
 }
 
-/* PROVIDER CATEGORY SELECT */
+/* =========================================================
+   PROVIDER CATEGORY DROPDOWN
+   ========================================================= */
+
 function populateProviderCategories() {
   const select = $("providerCategory");
   if (!select) return;
@@ -553,13 +687,18 @@ function populateProviderCategories() {
   allCategories.forEach(category => {
     select.appendChild(
       new Option(
-        category.name || "Category",
+        category.name,
         String(category.id)
       )
     );
   });
 
-  if (previousValue) {
+  if (
+    previousValue &&
+    allCategories.some(
+      category => String(category.id) === previousValue
+    )
+  ) {
     select.value = previousValue;
   }
 }
@@ -568,45 +707,74 @@ function loadProviderCategories() {
   populateProviderCategories();
 }
 
-/* START MARKETPLACE INDEPENDENTLY OF AUTH */
+/* =========================================================
+   START MARKETPLACE
+   ========================================================= */
+
 function startMarketplace() {
   loadCategories();
   loadTrendingListings();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", startMarketplace, {
-    once: true
-  });
+  document.addEventListener(
+    "DOMContentLoaded",
+    startMarketplace,
+    { once: true }
+  );
 } else {
   startMarketplace();
 }
-/* MAIN BOTTOM NAVIGATION */
-document.querySelectorAll(".bottom-nav button[data-target]").forEach(button => {
-  button.addEventListener("click", function () {
-    const targetId = this.dataset.target;
 
-    const marketplace = document.getElementById("marketplaceTop");
-    const categories = document.getElementById("home");
-    const account = document.getElementById("account");
-    const categoryPage = document.getElementById("categoryPage");
-    const details = document.getElementById("businessDetails");
+/* =========================================================
+   MAIN BOTTOM NAVIGATION
+   ========================================================= */
 
-    // Hide secondary views first.
-    categoryPage?.classList.add("hidden");
-    details?.classList.add("hidden");
+document
+  .querySelectorAll(".bottom-nav button[data-target]")
+  .forEach(button => {
+    button.addEventListener("click", function () {
+      const targetId = this.dataset.target;
 
-    // Show the selected main section only.
-    marketplace?.classList.toggle("hidden", targetId !== "marketplaceTop");
-    categories?.classList.toggle("hidden", targetId !== "home");
-    account?.classList.toggle("hidden", targetId !== "account");
+      const marketplace = $("marketplaceTop");
+      const categories = $("home");
+      const account = $("account");
+      const categoryPage = $("categoryPage");
+      const details = $("businessDetails");
 
-    // Update selected navigation button.
-    document.querySelectorAll(".bottom-nav button[data-target]")
-      .forEach(navButton => {
-        navButton.classList.toggle("active", navButton === this);
+      // Hide secondary views first.
+      categoryPage?.classList.add("hidden");
+      details?.classList.add("hidden");
+
+      // Show only the selected main section.
+      marketplace?.classList.toggle(
+        "hidden",
+        targetId !== "marketplaceTop"
+      );
+
+      categories?.classList.toggle(
+        "hidden",
+        targetId !== "home"
+      );
+
+      account?.classList.toggle(
+        "hidden",
+        targetId !== "account"
+      );
+
+      // Update active navigation button.
+      document
+        .querySelectorAll(".bottom-nav button[data-target]")
+        .forEach(navButton => {
+          navButton.classList.toggle(
+            "active",
+            navButton === this
+          );
+        });
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
       });
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    });
   });
-});
