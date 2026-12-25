@@ -3,10 +3,11 @@
 
 /* =========================================================
    MADAN 360 — MAIN MARKETPLACE
-   Seven-category configuration
+   Seven categories | Search | Location | Listing details
    ========================================================= */
 
-/* HELPERS */
+/* 1. SHARED STATE AND HELPERS */
+
 const $ = id => document.getElementById(id);
 
 let allCategories = [];
@@ -90,30 +91,24 @@ function safePhone(phone) {
   return String(phone || "").replace(/[^\d+]/g, "");
 }
 
-/* =========================================================
-   FINAL SEVEN CATEGORIES
-   ========================================================= */
+function normalizeText(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
 
-const retiredCategoryNames = new Set([
-  "rides",
-  "transport & travel",
-  "health & wellness",
-  "shopping & retail",
-  "food & tiffin",
-  "delivery services",
-  "property & rentals",
-  "rooms & accommodation",
-  "rooms & hostels",
-  "repairs & maintenance",
-  "professional services",
-  "books & shops",
-  "food & restaurants",
-  "education & tutoring",
-  "software & digital services",
-  "events & photography",
-  "groceries",
-  "home services"
-]);
+function getSupabaseClient() {
+  if (!window.supabaseClient) {
+    throw new Error("Supabase client is not initialized.");
+  }
+
+  return window.supabaseClient;
+}
+
+/* =========================================================
+   2. FINAL SEVEN CATEGORIES
+   ========================================================= */
 
 const finalCategoryNames = new Set([
   "groceries & shops",
@@ -126,9 +121,7 @@ const finalCategoryNames = new Set([
 ]);
 
 function normalizedCategoryName(category) {
-  return String(category?.name || "")
-    .trim()
-    .toLowerCase();
+  return normalizeText(category?.name);
 }
 
 function isFinalCategory(category) {
@@ -170,40 +163,34 @@ function setButtonLoading(
 }
 
 /* =========================================================
-   LOAD CATEGORIES FROM SUPABASE
+   3. LOAD AND DISPLAY CATEGORIES
    ========================================================= */
 
 async function loadCategories() {
   const container = $("categories");
-
   if (!container) return;
 
   showEmpty(container, "Loading categories…");
 
   try {
-    if (!window.supabaseClient) {
-      throw new Error("Supabase client is not initialized.");
-    }
+    const client = getSupabaseClient();
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await client
       .from("categories")
       .select("*")
       .order("id", { ascending: true });
 
     if (error) throw error;
 
-    /*
-     * Only show the seven approved category names.
-     * The database remains the source of category IDs.
-     */
     allCategories = (data || []).filter(isFinalCategory);
 
     renderCategories();
     populateProviderCategories();
+    renderTrendingListings();
 
     if (allCategories.length !== 7) {
       console.warn(
-        "Madan 360 expected seven categories but found:",
+        "Expected seven Madan 360 categories. Found:",
         allCategories.length,
         allCategories.map(category => category.name)
       );
@@ -222,18 +209,12 @@ function renderCategories() {
   const container = $("categories");
   if (!container) return;
 
-  const searchInput = $("search");
-
-  const searchTerm = searchInput
-    ? searchInput.value.trim().toLowerCase()
-    : "";
+  const searchTerm = normalizeText($("search")?.value);
 
   container.replaceChildren();
 
   const filtered = allCategories.filter(category =>
-    String(category.name || "")
-      .toLowerCase()
-      .includes(searchTerm)
+    normalizeText(category.name).includes(searchTerm)
   );
 
   if (!filtered.length) {
@@ -249,6 +230,10 @@ function renderCategories() {
     );
 
     button.type = "button";
+    button.setAttribute(
+      "aria-label",
+      "Browse " + category.name
+    );
 
     button.appendChild(
       makeElement(
@@ -278,7 +263,8 @@ function renderCategories() {
   });
 }
 
-/* CATEGORY SEARCH */
+/* Category search */
+
 const categorySearch = $("search");
 
 if (categorySearch) {
@@ -286,37 +272,40 @@ if (categorySearch) {
 }
 
 /* =========================================================
-   OPEN A CATEGORY
+   4. CATEGORY LISTINGS AND NAVIGATION
    ========================================================= */
 
 async function openCategory(category) {
   if (!category || !isFinalCategory(category)) return;
 
-  closeBusinessDetails();
+  currentDetailSource = "category";
 
-  const home = $("home");
-  const categoryPage = $("categoryPage");
+  $("businessDetails")?.classList.add("hidden");
+  $("marketplaceTop")?.classList.add("hidden");
+  $("home")?.classList.add("hidden");
+  $("account")?.classList.add("hidden");
+  $("categoryPage")?.classList.remove("hidden");
+
   const title = $("categoryTitle");
   const container = $("results");
 
-  if (home) home.classList.add("hidden");
-  if (categoryPage) categoryPage.classList.remove("hidden");
+  if (title) title.textContent = category.name;
 
-  if (title) {
-    title.textContent = category.name;
-  }
+  showEmpty(container, "Loading listings…");
 
-  showEmpty(container, "Loading services…");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 
   try {
-    const { data, error } = await supabaseClient
+    const client = getSupabaseClient();
+
+    const { data, error } = await client
       .from("listings")
       .select(
         "id, title, description, price, location, status, contact_phone, category_id"
       )
       .eq("status", "active")
       .eq("category_id", category.id)
-      .order("id", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
@@ -324,61 +313,52 @@ async function openCategory(category) {
   } catch (error) {
     showEmpty(
       container,
-      "Unable to load services: " + errorText(error)
+      "Unable to load listings: " + errorText(error)
     );
 
     console.error("Category listings failed:", error);
   }
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
 }
 
-/* CATEGORY BACK BUTTON */
+/* Back from category page */
+
 const backButton = $("backButton");
 
 if (backButton) {
   backButton.addEventListener("click", () => {
     $("categoryPage")?.classList.add("hidden");
+    $("businessDetails")?.classList.add("hidden");
+    $("marketplaceTop")?.classList.add("hidden");
+    $("account")?.classList.add("hidden");
     $("home")?.classList.remove("hidden");
 
-    const home = $("home");
+    currentDetailSource = "marketplace";
 
-    if (home) {
-      window.scrollTo({
-        top: home.offsetTop - 80,
-        behavior: "smooth"
-      });
-    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 }
 
 /* =========================================================
-   MARKETPLACE LISTINGS
+   5. LOAD MARKETPLACE LISTINGS
    ========================================================= */
 
 async function loadTrendingListings() {
   const container = $("trendingListings");
-
   if (!container) return;
 
   showEmpty(container, "Loading listings…");
 
   try {
-    if (!window.supabaseClient) {
-      throw new Error("Supabase client is not initialized.");
-    }
+    const client = getSupabaseClient();
 
-    const { data, error } = await supabaseClient
+    const { data, error } = await client
       .from("listings")
       .select(
-        "id, title, description, price, location, status, contact_phone, category_id"
+        "id, title, description, price, location, status, contact_phone, category_id, created_at"
       )
       .eq("status", "active")
-      .order("id", { ascending: false })
-      .limit(50);
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (error) throw error;
 
@@ -388,9 +368,7 @@ async function loadTrendingListings() {
   } catch (error) {
     showEmpty(
       container,
-      "Unable to load listings: " +
-      errorText(error) +
-      ". Check the listings table and its read permissions."
+      "Unable to load listings: " + errorText(error)
     );
 
     console.error("Marketplace loading failed:", error);
@@ -398,7 +376,7 @@ async function loadTrendingListings() {
 }
 
 /* =========================================================
-   LISTING CARDS
+   6. REUSABLE LISTING CARDS
    ========================================================= */
 
 function renderListingCards(listings, container, source) {
@@ -418,12 +396,12 @@ function renderListingCards(listings, container, source) {
       "listing-card"
     );
 
-    card.appendChild(
-      makeElement(
-        "h3",
-        listing.title || "Local service"
-      )
+    const title = makeElement(
+      "h3",
+      listing.title || "Local listing"
     );
+
+    card.appendChild(title);
 
     card.appendChild(
       makeElement(
@@ -469,50 +447,70 @@ function renderListingCards(listings, container, source) {
 }
 
 /* =========================================================
-   MARKETPLACE SEARCH AND LOCATION FILTER
+   7. SMART MARKETPLACE SEARCH AND LOCATION FILTER
    ========================================================= */
 
 function renderTrendingListings() {
   const container = $("trendingListings");
   if (!container) return;
 
-  const searchInput = $("marketSearch");
-  const locationInput = $("locationSelect");
+  const searchTerm = normalizeText($("marketSearch")?.value);
+  const location = normalizeText($("locationSelect")?.value);
 
-  const searchTerm = searchInput
-    ? searchInput.value.trim().toLowerCase()
-    : "";
+  const searchWords = searchTerm
+    .split(/\s+/)
+    .filter(Boolean);
 
-  const location = locationInput
-    ? locationInput.value.trim().toLowerCase()
-    : "";
+  const categoryNames = new Map(
+    allCategories.map(category => [
+      String(category.id),
+      normalizeText(category.name)
+    ])
+  );
+
+  const knownLocations = [
+    "shopian",
+    "pulwama",
+    "srinagar",
+    "anantnag",
+    "kulgam",
+    "budgam",
+    "baramulla",
+    "bandipora",
+    "ganderbal",
+    "kupwara",
+    "handwara",
+    "awantipora",
+    "pampore",
+    "sopore",
+    "udhampur",
+    "jammu",
+    "kashmir"
+  ];
 
   const filtered = marketplaceListings.filter(listing => {
-    const text = [
+    const listingLocation = normalizeText(listing.location);
+
+    const searchableText = normalizeText([
       listing.title,
       listing.description,
-      listing.location
-    ].join(" ").toLowerCase();
+      listing.location,
+      categoryNames.get(String(listing.category_id)),
+      listing.price
+    ].filter(value =>
+      value !== null &&
+      value !== undefined &&
+      value !== ""
+    ).join(" "));
 
-    const matchesSearch =
-      !searchTerm || text.includes(searchTerm);
-
-    const listingLocation =
-      String(listing.location || "").toLowerCase();
+    // All words must match somewhere in the listing.
+    const matchesSearch = searchWords.every(word =>
+      searchableText.includes(word)
+    );
 
     let matchesLocation = true;
 
     if (location === "other") {
-      const knownLocations = [
-        "shopian",
-        "pulwama",
-        "srinagar",
-        "anantnag",
-        "kulgam",
-        "budgam",
-        "baramulla"
-      ];
-
       matchesLocation = !knownLocations.some(place =>
         listingLocation.includes(place)
       );
@@ -530,6 +528,8 @@ function renderTrendingListings() {
   );
 }
 
+/* Marketplace search input */
+
 const marketSearch = $("marketSearch");
 
 if (marketSearch) {
@@ -538,6 +538,8 @@ if (marketSearch) {
     renderTrendingListings
   );
 }
+
+/* Location filter */
 
 const locationSelect = $("locationSelect");
 
@@ -548,36 +550,41 @@ if (locationSelect) {
   );
 }
 
-/* HERO SEARCH */
+/* Hero search */
+
 const heroSearchForm = $("heroSearchForm");
 
 if (heroSearchForm) {
   heroSearchForm.addEventListener("submit", event => {
     event.preventDefault();
 
-    closeBusinessDetails();
+    $("businessDetails")?.classList.add("hidden");
+    $("categoryPage")?.classList.add("hidden");
+    $("home")?.classList.add("hidden");
+    $("account")?.classList.add("hidden");
+    $("marketplaceTop")?.classList.remove("hidden");
 
-    const marketplaceTop = $("marketplaceTop");
-
-    if (marketplaceTop) {
-      marketplaceTop.scrollIntoView({
-        behavior: "smooth"
-      });
-    }
+    currentDetailSource = "marketplace";
 
     renderTrendingListings();
+
+    $("marketplaceTop")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   });
 }
 
 /* =========================================================
-   BUSINESS DETAILS AND CALL BUTTON
+   8. LISTING DETAILS AND PHONE CALLS
    ========================================================= */
-
 
 function openBusinessDetails(
   listing,
   source = "marketplace"
 ) {
+  if (!listing) return;
+
   currentDetailSource = source;
 
   const icon = $("businessDetailIcon");
@@ -593,7 +600,7 @@ function openBusinessDetails(
   }
 
   if (title) {
-    title.textContent = listing.title || "Local service";
+    title.textContent = listing.title || "Local listing";
   }
 
   if (location) {
@@ -620,7 +627,10 @@ function openBusinessDetails(
     if (callButton) {
       callButton.href = "tel:" + phone;
       callButton.classList.remove("hidden");
-      callButton.setAttribute("aria-label", "Call this service provider");
+      callButton.setAttribute(
+        "aria-label",
+        "Call this listing's provider"
+      );
     }
 
     if (noPhoneButton) {
@@ -640,28 +650,30 @@ function openBusinessDetails(
   $("marketplaceTop")?.classList.add("hidden");
   $("home")?.classList.add("hidden");
   $("categoryPage")?.classList.add("hidden");
+  $("account")?.classList.add("hidden");
   $("businessDetails")?.classList.remove("hidden");
 
   setStatus("");
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 
 function closeBusinessDetails() {
   $("businessDetails")?.classList.add("hidden");
-  $("marketplaceTop")?.classList.remove("hidden");
 
   if (currentDetailSource === "category") {
-    $("categoryPage")?.classList.remove("hidden");
+    $("marketplaceTop")?.classList.add("hidden");
     $("home")?.classList.add("hidden");
+    $("account")?.classList.add("hidden");
+    $("categoryPage")?.classList.remove("hidden");
   } else {
-    $("home")?.classList.remove("hidden");
+    $("marketplaceTop")?.classList.remove("hidden");
+    $("home")?.classList.add("hidden");
+    $("account")?.classList.add("hidden");
     $("categoryPage")?.classList.add("hidden");
   }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 const backToListings = $("backToListings");
@@ -674,7 +686,7 @@ if (backToListings) {
 }
 
 /* =========================================================
-   PROVIDER CATEGORY DROPDOWN
+   9. PROVIDER CATEGORY DROPDOWN
    ========================================================= */
 
 function populateProviderCategories() {
@@ -711,7 +723,7 @@ function loadProviderCategories() {
 }
 
 /* =========================================================
-   START MARKETPLACE
+   10. INITIALIZE MARKETPLACE
    ========================================================= */
 
 function startMarketplace() {
@@ -730,7 +742,7 @@ if (document.readyState === "loading") {
 }
 
 /* =========================================================
-   MAIN BOTTOM NAVIGATION
+   11. MAIN BOTTOM NAVIGATION
    ========================================================= */
 
 document
@@ -745,11 +757,11 @@ document
       const categoryPage = $("categoryPage");
       const details = $("businessDetails");
 
-      // Hide secondary views first.
+      // Close any secondary view.
       categoryPage?.classList.add("hidden");
       details?.classList.add("hidden");
 
-      // Show only the selected main section.
+      // Display only the selected main section.
       marketplace?.classList.toggle(
         "hidden",
         targetId !== "marketplaceTop"
@@ -765,7 +777,9 @@ document
         targetId !== "account"
       );
 
-      // Update active navigation button.
+      currentDetailSource = "marketplace";
+
+      // Update navigation selection.
       document
         .querySelectorAll(".bottom-nav button[data-target]")
         .forEach(navButton => {
