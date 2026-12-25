@@ -1,0 +1,555 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<title>Madan 360 — Admin</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7f5;
+  color: #183c2b;
+}
+
+header {
+  background: #087f5b;
+  color: white;
+  padding: 20px 16px;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+header h1 {
+  font-size: 21px;
+  margin: 0;
+}
+
+header p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  opacity: .85;
+}
+
+main {
+  width: min(900px, 100%);
+  margin: 24px auto;
+  padding: 0 14px 35px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #e4ece6;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px #173b2508;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+input, button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+input {
+  border: 1px solid #d7e2da;
+  margin: 6px 0 13px;
+}
+
+button {
+  border: 0;
+  background: #087f5b;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: white;
+  border: 1px solid #d7e2da;
+  color: #183c2b;
+}
+
+.logout-button {
+  width: auto;
+  padding: 10px 13px;
+  background: white;
+  color: #087f5b;
+}
+
+.hidden { display: none !important; }
+
+.muted {
+  color: #718078;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#message {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.application {
+  border: 1px solid #e4ece6;
+  border-radius: 13px;
+  padding: 16px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.application h3 {
+  margin: 0 0 9px;
+  font-size: 17px;
+}
+
+.application p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 5px 0;
+  color: #58675e;
+}
+
+.status {
+  display: inline-block;
+  background: #fff4d6;
+  color: #795800;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  margin: 8px 0;
+}
+
+.actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.actions button { flex: 1; }
+
+.reject { background: #b42318; }
+
+@media (min-width: 600px) {
+  .application { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Madan 360</h1>
+      <p>Administration workspace</p>
+    </div>
+    <button id="logoutButton" class="logout-button hidden">
+      Log out
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="loginPanel" class="panel">
+    <h2>Admin sign in</h2>
+    <p class="muted">
+      Sign in using your existing Madan 360 administrator account.
+    </p>
+
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username"
+        required placeholder="Admin email">
+
+      <label for="password">Password</label>
+      <input id="password" type="password"
+        autocomplete="current-password" required
+        placeholder="Password">
+
+      <button id="loginButton" type="submit">Sign in</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="accessDenied" class="panel hidden">
+    <h2>Administrator access required</h2>
+    <p class="muted">
+      This account does not have the administrator role. No admin
+      applications are displayed.
+    </p>
+    <button id="deniedLogout" class="secondary">Sign out</button>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>Provider applications</h2>
+      <p class="muted">
+        Review pending provider applications. Approve or reject only
+        after checking the submitted information.
+      </p>
+      <button id="refreshButton" class="secondary">
+        Refresh applications
+      </button>
+      <p id="dashboardMessage" class="muted"
+        role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Applications</h2>
+      <div id="applications">
+        <p class="muted">Loading applications...</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://ioxhxabwaiosiwijtjma.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const accessDenied = document.getElementById("accessDenied");
+const dashboard = document.getElementById("dashboard");
+const logoutButton = document.getElementById("logoutButton");
+const message = document.getElementById("message");
+const dashboardMessage = document.getElementById("dashboardMessage");
+const applicationsContainer = document.getElementById("applications");
+const loginButton = document.getElementById("loginButton");
+
+function setMessage(element, text) {
+  element.textContent = text;
+}
+
+function showElement(element, visible) {
+  element.classList.toggle("hidden", !visible);
+}
+
+function makeElement(tag, text, className) {
+  const element = document.createElement(tag);
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
+  }
+  if (className) element.className = className;
+  return element;
+}
+
+async function getAdminProfile(userId) {
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("id, role")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
+
+async function checkSession() {
+  showElement(dashboard, false);
+  showElement(accessDenied, false);
+  showElement(loginPanel, false);
+  showElement(logoutButton, false);
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    showElement(loginPanel, true);
+    setMessage(message, "Session check failed: " + error.message);
+    return;
+  }
+
+  const user = data.session && data.session.user;
+
+  if (!user) {
+    showElement(loginPanel, true);
+    return;
+  }
+
+  try {
+    const profile = await getAdminProfile(user.id);
+
+    if (!profile || profile.role !== "admin") {
+      showElement(accessDenied, true);
+      showElement(logoutButton, true);
+      return;
+    }
+
+    showElement(logoutButton, true);
+    showElement(dashboard, true);
+    await loadApplications();
+  } catch (error) {
+    showElement(loginPanel, true);
+    setMessage(
+      message,
+      "Could not verify administrator access: " + error.message
+    );
+  }
+}
+
+document.getElementById("loginForm").addEventListener("submit",
+  async function(event) {
+    event.preventDefault();
+    loginButton.disabled = true;
+    setMessage(message, "Signing in...");
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+
+      if (error) throw error;
+
+      document.getElementById("password").value = "";
+      setMessage(message, "");
+      await checkSession();
+    } catch (error) {
+      setMessage(message, "Sign-in failed: " + error.message);
+    } finally {
+      loginButton.disabled = false;
+    }
+  }
+);
+
+async function signOut() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    setMessage(message, "Sign-out failed: " + error.message);
+    return;
+  }
+
+  setMessage(message, "");
+  setMessage(dashboardMessage, "");
+  showElement(dashboard, false);
+  showElement(accessDenied, false);
+  showElement(logoutButton, false);
+  showElement(loginPanel, true);
+}
+
+logoutButton.addEventListener("click", signOut);
+document.getElementById("deniedLogout").addEventListener("click", signOut);
+
+async function loadApplications() {
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    showElement(dashboard, false);
+    showElement(loginPanel, true);
+    setMessage(message, "Please sign in again.");
+    return;
+  }
+
+  try {
+    const profile = await getAdminProfile(sessionData.session.user.id);
+
+    if (!profile || profile.role !== "admin") {
+      showElement(dashboard, false);
+      showElement(accessDenied, true);
+      return;
+    }
+
+    setMessage(dashboardMessage, "Loading applications...");
+    applicationsContainer.replaceChildren(
+      makeElement("p", "Loading applications...", "muted")
+    );
+
+    const { data, error } = await supabaseClient
+      .from("provider_applications")
+      .select("id, user_id, business_name, phone, category_id, location, description, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    applicationsContainer.replaceChildren();
+
+    if (!data || data.length === 0) {
+      applicationsContainer.appendChild(
+        makeElement("p", "No provider applications found.", "muted")
+      );
+    } else {
+      data.forEach(application => {
+        applicationsContainer.appendChild(
+          renderApplication(application)
+        );
+      });
+    }
+
+    setMessage(
+      dashboardMessage,
+      "Loaded " + (data ? data.length : 0) + " application(s)."
+    );
+  } catch (error) {
+    applicationsContainer.replaceChildren(
+      makeElement(
+        "p",
+        "Could not load applications: " + error.message,
+        "muted"
+      )
+    );
+    setMessage(dashboardMessage, "");
+  }
+}
+
+function renderApplication(application) {
+  const card = makeElement("article", null, "application");
+
+  card.appendChild(
+    makeElement("h3", application.business_name || "Unnamed business")
+  );
+
+  const details = [
+    ["Phone", application.phone],
+    ["Category ID", application.category_id],
+    ["Location", application.location],
+    ["Description", application.description],
+    ["Application ID", application.id],
+    ["Submitted", application.created_at
+      ? new Date(application.created_at).toLocaleString()
+      : "Not available"]
+  ];
+
+  details.forEach(([label, value]) => {
+    const paragraph = makeElement(
+      "p",
+      label + ": " +
+      (value === null || value === undefined || value === ""
+        ? "Not provided"
+        : String(value))
+    );
+    card.appendChild(paragraph);
+  });
+
+  card.appendChild(
+    makeElement(
+      "span",
+      "Status: " + (application.status || "unknown").toUpperCase(),
+      "status"
+    )
+  );
+
+  if (application.status === "pending") {
+    const actions = makeElement("div", null, "actions");
+    const approve = makeElement("button", "Approve");
+    const reject = makeElement("button", "Reject", "reject");
+
+    approve.addEventListener("click", () =>
+      updateApplicationStatus(application.id, "approved", approve, reject)
+    );
+
+    reject.addEventListener("click", () =>
+      updateApplicationStatus(application.id, "rejected", approve, reject)
+    );
+
+    actions.append(approve, reject);
+    card.appendChild(actions);
+  }
+
+  return card;
+}
+
+async function updateApplicationStatus(id, newStatus, approve, reject) {
+  const action = newStatus === "approved" ? "approve" : "reject";
+
+  if (!window.confirm("Are you sure you want to " + action + " this application?")) {
+    return;
+  }
+
+  approve.disabled = true;
+  reject.disabled = true;
+  setMessage(dashboardMessage, "Updating application...");
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    const profile = await getAdminProfile(sessionData.session.user.id);
+
+    if (!profile || profile.role !== "admin") {
+      throw new Error("Administrator access is required.");
+    }
+
+    const { data, error } = await supabaseClient
+      .from("provider_applications")
+      .update({ status: newStatus })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id, status");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error(
+        "No application was updated. Check database permissions and confirm it is still pending."
+      );
+    }
+
+    setMessage(dashboardMessage, "Application " + newStatus + ".");
+    await loadApplications();
+  } catch (error) {
+    setMessage(
+      dashboardMessage,
+      "Update failed: " + error.message
+    );
+    approve.disabled = false;
+    reject.disabled = false;
+  }
+}
+
+document.getElementById("refreshButton").addEventListener(
+  "click",
+  loadApplications
+);
+
+supabaseClient.auth.onAuthStateChange(() => {
+  setTimeout(checkSession, 0);
+});
+
+checkSession();
+</script>
+</body>
+</html>
