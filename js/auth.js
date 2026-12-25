@@ -3,8 +3,6 @@
 
 /* =========================================================
    MADAN 360 — ACCOUNT & PROVIDER DASHBOARD
-   Business registration requires admin approval.
-   Approved providers can manage universal listings.
 ========================================================= */
 
 /* ---------- HELPERS ---------- */
@@ -24,7 +22,6 @@ function accountMessage(id, message, isError = false) {
 
 function accountSetLoading(button, loading, loadingText, normalText) {
   if (!button) return;
-
   button.disabled = loading;
   button.textContent = loading ? loadingText : normalText;
 }
@@ -39,12 +36,8 @@ function accountClearStatusClasses(element) {
   if (!element) return;
 
   element.classList.remove(
-    "pending",
-    "approved",
-    "rejected",
-    "active",
-    "success",
-    "error"
+    "pending", "approved", "rejected",
+    "active", "success", "error"
   );
 }
 
@@ -54,7 +47,6 @@ function accountFormatPrice(price) {
   }
 
   const number = Number(price);
-
   if (!Number.isFinite(number)) return "Price on request";
 
   return "₹" + number.toLocaleString("en-IN", {
@@ -68,12 +60,11 @@ async function populateListingCategories() {
   const select = accountElement("listingCategory");
   if (!select) return;
 
-  if (!Array.isArray(allCategories) || allCategories.length === 0) {
+  if (!Array.isArray(allCategories) || !allCategories.length) {
     await loadCategories();
   }
 
   const previousValue = select.value;
-
   select.replaceChildren();
 
   const placeholder = document.createElement("option");
@@ -96,6 +87,58 @@ async function populateListingCategories() {
   }
 }
 
+/* ---------- STYLED EDIT FORM HELPERS ---------- */
+
+function accountCreateEditField(form, listing, labelText, name, value, type = "text") {
+  const wrapper = document.createElement("div");
+  wrapper.className = "form-field";
+  wrapper.style.marginBottom = "14px";
+
+  const label = document.createElement("label");
+  label.textContent = labelText;
+  label.htmlFor = "edit_" + listing.id + "_" + name;
+  label.style.display = "block";
+  label.style.marginBottom = "6px";
+  label.style.fontWeight = "600";
+
+  const input = document.createElement(
+    type === "textarea" ? "textarea" : "input"
+  );
+
+  input.id = label.htmlFor;
+  input.name = name;
+
+  if (type !== "textarea") {
+    input.type = type;
+  }
+
+  input.value = value ?? "";
+  input.required = ["title", "description", "location"].includes(name);
+  input.style.width = "100%";
+  input.style.boxSizing = "border-box";
+  input.style.padding = "11px 12px";
+  input.style.border = "1px solid #d5ddd8";
+  input.style.borderRadius = "9px";
+  input.style.background = "#ffffff";
+  input.style.color = "#1f2937";
+  input.style.font = "inherit";
+
+  if (type === "textarea") {
+    input.rows = 3;
+    input.style.resize = "vertical";
+  }
+
+  if (type === "number") {
+    input.min = "0";
+    input.step = "any";
+  }
+
+  wrapper.append(label, input);
+  form.appendChild(wrapper);
+
+  return input;
+}
+
 /* ---------- LOAD AND MANAGE MY LISTINGS ---------- */
 
 async function loadMyListings(userId) {
@@ -108,19 +151,18 @@ async function loadMyListings(userId) {
     const { data, error } = await window.supabaseClient
       .from("listings")
       .select(
-        "id, title, description, price, location, status, listing_type, details, price_unit, availability_status, quantity, created_at"
+        "id, title, description, price, location, status, listing_type, details, price_unit, availability_status, quantity, category_id, created_at"
       )
       .eq("owner_id", userId)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    if (!data || data.length === 0) {
+    if (!data || !data.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
       empty.textContent = "You haven't published any listings yet.";
       container.appendChild(empty);
-
       accountMessage("myListingsMessage", "");
       return;
     }
@@ -144,8 +186,7 @@ async function loadMyListings(userId) {
       card.appendChild(description);
 
       const location = document.createElement("p");
-      location.textContent =
-        "Location: " + (listing.location || "Not specified");
+      location.textContent = "Location: " + (listing.location || "Not specified");
       card.appendChild(location);
 
       const price = document.createElement("p");
@@ -162,14 +203,17 @@ async function loadMyListings(userId) {
         accountEscapeStatus(listing.status || "pending");
       card.appendChild(status);
 
+      const isAvailable =
+        (listing.availability_status || "available") === "available";
+
       const availability = document.createElement("p");
       availability.className = "listing-availability";
       availability.textContent =
-        "Availability: " +
-        accountEscapeStatus(listing.availability_status || "available");
+        "Availability: " + accountEscapeStatus(
+          listing.availability_status || "available"
+        );
       card.appendChild(availability);
 
-      /* Display extra information for universal listings. */
       const details = listing.details || {};
 
       Object.entries(details).forEach(([key, value]) => {
@@ -188,60 +232,142 @@ async function loadMyListings(userId) {
       actions.style.gap = "8px";
       actions.style.marginTop = "12px";
 
-      /* EDIT LISTING */
+      /* EDIT BUTTON */
+
       const editButton = document.createElement("button");
       editButton.type = "button";
       editButton.textContent = "Edit";
 
-      editButton.addEventListener("click", async () => {
+      /* INLINE EDIT FORM */
+
+      const editForm = document.createElement("form");
+      editForm.className = "listing-edit-form";
+      editForm.hidden = true;
+      editForm.style.display = "none";
+      editForm.style.marginTop = "16px";
+      editForm.style.padding = "16px";
+      editForm.style.border = "1px solid #dce5df";
+      editForm.style.borderRadius = "14px";
+      editForm.style.background = "#f7faf8";
+      editForm.style.boxSizing = "border-box";
+
+      const editHeading = document.createElement("h4");
+      editHeading.textContent = "Edit listing";
+      editHeading.style.marginTop = "0";
+      editForm.appendChild(editHeading);
+
+      const editTitle = accountCreateEditField(
+        editForm, listing, "Listing title", "title", listing.title
+      );
+
+      const editDescription = accountCreateEditField(
+        editForm, listing, "Description", "description",
+        listing.description, "textarea"
+      );
+
+      const editLocation = accountCreateEditField(
+        editForm, listing, "Location", "location", listing.location
+      );
+
+      const editPrice = accountCreateEditField(
+        editForm, listing, "Price (₹)", "price",
+        listing.price ?? "", "number"
+      );
+
+      const editPriceUnit = document.createElement("select");
+      editPriceUnit.name = "price_unit";
+      editPriceUnit.style.width = "100%";
+      editPriceUnit.style.boxSizing = "border-box";
+      editPriceUnit.style.padding = "11px";
+      editPriceUnit.style.border = "1px solid #d5ddd8";
+      editPriceUnit.style.borderRadius = "9px";
+      editPriceUnit.style.background = "#fff";
+      editPriceUnit.style.marginBottom = "14px";
+
+      [
+        ["fixed", "Fixed price"],
+        ["per_item", "Per item"],
+        ["per_hour", "Per hour"],
+        ["per_day", "Per day"],
+        ["per_month", "Per month"],
+        ["per_trip", "Per trip"]
+      ].forEach(([value, labelText]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = labelText;
+        editPriceUnit.appendChild(option);
+      });
+
+      editPriceUnit.value = listing.price_unit || "fixed";
+
+      const unitLabel = document.createElement("label");
+      unitLabel.textContent = "Price charged";
+      unitLabel.style.display = "block";
+      unitLabel.style.fontWeight = "600";
+      unitLabel.style.marginBottom = "6px";
+
+      editForm.append(unitLabel, editPriceUnit);
+
+      const editActions = document.createElement("div");
+      editActions.style.display = "flex";
+      editActions.style.flexWrap = "wrap";
+      editActions.style.gap = "8px";
+
+      const saveButton = document.createElement("button");
+      saveButton.type = "submit";
+      saveButton.textContent = "Save changes";
+
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.textContent = "Cancel";
+      cancelButton.className = "secondary-button";
+
+      editActions.append(saveButton, cancelButton);
+      editForm.appendChild(editActions);
+
+      editButton.addEventListener("click", () => {
+        editForm.hidden = false;
+        editForm.style.display = "block";
+        editButton.hidden = true;
+        editTitle.focus();
+      });
+
+      cancelButton.addEventListener("click", () => {
+        editForm.hidden = true;
+        editForm.style.display = "none";
+        editButton.hidden = false;
+      });
+
+      editForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
         if (!currentUser || currentUser.id !== userId) {
           accountMessage(
             "myListingsMessage",
-            "You can only manage your own listings.",
+            "You can only edit your own listings.",
             true
           );
           return;
         }
 
-        const newTitle = window.prompt("Listing title:", listing.title || "");
-        if (newTitle === null) return;
+        const title = editTitle.value.trim();
+        const description = editDescription.value.trim();
+        const location = editLocation.value.trim();
+        const priceText = editPrice.value.trim();
 
-        if (!newTitle.trim()) {
+        if (!title || !description || !location) {
           accountMessage(
             "myListingsMessage",
-            "The listing title cannot be empty.",
+            "Title, description and location are required.",
             true
           );
           return;
         }
-
-        const newDescription = window.prompt(
-          "Description:",
-          listing.description || ""
-        );
-        if (newDescription === null) return;
-
-        const newLocation = window.prompt(
-          "Location:",
-          listing.location || ""
-        );
-        if (newLocation === null) return;
-
-        const currentPrice =
-          listing.price === null || listing.price === undefined
-            ? ""
-            : String(listing.price);
-
-        const newPriceText = window.prompt(
-          "Price in rupees (leave blank for price on request):",
-          currentPrice
-        );
-        if (newPriceText === null) return;
 
         let newPrice = null;
 
-        if (newPriceText.trim() !== "") {
-          newPrice = Number(newPriceText);
+        if (priceText !== "") {
+          newPrice = Number(priceText);
 
           if (!Number.isFinite(newPrice) || newPrice < 0) {
             accountMessage(
@@ -253,17 +379,18 @@ async function loadMyListings(userId) {
           }
         }
 
-        accountSetLoading(editButton, true, "Saving…", "Edit");
+        accountSetLoading(saveButton, true, "Saving…", "Save changes");
 
         try {
           const { data: updated, error: updateError } =
             await window.supabaseClient
               .from("listings")
               .update({
-                title: newTitle.trim(),
-                description: newDescription.trim(),
-                location: newLocation.trim(),
-                price: newPrice
+                title,
+                description,
+                location,
+                price: newPrice,
+                price_unit: editPriceUnit.value
               })
               .eq("id", listing.id)
               .eq("owner_id", currentUser.id)
@@ -271,16 +398,13 @@ async function loadMyListings(userId) {
 
           if (updateError) throw updateError;
 
-          if (!updated || updated.length === 0) {
+          if (!updated || !updated.length) {
             throw new Error(
-              "No listing was updated. Check your listing permissions."
+              "Listing was not updated. Check your permissions."
             );
           }
 
-          accountMessage(
-            "myListingsMessage",
-            "Listing updated successfully."
-          );
+          accountMessage("myListingsMessage", "Listing updated successfully.");
 
           await loadMyListings(userId);
 
@@ -297,17 +421,14 @@ async function loadMyListings(userId) {
             true
           );
         } finally {
-          accountSetLoading(editButton, false, "Saving…", "Edit");
+          accountSetLoading(saveButton, false, "Saving…", "Save changes");
         }
       });
 
-      /* ACTIVATE / DEACTIVATE LISTING */
+      /* ACTIVATE / DEACTIVATE */
+
       const toggleButton = document.createElement("button");
       toggleButton.type = "button";
-
-      const isAvailable =
-        (listing.availability_status || "available") === "available";
-
       toggleButton.textContent = isAvailable ? "Deactivate" : "Activate";
       toggleButton.className = "secondary-button";
 
@@ -323,30 +444,22 @@ async function loadMyListings(userId) {
 
         const nextAvailability = isAvailable ? "unavailable" : "available";
 
-        accountSetLoading(
-          toggleButton,
-          true,
-          "Updating…",
-          isAvailable ? "Deactivate" : "Activate"
-        );
+        accountSetLoading(toggleButton, true, "Updating…",
+          isAvailable ? "Deactivate" : "Activate");
 
         try {
           const { data: updated, error: updateError } =
             await window.supabaseClient
               .from("listings")
-              .update({
-                availability_status: nextAvailability
-              })
+              .update({ availability_status: nextAvailability })
               .eq("id", listing.id)
               .eq("owner_id", currentUser.id)
               .select("id");
 
           if (updateError) throw updateError;
 
-          if (!updated || updated.length === 0) {
-            throw new Error(
-              "No listing was updated. Check your listing permissions."
-            );
+          if (!updated || !updated.length) {
+            throw new Error("Listing was not updated. Check your permissions.");
           }
 
           accountMessage(
@@ -362,8 +475,6 @@ async function loadMyListings(userId) {
             await loadTrendingListings();
           }
         } catch (error) {
-          console.error("Listing availability update failed:", error);
-
           accountMessage(
             "myListingsMessage",
             "Unable to change availability: " +
@@ -377,6 +488,7 @@ async function loadMyListings(userId) {
       });
 
       /* DELETE LISTING */
+
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.textContent = "Delete";
@@ -392,11 +504,9 @@ async function loadMyListings(userId) {
           return;
         }
 
-        const confirmed = window.confirm(
+        if (!window.confirm(
           'Permanently delete "' + (listing.title || "this listing") + '"?'
-        );
-
-        if (!confirmed) return;
+        )) return;
 
         accountSetLoading(deleteButton, true, "Deleting…", "Delete");
 
@@ -411,16 +521,11 @@ async function loadMyListings(userId) {
 
           if (deleteError) throw deleteError;
 
-          if (!deleted || deleted.length === 0) {
-            throw new Error(
-              "No listing was deleted. Check your delete permission."
-            );
+          if (!deleted || !deleted.length) {
+            throw new Error("Listing was not deleted. Check your permissions.");
           }
 
-          accountMessage(
-            "myListingsMessage",
-            "Listing deleted successfully."
-          );
+          accountMessage("myListingsMessage", "Listing deleted successfully.");
 
           await loadMyListings(userId);
 
@@ -428,8 +533,6 @@ async function loadMyListings(userId) {
             await loadTrendingListings();
           }
         } catch (error) {
-          console.error("Listing deletion failed:", error);
-
           accountMessage(
             "myListingsMessage",
             "Unable to delete listing: " +
@@ -442,14 +545,11 @@ async function loadMyListings(userId) {
       });
 
       actions.append(editButton, toggleButton, deleteButton);
-      card.appendChild(actions);
+      card.append(actions, editForm);
       container.appendChild(card);
     });
 
-    accountMessage(
-      "myListingsMessage",
-      "Showing " + data.length + " listing(s)."
-    );
+    accountMessage("myListingsMessage", "Showing " + data.length + " listing(s).");
   } catch (error) {
     console.error("Loading provider listings failed:", error);
 
@@ -477,10 +577,7 @@ async function refreshAccount() {
 
   try {
     const client = window.supabaseClient;
-
-    if (!client) {
-      throw new Error("Supabase client is not initialized.");
-    }
+    if (!client) throw new Error("Supabase client is not initialized.");
 
     const { data: sessionData, error: sessionError } =
       await client.auth.getSession();
@@ -494,7 +591,6 @@ async function refreshAccount() {
 
     if (!currentUser) {
       currentProfile = null;
-
       signedOut?.classList.remove("hidden");
       signedIn?.classList.add("hidden");
       return;
@@ -515,7 +611,6 @@ async function refreshAccount() {
 
     if (!currentProfile) {
       const metadata = currentUser.user_metadata || {};
-
       const newProfile = {
         id: currentUser.id,
         full_name: metadata.full_name || "",
@@ -530,10 +625,8 @@ async function refreshAccount() {
         .maybeSingle();
 
       if (insertError) {
-        throw new Error(
-          "Your account profile could not be created: " +
-            insertError.message
-        );
+        throw new Error("Your account profile could not be created: " +
+          insertError.message);
       }
 
       currentProfile = insertedProfile || newProfile;
@@ -559,10 +652,8 @@ async function refreshAccount() {
 
       const roleDisplay = accountElement("accountRoleDisplay");
       if (roleDisplay) {
-        roleDisplay.textContent =
-          "ADMIN ACCOUNT · " + (currentUser.email || "");
+        roleDisplay.textContent = "ADMIN ACCOUNT · " + (currentUser.email || "");
       }
-
       return;
     }
 
@@ -572,8 +663,7 @@ async function refreshAccount() {
 
     accountMessage(
       "accountMessage",
-      "Unable to load account details: " +
-        (error.message || String(error)),
+      "Unable to load account details: " + (error.message || String(error)),
       true
     );
 
@@ -608,13 +698,13 @@ async function loadMyApplicationStatus(userId) {
 
     accountClearStatusClasses(statusElement);
 
-    if (!data || data.length === 0) {
+    if (!data || !data.length) {
       applicationArea?.classList.remove("hidden");
       dashboard?.classList.add("hidden");
 
       if (roleDisplay) {
-        roleDisplay.textContent =
-          "CUSTOMER ACCOUNT · " + (currentUser?.email || "");
+        roleDisplay.textContent = "CUSTOMER ACCOUNT · " +
+          (currentUser?.email || "");
       }
 
       accountMessage(
@@ -625,7 +715,6 @@ async function loadMyApplicationStatus(userId) {
       if (typeof populateProviderCategories === "function") {
         await populateProviderCategories();
       }
-
       return;
     }
 
@@ -637,12 +726,11 @@ async function loadMyApplicationStatus(userId) {
       dashboard?.classList.remove("hidden");
 
       if (roleDisplay) {
-        roleDisplay.textContent =
-          "APPROVED BUSINESS · " + (currentUser?.email || "");
+        roleDisplay.textContent = "APPROVED BUSINESS · " +
+          (currentUser?.email || "");
       }
 
       statusElement?.classList.add("approved");
-
       accountMessage(
         "applicationStatus",
         "Approved: " + application.business_name +
@@ -653,14 +741,10 @@ async function loadMyApplicationStatus(userId) {
       await loadMyListings(userId);
 
       const phoneInput = accountElement("listingPhone");
-
       if (phoneInput && !phoneInput.value) {
-        phoneInput.value =
-          currentProfile?.phone ||
-          currentUser?.user_metadata?.phone ||
-          "";
+        phoneInput.value = currentProfile?.phone ||
+          currentUser?.user_metadata?.phone || "";
       }
-
       return;
     }
 
@@ -669,7 +753,6 @@ async function loadMyApplicationStatus(userId) {
 
     if (status === "rejected") {
       statusElement?.classList.add("rejected");
-
       accountMessage(
         "applicationStatus",
         "Application rejected: " + application.business_name +
@@ -679,18 +762,15 @@ async function loadMyApplicationStatus(userId) {
       if (typeof populateProviderCategories === "function") {
         await populateProviderCategories();
       }
-
       return;
     }
 
     statusElement?.classList.add("pending");
-
     accountMessage(
       "applicationStatus",
       "Pending review: " + application.business_name +
         ". Your business must be approved before publishing listings."
     );
-
     applicationArea?.classList.add("hidden");
   } catch (error) {
     console.error("Application status failed:", error);
@@ -711,8 +791,6 @@ const listingDynamicFields = accountElement("listingDynamicFields");
 
 function renderListingTypeFields() {
   if (!listingTypeSelect || !listingDynamicFields) return;
-
-  const type = listingTypeSelect.value;
 
   const fields = {
     service: [],
@@ -741,7 +819,7 @@ function renderListingTypeFields() {
 
   listingDynamicFields.replaceChildren();
 
-  (fields[type] || []).forEach(([name, labelText, inputType]) => {
+  (fields[listingTypeSelect.value] || []).forEach(([name, labelText, inputType]) => {
     const wrapper = document.createElement("div");
     wrapper.className = "form-field";
 
@@ -805,11 +883,8 @@ if (providerApplicationForm) {
     event.preventDefault();
 
     if (!currentUser) {
-      accountMessage(
-        "accountMessage",
-        "Please log in before submitting an application.",
-        true
-      );
+      accountMessage("accountMessage",
+        "Please log in before submitting an application.", true);
       return;
     }
 
@@ -821,11 +896,8 @@ if (providerApplicationForm) {
     const button = accountElement("applyProviderButton");
 
     if (!businessName || !phone || !categoryId || !location || !description) {
-      accountMessage(
-        "accountMessage",
-        "Please complete all business application fields.",
-        true
-      );
+      accountMessage("accountMessage",
+        "Please complete all business application fields.", true);
       return;
     }
 
@@ -844,11 +916,8 @@ if (providerApplicationForm) {
       if (checkError) throw checkError;
 
       if (existing?.length) {
-        accountMessage(
-          "accountMessage",
-          "You already have an application awaiting review."
-        );
-
+        accountMessage("accountMessage",
+          "You already have an application awaiting review.");
         await loadMyApplicationStatus(currentUser.id);
         return;
       }
@@ -867,22 +936,16 @@ if (providerApplicationForm) {
 
       if (error) throw error;
 
-      accountMessage(
-        "accountMessage",
-        "Business application submitted. You can publish listings after approval."
-      );
+      accountMessage("accountMessage",
+        "Business application submitted. You can publish listings after approval.");
 
       providerApplicationForm.reset();
       await loadMyApplicationStatus(currentUser.id);
     } catch (error) {
       console.error("Business application submission failed:", error);
-
-      accountMessage(
-        "accountMessage",
-        "Application submission failed: " +
-          (error.message || String(error)),
-        true
-      );
+      accountMessage("accountMessage",
+        "Application submission failed: " + (error.message || String(error)),
+        true);
     } finally {
       accountSetLoading(button, false, "Submitting…", "Submit application");
     }
@@ -898,11 +961,8 @@ if (listingForm) {
     event.preventDefault();
 
     if (!currentUser) {
-      accountMessage(
-        "listingFormMessage",
-        "Please log in to publish a listing.",
-        true
-      );
+      accountMessage("listingFormMessage",
+        "Please log in to publish a listing.", true);
       return;
     }
 
@@ -915,11 +975,8 @@ if (listingForm) {
     const button = accountElement("publishListingButton");
 
     if (!title || !categoryId || !description || !location) {
-      accountMessage(
-        "listingFormMessage",
-        "Please complete the title, category, description and location.",
-        true
-      );
+      accountMessage("listingFormMessage",
+        "Please complete the title, category, description and location.", true);
       return;
     }
 
@@ -929,11 +986,8 @@ if (listingForm) {
       price = Number(priceText);
 
       if (!Number.isFinite(price) || price < 0) {
-        accountMessage(
-          "listingFormMessage",
-          "Enter a valid non-negative price.",
-          true
-        );
+        accountMessage("listingFormMessage",
+          "Enter a valid non-negative price.", true);
         return;
       }
     }
@@ -952,21 +1006,19 @@ if (listingForm) {
 
       if (applicationError) throw applicationError;
 
-      if (!applications || applications.length === 0) {
+      if (!applications || !applications.length) {
         throw new Error(
           "Your business must be approved before publishing listings."
         );
       }
 
-      const listingType = accountElement("listingType")?.value || "service";
+      const listingType = listingTypeSelect?.value || "service";
       const details = {};
 
       document.querySelectorAll("[data-listing-detail]").forEach(input => {
         if (input.value.trim() !== "") {
           details[input.dataset.listingDetail] =
-            input.type === "number"
-              ? Number(input.value)
-              : input.value.trim();
+            input.type === "number" ? Number(input.value) : input.value.trim();
         }
       });
 
@@ -996,24 +1048,16 @@ if (listingForm) {
       if (insertError) throw insertError;
 
       listingForm.reset();
-
-      if (listingTypeSelect) {
-        renderListingTypeFields();
-      }
+      if (listingTypeSelect) renderListingTypeFields();
 
       const phoneInput = accountElement("listingPhone");
-
       if (phoneInput) {
-        phoneInput.value =
-          currentProfile?.phone ||
-          currentUser?.user_metadata?.phone ||
-          "";
+        phoneInput.value = currentProfile?.phone ||
+          currentUser?.user_metadata?.phone || "";
       }
 
-      accountMessage(
-        "listingFormMessage",
-        "Listing published successfully! It is now active."
-      );
+      accountMessage("listingFormMessage",
+        "Listing published successfully! It is now active.");
 
       await loadMyListings(currentUser.id);
 
@@ -1022,13 +1066,8 @@ if (listingForm) {
       }
     } catch (error) {
       console.error("Listing publishing failed:", error);
-
-      accountMessage(
-        "listingFormMessage",
-        "Unable to publish listing: " +
-          (error.message || String(error)),
-        true
-      );
+      accountMessage("listingFormMessage",
+        "Unable to publish listing: " + (error.message || String(error)), true);
     } finally {
       accountSetLoading(button, false, "Publishing…", "Publish listing");
     }
@@ -1045,7 +1084,6 @@ if (logoutButton) {
 
     try {
       const { error } = await window.supabaseClient.auth.signOut();
-
       if (error) throw error;
 
       currentUser = null;
@@ -1056,12 +1094,8 @@ if (logoutButton) {
 
       window.location.href = "./login.html";
     } catch (error) {
-      accountMessage(
-        "accountMessage",
-        "Unable to log out: " + (error.message || String(error)),
-        true
-      );
-
+      accountMessage("accountMessage",
+        "Unable to log out: " + (error.message || String(error)), true);
       accountSetLoading(logoutButton, false, "Logging out…", "Log out");
     }
   });
@@ -1100,13 +1134,13 @@ if (brandHome) {
 
 if (window.supabaseClient) {
   window.supabaseClient.auth.onAuthStateChange(event => {
-    if (
-      event === "SIGNED_IN" ||
-      event === "SIGNED_OUT" ||
-      event === "USER_UPDATED" ||
-      event === "INITIAL_SESSION" ||
-      event === "TOKEN_REFRESHED"
-    ) {
+    if ([
+      "SIGNED_IN",
+      "SIGNED_OUT",
+      "USER_UPDATED",
+      "INITIAL_SESSION",
+      "TOKEN_REFRESHED"
+    ].includes(event)) {
       Promise.resolve().then(() => refreshAccount());
     }
   });
