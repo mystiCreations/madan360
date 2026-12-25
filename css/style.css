@@ -1676,3 +1676,127 @@ a:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* MADAN 360 — BUSINESS DETAILS MOBILE LAYOUT FIX */
+
+#businessDetails {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+#businessDetails #backToListings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 40px;
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#businessDetails .detail-card {
+  width: 100%;
+  min-width: 0;
+  padding: 22px 18px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails .detail-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  border-radius: 14px;
+}
+
+#businessDetails #businessDetailTitle {
+  margin: 0 0 12px;
+  font-size: clamp(21px, 5vw, 28px);
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails .detail-meta {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails .detail-price {
+  margin: 14px 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+#businessDetails .detail-description {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#businessDetails .detail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+#businessDetails #businessCallButton,
+#businessDetails #businessNoPhone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+#businessDetails #businessCallButton.hidden,
+#businessDetails #businessNoPhone.hidden,
+#businessDetails.hidden {
+  display: none !important;
+}
+
+@media (min-width: 600px) {
+  #businessDetails .detail-card {
+    padding: 28px;
+  }
+
+  #businessDetails .detail-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  #businessDetails #businessCallButton,
+  #businessDetails #businessNoPhone {
+    width: auto;
+    min-width: 150px;
+  }
+}
