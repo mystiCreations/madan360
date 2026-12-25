@@ -868,3 +868,196 @@ footer{
     padding: 10px 8px;
   }
 }
+
+/* MADAN 360 — FIX ACTUAL LISTING ELEMENTS */
+
+.dashboard-listing-card {
+  display: block !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 18px 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dbe3ee;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .07);
+  overflow-wrap: anywhere;
+}
+
+.dashboard-listing-card h3,
+.dashboard-listing-card h4 {
+  margin: 0 0 14px;
+  color: #172554;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dashboard-listing-card p {
+  margin: 8px 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dashboard-listing-card .listing-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.dashboard-listing-card .listing-actions button {
+  flex: 1 1 110px;
+  width: auto;
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 11px;
+  background: #e8eef8;
+  color: #1e3a8a;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-listing-card .listing-actions button:first-child {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.dashboard-listing-card .listing-actions button:last-child {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.dashboard-listing-card .listing-edit-form {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #dbe5f1;
+  border-radius: 15px;
+}
+
+.dashboard-listing-card .listing-edit-form .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dashboard-listing-card .listing-edit-form label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dashboard-listing-card .listing-edit-form input,
+.dashboard-listing-card .listing-edit-form textarea,
+.dashboard-listing-card .listing-edit-form select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.dashboard-listing-card .listing-edit-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.dashboard-listing-card .listing-edit-form input:focus,
+.dashboard-listing-card .listing-edit-form textarea:focus,
+.dashboard-listing-card .listing-edit-form select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
+}
+
+.dashboard-listing-card .listing-edit-form button {
+  min-height: 46px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #166534;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-listing-card .listing-edit-form button[type="button"] {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+#listingDynamicFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+
+#listingDynamicFields .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+#listingDynamicFields label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#listingDynamicFields input,
+#listingDynamicFields select,
+#listingDynamicFields textarea {
+  width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+}
+
+@media (max-width: 600px) {
+  .dashboard-listing-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .dashboard-listing-card .listing-edit-form,
+  #listingDynamicFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-listing-card .listing-edit-form {
+    padding: 13px;
+  }
+
+  .dashboard-listing-card .listing-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-listing-card .listing-actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 6px;
+  }
+}
