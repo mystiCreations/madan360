@@ -1134,7 +1134,7 @@ document.getElementById("logoutButton").onclick = async function () {
 
     signedOut.classList.remove("hidden");
     signedIn.classList.add("hidden");
-    adminDashboard.classList.add("hidden");
+    
     showAuthMessage("You have logged out.");
   } catch (error) {
     showAuthMessage("Logout failed: " + error.message);
@@ -1432,7 +1432,7 @@ async function loadApplications() {
     .maybeSingle();
 
   if (profileError || !profile || profile.role !== "admin") {
-    adminDashboard.classList.add("hidden");
+    
     setAdminMessage("Administrator access is required.");
     
     return;
