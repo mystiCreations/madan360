@@ -8,44 +8,52 @@
   <title>Log In — Madan 360</title>
   <link rel="stylesheet" href="./css/style.css">
 </head>
-<body>
-  <header>
+<body class="auth-page">
+  <header class="auth-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./index.html" aria-label="Madan 360 home">
         <span class="brand-icon">🍎</span>
         <span>Madan <span>360</span></span>
       </a>
-      <a href="./signup.html">Create account</a>
+      <a href="./signup.html">Sign up</a>
     </div>
   </header>
 
-  <main class="container">
-    <section class="panel" style="max-width:460px;margin:40px auto;padding:24px">
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-eyebrow">🍎 MADAN 360 ACCOUNT</div>
       <h1>Welcome back</h1>
-      <p>Log in to your Madan 360 account.</p>
+      <p class="auth-description">
+        Log in to discover local services and manage your account.
+      </p>
 
-      <div id="loginMessage" role="status" aria-live="polite"></div>
+      <div id="loginMessage" class="auth-message" role="status"
+        aria-live="polite" hidden></div>
 
-      <form id="loginPageForm">
+      <form id="loginPageForm" class="auth-form">
         <label for="loginEmail">Email address</label>
         <input id="loginEmail" type="email" autocomplete="email"
           placeholder="you@example.com" required>
 
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password"
-          autocomplete="current-password" placeholder="Your password"
+          autocomplete="current-password" placeholder="Enter your password"
           required>
 
-        <button id="loginSubmit" class="primary-button"
-          type="submit" style="width:100%;margin-top:18px">
-          Log in
+        <button id="loginSubmit" class="auth-submit" type="submit">
+          Log in to your account
         </button>
       </form>
 
-      <p style="margin-top:20px">
-        Don't have an account? <a href="./signup.html">Sign up</a>
+      <p class="auth-footer">
+        New to Madan 360? <a href="./signup.html">Create an account</a>
       </p>
-      <p><a href="./index.html">← Back to marketplace</a></p>
+
+      <div class="auth-trust">
+        Your local marketplace, all in one place.
+      </div>
+
+      <a class="auth-back" href="./index.html">← Back to marketplace</a>
     </section>
   </main>
 
@@ -64,6 +72,7 @@
       event.preventDefault();
       button.disabled = true;
       button.textContent = "Logging in…";
+      message.hidden = true;
       message.textContent = "";
 
       try {
@@ -77,9 +86,10 @@
         window.location.href = "./index.html";
       } catch (error) {
         message.textContent = error.message || "Unable to log in.";
+        message.hidden = false;
       } finally {
         button.disabled = false;
-        button.textContent = "Log in";
+        button.textContent = "Log in to your account";
       }
     });
   </script>
