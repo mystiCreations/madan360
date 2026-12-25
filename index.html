@@ -1298,7 +1298,7 @@ document.getElementById("applyProviderButton")
     }
   });
 
-/* ADMIN APPLICATION DASHBOARD */
+/*ADMIN APPLICATION DASHBOARD */
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -1448,111 +1448,7 @@ async function loadApplications() {
     .select(
       "id, user_id, business_name, phone, category_id, location, description, status, created_at"
     )
-    .order("created_at", { ascending: false });
 
-  if (currentApplicationFilter !== "all") {
-    query = query.eq("status", currentApplicationFilter);
-  }
-
-  const { data, error } = await query;
-
-  if (loadId !== applicationLoadNumber) return;
-
-  if (error) {
-    setAdminMessage("Could not load applications: " + error.message);
-    applicationList.replaceChildren(
-      makeElement(
-        "p",
-        "Check your Supabase SELECT policy for provider_applications.",
-        "muted"
-      )
-    );
-    console.error("Admin application query failed:", error);
-    return;
-  }
-
-  renderApplications(data || []);
-
-  setAdminMessage(
-    (data || []).length + " application(s) loaded. Filter: " +
-    currentApplicationFilter + "."
-  );
-}
-
-async function updateApplicationStatus(id, newStatus, approveButton, rejectButton) {
-  if (!["approved", "rejected"].includes(newStatus)) return;
-
-  const confirmed = window.confirm(
-    "Are you sure you want to " + newStatus + " this application?"
-  );
-
-  if (!confirmed) return;
-
-  approveButton.disabled = true;
-  rejectButton.disabled = true;
-  setAdminMessage("Updating application...");
-
-  try {
-    // Recheck the signed-in account before making the change.
-    const { data: { user }, error: authError } =
-      await supabaseClient.auth.getUser();
-
-    if (authError || !user) {
-      throw new Error("Your session has expired. Please log in again.");
-    }
-
-    const { data: profile, error: profileError } = await supabaseClient
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-
-    if (!profile || profile.role !== "admin") {
-      throw new Error("Administrator access is required.");
-    }
-
-    const { data, error } = await supabaseClient
-      .from("provider_applications")
-      .update({ status: newStatus })
-      .eq("id", id)
-      .eq("status", "pending")
-      .select("id, status");
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      throw new Error(
-        "No application was updated. It may already have been reviewed, or database permissions prevented the change."
-      );
-    }
-
-    setAdminMessage("Application " + newStatus + " successfully.");
-    await loadApplications();
-  } catch (error) {
-    setAdminMessage("Update failed: " + error.message);
-    approveButton.disabled = false;
-    rejectButton.disabled = false;
-  }
-}
-
-document.getElementById("refreshApplications")
-  .addEventListener("click", loadApplications);
-
-document.querySelectorAll("[data-app-filter]").forEach(button => {
-  button.addEventListener("click", () => {
-    currentApplicationFilter = button.dataset.appFilter;
-
-    document.querySelectorAll("[data-app-filter]").forEach(filterButton => {
-      const active = filterButton === button;
-      filterButton.classList.toggle("filter-active", active);
-      filterButton.classList.toggle("secondary", !active);
-    });
-
-    loadApplications();
-  });
-});
 
 /* MARKETPLACE LISTINGS */
 
@@ -1754,6 +1650,7 @@ document.body.appendChild(bottomNav);
 
 /* STARTUP */
 
+loadProviderCategories();
 loadCategories();
 loadTrendingListings();
 refreshAccount();
