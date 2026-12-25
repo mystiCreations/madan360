@@ -573,6 +573,7 @@ if (heroSearchForm) {
    BUSINESS DETAILS AND CALL BUTTON
    ========================================================= */
 
+
 function openBusinessDetails(
   listing,
   source = "marketplace"
@@ -619,6 +620,7 @@ function openBusinessDetails(
     if (callButton) {
       callButton.href = "tel:" + phone;
       callButton.classList.remove("hidden");
+      callButton.setAttribute("aria-label", "Call this service provider");
     }
 
     if (noPhoneButton) {
@@ -647,6 +649,7 @@ function openBusinessDetails(
     behavior: "smooth"
   });
 }
+
 
 function closeBusinessDetails() {
   $("businessDetails")?.classList.add("hidden");
