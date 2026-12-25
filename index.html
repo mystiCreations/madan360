@@ -835,9 +835,6 @@ const searchInput = document.getElementById("search");
 const signedOut = document.getElementById("signedOut");
 const signedIn = document.getElementById("signedIn");
 const authMessage = document.getElementById("authMessage");
-const adminDashboard = document.getElementById("adminDashboard");
-const adminMessage = document.getElementById("adminMessage");
-const applicationList = document.getElementById("applicationList");
 
 let allCategories = [];
 let currentApplicationFilter = "pending";
@@ -852,9 +849,6 @@ function showAuthMessage(message) {
   authMessage.textContent = message;
 }
 
-function setAdminMessage(message) {
-  adminMessage.textContent = message;
-}
 
 function makeElement(tag, text, className) {
   const element = document.createElement(tag);
