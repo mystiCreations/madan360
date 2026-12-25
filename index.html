@@ -8,9 +8,7 @@
 <title>Madan 360 — One App. Everything.</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -25,15 +23,8 @@ header {
   padding: 24px 20px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 28px;
-}
-
-header p {
-  margin: 7px 0 0;
-  opacity: .9;
-}
+h1 { margin: 0; font-size: 28px; }
+header p { margin: 7px 0 0; opacity: .9; }
 
 main {
   padding: 18px;
@@ -48,12 +39,10 @@ main {
   border-radius: 12px;
   font-size: 16px;
   background: white;
+  font-family: inherit;
 }
 
-h2 {
-  margin: 25px 0 15px;
-  font-size: 21px;
-}
+h2 { margin: 25px 0 15px; font-size: 21px; }
 
 .grid {
   display: grid;
@@ -77,55 +66,27 @@ h2 {
   color: #222;
   text-align: center;
   width: 100%;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .15s, border-color .15s;
 }
 
-.item:active {
-  transform: scale(.97);
-}
+.item:active { transform: scale(.97); }
+.item:focus-visible { outline: 2px solid #087f5b; }
+.item span { font-size: 32px; margin-bottom: 9px; }
+.item p { margin: 0; font-size: 15px; font-weight: 600; }
 
-.item:focus-visible {
-  outline: 2px solid #087f5b;
-  outline-offset: 2px;
-}
+#status { margin-top: 14px; font-size: 14px; color: #555; }
+#results { margin-top: 20px; }
 
-.item span {
-  font-size: 32px;
-  margin-bottom: 9px;
-}
-
-.item p {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-#status {
-  margin-top: 14px;
-  font-size: 14px;
-  color: #555;
-}
-
-#results {
-  margin-top: 20px;
-}
-
-.listing {
+.listing, .application-card {
   background: white;
-  border-radius: 10px;
+  border: 1px solid #eee;
+  border-radius: 12px;
   padding: 15px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
 }
 
-.listing h3 {
-  margin: 0 0 7px;
-}
-
-.listing p {
-  margin: 5px 0;
-  color: #555;
-}
+.listing h3, .application-card h3 { margin: 0 0 8px; }
+.listing p, .application-card p { margin: 7px 0; color: #555; }
 
 .back {
   padding: 10px 15px;
@@ -135,10 +96,28 @@ h2 {
   border-radius: 8px;
   font-size: 15px;
   cursor: pointer;
+  margin: 3px 3px 3px 0;
 }
 
-.hidden {
-  display: none !important;
+.back:disabled { opacity: .55; cursor: wait; }
+
+.secondary { background: #555; }
+.danger { background: #b42318; }
+
+.hidden { display: none !important; }
+
+.filter-active {
+  outline: 3px solid #b7e4d7;
+}
+
+.muted { color: #666; font-size: 14px; }
+.status-label {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #eee;
+  font-size: 13px;
+  text-transform: capitalize;
 }
 
 footer {
@@ -147,124 +126,149 @@ footer {
   color: #777;
   font-size: 13px;
 }
+
+@media (max-width: 400px) {
+  main { padding: 12px; }
+  header { padding: 20px 14px; }
+}
 </style>
 </head>
 
 <body>
-
 <header>
   <h1>Madan 360</h1>
   <p>One app. Everything you need.</p>
 </header>
 
 <main>
-  
-<section id="account" style="background:white;padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #eee">
+
+<section id="account"
+  style="background:white;padding:16px;border-radius:14px;margin-bottom:18px;border:1px solid #eee">
+
   <h2 style="margin-top:0">Your Madan 360 Account</h2>
 
   <div id="signedOut">
-    <input id="fullName" class="search" placeholder="Full name" autocomplete="name" style="margin-bottom:10px">
-    <input id="phone" class="search" placeholder="Phone number" type="tel" autocomplete="tel" style="margin-bottom:10px">
-    <input id="email" class="search" placeholder="Email address" type="email" autocomplete="email" style="margin-bottom:10px">
-    <input id="password" class="search" placeholder="Password (minimum 6 characters)" type="password" autocomplete="new-password" style="margin-bottom:10px">
+    <input id="fullName" class="search" placeholder="Full name"
+      autocomplete="name" style="margin-bottom:10px">
+
+    <input id="phone" class="search" placeholder="Phone number"
+      type="tel" autocomplete="tel" style="margin-bottom:10px">
+
+    <input id="email" class="search" placeholder="Email address"
+      type="email" autocomplete="email" style="margin-bottom:10px">
+
+    <input id="password" class="search"
+      placeholder="Password (minimum 6 characters)"
+      type="password" autocomplete="current-password"
+      style="margin-bottom:10px">
 
     <select id="accountRole" class="search" style="margin-bottom:10px">
       <option value="customer">I want to find services</option>
       <option value="provider">I want to offer services</option>
     </select>
 
-    <button id="signupButton" class="back" type="button">Create Account</button>
-    <button id="loginButton" class="back" type="button" style="margin-left:5px">Log In</button>
+    <button id="signupButton" class="back" type="button">
+      Create Account
+    </button>
+    <button id="loginButton" class="back secondary" type="button">
+      Log In
+    </button>
   </div>
 
-  
-<div id="signedIn" class="hidden">
-  <p id="accountInfo"></p>
+  <div id="signedIn" class="hidden">
+    <p id="accountInfo"></p>
 
-  <div id="providerArea">
-    <h3>List your business</h3>
-    <p>Apply to offer your products or services on Madan 360.</p>
+    <div id="providerArea">
+      <h3>List your business</h3>
+      <p>Apply to offer your products or services on Madan 360.</p>
 
-    <input id="businessName" class="search"
-      placeholder="Business or service name" style="margin-bottom:10px">
+      <input id="businessName" class="search"
+        placeholder="Business or service name" style="margin-bottom:10px">
 
-    <select id="providerCategory" class="search"
-      style="margin-bottom:10px">
-      <option value="">Choose category</option>
-    </select>
+      <select id="providerCategory" class="search"
+        style="margin-bottom:10px">
+        <option value="">Choose category</option>
+      </select>
 
-    <input id="businessPhone" class="search"
-      placeholder="Business phone number" type="tel"
-      style="margin-bottom:10px">
+      <input id="businessPhone" class="search"
+        placeholder="Business phone number" type="tel"
+        style="margin-bottom:10px">
 
-    <input id="businessLocation" class="search"
-      placeholder="Location (e.g. Shopian)" style="margin-bottom:10px">
+      <input id="businessLocation" class="search"
+        placeholder="Location (e.g. Shopian)" style="margin-bottom:10px">
 
-    <textarea id="businessDescription" class="search"
-      placeholder="Describe your products or services"
-      style="min-height:90px;margin-bottom:10px"></textarea>
+      <textarea id="businessDescription" class="search"
+        placeholder="Describe your products or services"
+        style="min-height:90px;margin-bottom:10px"></textarea>
 
-    <button id="applyProviderButton" class="back" type="button">
-      Submit Provider Application
+      <button id="applyProviderButton" class="back" type="button">
+        Submit Provider Application
+      </button>
+
+      <p id="applicationStatus" role="status" aria-live="polite"></p>
+    </div>
+
+    <button id="logoutButton" class="back secondary" type="button">
+      Log Out
+    </button>
+  </div>
+
+  <section id="adminDashboard" class="hidden"
+    style="background:#f8faf9;padding:16px;border-radius:12px;margin-top:18px;border:1px solid #ddd">
+
+    <h2 style="margin-top:0">Admin Dashboard</h2>
+    <p>Review provider applications and manage their status.</p>
+
+    <button id="refreshApplications" class="back" type="button">
+      Refresh Applications
     </button>
 
-    <p id="applicationStatus" role="status"></p>
-  </div>
+    <p id="adminMessage" role="status" aria-live="polite"></p>
 
-  <button id="logoutButton" class="back" type="button">Log Out</button>
-</div>
+    <div id="applicationFilters"
+      style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">
 
-<!-- MADAN 360 ADMIN DASHBOARD -->
-<section id="adminDashboard" class="hidden"
-  style="background:white;padding:16px;border-radius:14px;margin:18px 0;border:1px solid #ddd">
+      <button class="back filter-active" type="button"
+        data-app-filter="pending">Pending</button>
 
-  <h2 style="margin-top:0">Admin Dashboard</h2>
-  <p>Manage provider applications on Madan 360.</p>
+      <button class="back secondary" type="button"
+        data-app-filter="approved">Approved</button>
 
-  <button id="refreshApplications" class="back" type="button">
-    Refresh Applications
-  </button>
+      <button class="back secondary" type="button"
+        data-app-filter="rejected">Rejected</button>
 
-  <p id="adminMessage" role="status" aria-live="polite"></p>
+      <button class="back secondary" type="button"
+        data-app-filter="all">All</button>
+    </div>
 
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-    <button class="back" type="button" data-app-filter="pending">Pending</button>
-    <button class="back" type="button" data-app-filter="approved">Approved</button>
-    <button class="back" type="button" data-app-filter="rejected">Rejected</button>
-    <button class="back" type="button" data-app-filter="all">All</button>
-  </div>
-
-  <div id="applicationList"></div>
-</section>
-
+    <div id="applicationList">
+      <p class="muted">Applications will appear here.</p>
+    </div>
+  </section>
 
   <p id="authMessage" role="status" aria-live="polite"></p>
 </section>
 
-  <input
-    id="search"
-    class="search"
-    type="search"
-    placeholder="Search shops, rides, rooms and services"
-    aria-label="Search services"
-  >
+<input id="search" class="search" type="search"
+  placeholder="Search shops, rides, rooms and services"
+  aria-label="Search services">
 
-  <section id="home">
-    <h2>Explore Madan 360</h2>
-    <div class="grid" id="categories">
-      <p>Loading categories...</p>
-    </div>
-  </section>
+<section id="home">
+  <h2>Explore Madan 360</h2>
+  <div class="grid" id="categories">
+    <p>Loading categories...</p>
+  </div>
+</section>
 
-  <section id="categoryPage" class="hidden">
-    <button class="back" id="backButton" type="button">
-      ← Back to categories
-    </button>
-    <h2 id="categoryTitle">Services</h2>
-    <div id="results"></div>
-  </section>
+<section id="categoryPage" class="hidden">
+  <button class="back" id="backButton" type="button">
+    ← Back to categories
+  </button>
+  <h2 id="categoryTitle">Services</h2>
+  <div id="results"></div>
+</section>
 
-  <p id="status" role="status">Connecting to Madan 360...</p>
+<p id="status" role="status">Connecting to Madan 360...</p>
 </main>
 
 <footer>© Madan 360</footer>
@@ -272,6 +276,8 @@ footer {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://ioxhxabwaiosiwijtjma.supabase.co";
 const SUPABASE_KEY = "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj";
 
@@ -288,10 +294,42 @@ const categoryTitle = document.getElementById("categoryTitle");
 const resultsContainer = document.getElementById("results");
 const searchInput = document.getElementById("search");
 
+const signedOut = document.getElementById("signedOut");
+const signedIn = document.getElementById("signedIn");
+const authMessage = document.getElementById("authMessage");
+const adminDashboard = document.getElementById("adminDashboard");
+const adminMessage = document.getElementById("adminMessage");
+const applicationList = document.getElementById("applicationList");
+
 let allCategories = [];
+let currentApplicationFilter = "pending";
+let accountRefreshNumber = 0;
+let applicationLoadNumber = 0;
 
 function setStatus(message) {
   statusElement.textContent = message;
+}
+
+function showAuthMessage(message) {
+  authMessage.textContent = message;
+}
+
+function setAdminMessage(message) {
+  adminMessage.textContent = message;
+}
+
+function makeElement(tag, text, className) {
+  const element = document.createElement(tag);
+
+  if (text !== undefined && text !== null) {
+    element.textContent = text;
+  }
+
+  if (className) {
+    element.className = className;
+  }
+
+  return element;
 }
 
 function renderCategories(categories) {
@@ -307,17 +345,11 @@ function renderCategories(categories) {
     button.type = "button";
     button.className = "item";
 
-    const icon = document.createElement("span");
-    icon.textContent = category.icon || "📦";
-
-    const name = document.createElement("p");
-    name.textContent = category.name || "Service";
+    const icon = makeElement("span", category.icon || "📦");
+    const name = makeElement("p", category.name || "Service");
 
     button.append(icon, name);
-
-    button.addEventListener("click", () => {
-      openCategory(category);
-    });
+    button.addEventListener("click", () => openCategory(category));
 
     categoryContainer.appendChild(button);
   });
@@ -340,15 +372,15 @@ async function loadCategories() {
 
   allCategories = data || [];
   renderCategories(allCategories);
+
   setStatus("Connected. " + allCategories.length + " categories loaded.");
 }
 
 async function openCategory(category) {
   homeSection.classList.add("hidden");
   categoryPage.classList.remove("hidden");
-  categoryTitle.textContent = category.name;
+  categoryTitle.textContent = category.name || "Services";
   resultsContainer.textContent = "Loading services...";
-
   searchInput.value = "";
 
   const { data, error } = await supabaseClient
@@ -373,22 +405,14 @@ async function openCategory(category) {
   }
 
   data.forEach(listing => {
-    const card = document.createElement("article");
-    card.className = "listing";
-
-    const title = document.createElement("h3");
-    title.textContent = listing.title;
-
-    const description = document.createElement("p");
-    description.textContent = listing.description || "";
-
-    const location = document.createElement("p");
-    location.textContent = listing.location || "";
-
-    const price = document.createElement("p");
-    price.textContent = listing.price == null
-      ? "Price on request"
-      : "₹" + listing.price;
+    const card = makeElement("article", null, "listing");
+    const title = makeElement("h3", listing.title || "Service");
+    const description = makeElement("p", listing.description || "");
+    const location = makeElement("p", listing.location || "");
+    const price = makeElement(
+      "p",
+      listing.price == null ? "Price on request" : "₹" + listing.price
+    );
 
     card.append(title, description, location, price);
     resultsContainer.appendChild(card);
@@ -404,31 +428,35 @@ document.getElementById("backButton").addEventListener("click", () => {
 searchInput.addEventListener("input", () => {
   const query = searchInput.value.trim().toLowerCase();
 
-  if (!categoryPage.classList.contains("hidden")) {
-    return;
-  }
+  if (!categoryPage.classList.contains("hidden")) return;
 
-  const filtered = allCategories.filter(category =>
-    (category.name || "").toLowerCase().includes(query)
+  renderCategories(
+    allCategories.filter(category =>
+      (category.name || "").toLowerCase().includes(query)
+    )
   );
-
-  renderCategories(filtered);
 });
 
-const signedOut = document.getElementById("signedOut");
-const signedIn = document.getElementById("signedIn");
-const authMessage = document.getElementById("authMessage");
-
-function showAuthMessage(message) {
-  authMessage.textContent = message;
-}
+/* ACCOUNT AND AUTHENTICATION */
 
 async function refreshAccount() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
+  const refreshId = ++accountRefreshNumber;
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (refreshId !== accountRefreshNumber) return;
+
+  if (userError) {
+    showAuthMessage("Could not verify your session: " + userError.message);
+    return;
+  }
 
   if (!user) {
     signedOut.classList.remove("hidden");
     signedIn.classList.add("hidden");
+    adminDashboard.classList.add("hidden");
+    applicationList.replaceChildren();
     return;
   }
 
@@ -437,6 +465,8 @@ async function refreshAccount() {
     .select("id, full_name, phone, role")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (refreshId !== accountRefreshNumber) return;
 
   if (error) {
     showAuthMessage("Could not load profile: " + error.message);
@@ -459,8 +489,12 @@ async function refreshAccount() {
       .select("id, full_name, phone, role")
       .single();
 
+    if (refreshId !== accountRefreshNumber) return;
+
     if (insertError) {
-      showAuthMessage("Account created, but profile setup failed: " + insertError.message);
+      showAuthMessage(
+        "Account exists, but profile setup failed: " + insertError.message
+      );
       return;
     }
 
@@ -474,11 +508,18 @@ async function refreshAccount() {
     "Signed in as " + (profile.full_name || user.email) +
     " · " + profile.role;
 
-  showAuthMessage(
-    profile.role === "provider"
-      ? "Welcome! Your provider account is ready. Publishing services is our next step."
-      : "Welcome to Madan 360!"
-  );
+  adminDashboard.classList.toggle("hidden", profile.role !== "admin");
+
+  if (profile.role === "admin") {
+    showAuthMessage("Administrator account active.");
+    await loadApplications();
+  } else {
+    showAuthMessage(
+      profile.role === "provider"
+        ? "Your provider account is registered. Listing access requires approval."
+        : "Welcome to Madan 360!"
+    );
+  }
 }
 
 document.getElementById("signupButton").addEventListener("click", async () => {
@@ -489,7 +530,9 @@ document.getElementById("signupButton").addEventListener("click", async () => {
   const role = document.getElementById("accountRole").value;
 
   if (!fullName || !email || password.length < 6) {
-    showAuthMessage("Enter your name, email and a password of at least 6 characters.");
+    showAuthMessage(
+      "Enter your name, email and a password of at least 6 characters."
+    );
     return;
   }
 
@@ -515,7 +558,9 @@ document.getElementById("signupButton").addEventListener("click", async () => {
   if (data.session) {
     await refreshAccount();
   } else {
-    showAuthMessage("Account created. Check your email to verify your address, then log in.");
+    showAuthMessage(
+      "Account created. Check your email to verify your address, then log in."
+    );
   }
 });
 
@@ -544,7 +589,12 @@ document.getElementById("loginButton").addEventListener("click", async () => {
 });
 
 document.getElementById("logoutButton").addEventListener("click", async () => {
+  const button = document.getElementById("logoutButton");
+  button.disabled = true;
+
   const { error } = await supabaseClient.auth.signOut();
+
+  button.disabled = false;
 
   if (error) {
     showAuthMessage("Logout failed: " + error.message);
@@ -555,19 +605,23 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   await refreshAccount();
 });
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-    refreshAccount();
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === "SIGNED_IN" || event === "SIGNED_OUT" ||
+      event === "USER_UPDATED") {
+    // Defer profile queries until the auth callback has returned.
+    Promise.resolve().then(() => refreshAccount());
   }
 });
 
+/* PROVIDER APPLICATION FORM */
+
 async function loadProviderCategories() {
+  const select = document.getElementById("providerCategory");
+
   const { data, error } = await supabaseClient
     .from("categories")
     .select("id, name")
     .order("id");
-
-  const select = document.getElementById("providerCategory");
 
   if (error) {
     document.getElementById("applicationStatus").textContent =
@@ -575,21 +629,63 @@ async function loadProviderCategories() {
     return;
   }
 
+  select.replaceChildren(
+    new Option("Choose category", "")
+  );
+
   (data || []).forEach(category => {
-    const option = document.createElement("option");
-    option.value = category.id;
-    option.textContent = category.name;
-    select.appendChild(option);
+    select.add(new Option(category.name, category.id));
   });
+}
+
+async function loadMyApplicationStatus(userId) {
+  const statusElement = document.getElementById("applicationStatus");
+
+  const { data, error } = await supabaseClient
+    .from("provider_applications")
+    .select("business_name, status, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error) {
+    statusElement.textContent =
+      "Your account is active, but application status could not be loaded.";
+    console.error("Application status error:", error.message);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    statusElement.textContent = "You have not submitted an application yet.";
+    return;
+  }
+
+  const application = data[0];
+  const status = String(application.status || "pending").toLowerCase();
+
+  statusElement.textContent =
+    "Application for " + application.business_name + ": " +
+    status.charAt(0).toUpperCase() + status.slice(1) + ".";
+
+  if (status === "approved") {
+    statusElement.textContent +=
+      " Your application is approved. Listing access is subject to account permissions.";
+  } else if (status === "rejected") {
+    statusElement.textContent +=
+      " Please contact Madan 360 support if you need clarification.";
+  }
 }
 
 document.getElementById("applyProviderButton")
   .addEventListener("click", async () => {
-    const { data: { user } } = await supabaseClient.auth.getUser();
+    const button = document.getElementById("applyProviderButton");
+    const statusElement = document.getElementById("applicationStatus");
 
-    if (!user) {
-      document.getElementById("applicationStatus").textContent =
-        "Please log in first.";
+    const { data: { user }, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+      statusElement.textContent = "Please log in first.";
       return;
     }
 
@@ -603,45 +699,327 @@ document.getElementById("applyProviderButton")
       document.getElementById("businessLocation").value.trim();
     const description =
       document.getElementById("businessDescription").value.trim();
-    const status =
-      document.getElementById("applicationStatus");
 
     if (!businessName || !categoryId || !location) {
-      status.textContent =
+      statusElement.textContent =
         "Enter your business name, category and location.";
       return;
     }
 
-    status.textContent = "Submitting application...";
+    button.disabled = true;
+    statusElement.textContent = "Submitting application...";
 
-    const { error } = await supabaseClient
-      .from("provider_applications")
-      .insert({
-        user_id: user.id,
-        business_name: businessName,
-        category_id: categoryId,
-        phone,
-        location,
-        description
-      });
+    try {
+      // Prevent duplicate pending applications through the interface.
+      const { data: existing, error: lookupError } = await supabaseClient
+        .from("provider_applications")
+        .select("id, status")
+        .eq("user_id", user.id)
+        .eq("status", "pending")
+        .limit(1);
 
-    if (error) {
-      status.textContent = error.code === "23505"
-        ? "You have already submitted an application."
-        : "Application failed: " + error.message;
-      return;
+      if (lookupError) throw lookupError;
+
+      if (existing && existing.length) {
+        statusElement.textContent =
+          "You already have a pending application. Please wait for review.";
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("provider_applications")
+        .insert({
+          user_id: user.id,
+          business_name: businessName,
+          category_id: Number(categoryId),
+          phone,
+          location,
+          description
+        });
+
+      if (error) {
+        statusElement.textContent =
+          "Application failed: " + error.message;
+        return;
+      }
+
+      statusElement.textContent =
+        "Application submitted successfully. Status: Pending review.";
+
+      document.getElementById("businessName").value = "";
+      document.getElementById("providerCategory").value = "";
+      document.getElementById("businessPhone").value = "";
+      document.getElementById("businessLocation").value = "";
+      document.getElementById("businessDescription").value = "";
+    } catch (error) {
+      statusElement.textContent =
+        "Could not submit application: " + error.message;
+    } finally {
+      button.disabled = false;
     }
-
-    status.textContent =
-      "Application submitted! Your application is pending review.";
   });
 
+/* ADMIN APPLICATION DASHBOARD */
+
+function formatDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+  return date.toLocaleString();
+}
+
+function renderApplications(applications) {
+  applicationList.replaceChildren();
+
+  if (!applications.length) {
+    applicationList.appendChild(
+      makeElement("p", "No applications found for this filter.", "muted")
+    );
+    return;
+  }
+
+  applications.forEach(application => {
+    const card = makeElement("article", null, "application-card");
+
+    const title = makeElement(
+      "h3",
+      application.business_name || "Unnamed business"
+    );
+
+    const badge = makeElement(
+      "span",
+      application.status || "pending",
+      "status-label"
+    );
+
+    const category = makeElement(
+      "p",
+      "Category ID: " +
+        (application.category_id == null ? "Not specified" :
+          application.category_id)
+    );
+
+    const phone = makeElement(
+      "p",
+      "Phone: " + (application.phone || "Not provided")
+    );
+
+    const location = makeElement(
+      "p",
+      "Location: " + (application.location || "Not provided")
+    );
+
+    const description = makeElement(
+      "p",
+      "Description: " + (application.description || "Not provided")
+    );
+
+    const applicant = makeElement("p", "Applicant ID: " + application.user_id);
+    applicant.className = "muted";
+
+    const submitted = makeElement(
+      "p",
+      "Submitted: " + formatDate(application.created_at)
+    );
+    submitted.className = "muted";
+
+    const idLine = makeElement("p", "Application ID: " + application.id);
+    idLine.className = "muted";
+
+    card.append(
+      title, badge, category, phone, location,
+      description, applicant, submitted, idLine
+    );
+
+    const status = String(application.status || "pending").toLowerCase();
+
+    if (status === "pending") {
+      const actions = makeElement("div");
+
+      const approveButton = makeElement(
+        "button", "Approve", "back"
+      );
+      approveButton.type = "button";
+
+      const rejectButton = makeElement(
+        "button", "Reject", "back danger"
+      );
+      rejectButton.type = "button";
+
+      approveButton.addEventListener("click", () => {
+        updateApplicationStatus(application.id, "approved", approveButton, rejectButton);
+      });
+
+      rejectButton.addEventListener("click", () => {
+        updateApplicationStatus(application.id, "rejected", approveButton, rejectButton);
+      });
+
+      actions.append(approveButton, rejectButton);
+      card.appendChild(actions);
+    } else {
+      const info = makeElement(
+        "p",
+        status === "approved"
+          ? "This application has been approved."
+          : "This application has been rejected.",
+        "muted"
+      );
+      card.appendChild(info);
+    }
+
+    applicationList.appendChild(card);
+  });
+}
+
+async function loadApplications() {
+  const loadId = ++applicationLoadNumber;
+
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    setAdminMessage("Please log in with your admin account.");
+    applicationList.replaceChildren();
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError || !profile || profile.role !== "admin") {
+    adminDashboard.classList.add("hidden");
+    setAdminMessage("Administrator access is required.");
+    applicationList.replaceChildren();
+    return;
+  }
+
+  setAdminMessage("Loading applications...");
+  applicationList.replaceChildren(
+    makeElement("p", "Loading applications...", "muted")
+  );
+
+  let query = supabaseClient
+    .from("provider_applications")
+    .select(
+      "id, user_id, business_name, phone, category_id, location, description, status, created_at"
+    )
+    .order("created_at", { ascending: false });
+
+  if (currentApplicationFilter !== "all") {
+    query = query.eq("status", currentApplicationFilter);
+  }
+
+  const { data, error } = await query;
+
+  if (loadId !== applicationLoadNumber) return;
+
+  if (error) {
+    setAdminMessage("Could not load applications: " + error.message);
+    applicationList.replaceChildren(
+      makeElement(
+        "p",
+        "Check your Supabase SELECT policy for provider_applications.",
+        "muted"
+      )
+    );
+    console.error("Admin application query failed:", error);
+    return;
+  }
+
+  renderApplications(data || []);
+
+  setAdminMessage(
+    (data || []).length + " application(s) loaded. Filter: " +
+    currentApplicationFilter + "."
+  );
+}
+
+async function updateApplicationStatus(id, newStatus, approveButton, rejectButton) {
+  if (!["approved", "rejected"].includes(newStatus)) return;
+
+  const confirmed = window.confirm(
+    "Are you sure you want to " + newStatus + " this application?"
+  );
+
+  if (!confirmed) return;
+
+  approveButton.disabled = true;
+  rejectButton.disabled = true;
+  setAdminMessage("Updating application...");
+
+  try {
+    // Recheck the signed-in account before making the change.
+    const { data: { user }, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+      throw new Error("Your session has expired. Please log in again.");
+    }
+
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    if (!profile || profile.role !== "admin") {
+      throw new Error("Administrator access is required.");
+    }
+
+    const { data, error } = await supabaseClient
+      .from("provider_applications")
+      .update({ status: newStatus })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id, status");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error(
+        "No application was updated. It may already have been reviewed, or database permissions prevented the change."
+      );
+    }
+
+    setAdminMessage("Application " + newStatus + " successfully.");
+    await loadApplications();
+  } catch (error) {
+    setAdminMessage("Update failed: " + error.message);
+    approveButton.disabled = false;
+    rejectButton.disabled = false;
+  }
+}
+
+document.getElementById("refreshApplications")
+  .addEventListener("click", loadApplications);
+
+document.querySelectorAll("[data-app-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    currentApplicationFilter = button.dataset.appFilter;
+
+    document.querySelectorAll("[data-app-filter]").forEach(filterButton => {
+      const active = filterButton === button;
+      filterButton.classList.toggle("filter-active", active);
+      filterButton.classList.toggle("secondary", !active);
+    });
+
+    loadApplications();
+  });
+});
+
+/* STARTUP */
+
 loadProviderCategories();
-
-refreshAccount();
-
 loadCategories();
+refreshAccount();
 </script>
-
 </body>
 </html>
