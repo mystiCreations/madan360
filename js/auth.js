@@ -505,7 +505,7 @@ if (providerApplicationForm) {
           category_id: Number(categoryId),
           location,
           description,
-          status: "pending"
+          status: "active"
         });
 
       if (error) throw error;
