@@ -721,7 +721,57 @@ function openBusinessDetails(listing, source = "marketplace") {
   if (!listing) return;
 
   currentDetailSource = source;
+/* Listing photos in business details */
 
+let photoContainer = $("businessDetailPhotos");
+
+if (!photoContainer) {
+  photoContainer = document.createElement("div");
+  photoContainer.id = "businessDetailPhotos";
+  photoContainer.className = "business-detail-photos";
+
+  const detailsPage = $("businessDetails");
+
+  if (detailsPage) {
+    const titleElement = $("businessDetailTitle");
+
+    if (titleElement && titleElement.parentElement) {
+      titleElement.parentElement.insertBefore(
+        photoContainer,
+        titleElement.nextSibling
+      );
+    } else {
+      detailsPage.prepend(photoContainer);
+    }
+  }
+}
+
+if (photoContainer) {
+  photoContainer.replaceChildren();
+
+  const images = Array.isArray(listing.details?.images)
+    ? listing.details.images
+    : [];
+
+  images.forEach((item, index) => {
+    if (!item || !item.url) return;
+
+    const image = document.createElement("img");
+    image.src = item.url;
+    image.alt =
+      (listing.title || "Listing") + " photo " + (index + 1);
+    image.loading = "lazy";
+
+    image.onerror = () => image.remove();
+
+    photoContainer.appendChild(image);
+  });
+
+  photoContainer.classList.toggle(
+    "hidden",
+    photoContainer.children.length === 0
+  );
+}
   const icon = $("businessDetailIcon");
   const title = $("businessDetailTitle");
   const location = $("businessDetailLocation");
