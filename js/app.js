@@ -359,8 +359,8 @@ async function openCategory(category) {
     const { data, error } = await client
       .from("listings")
       .select(
-        "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, created_at"
-      )
+  "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, details, created_at"
+)
       .eq("status", "active")
       .eq("category_id", category.id)
       .order("created_at", { ascending: false });
@@ -412,8 +412,8 @@ async function loadTrendingListings() {
     const { data, error } = await client
       .from("listings")
       .select(
-        "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, created_at"
-      )
+  "id, title, description, price, price_unit, location, status, contact_phone, category_id, listing_type, availability_status, quantity, details, created_at"
+)
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(100);
