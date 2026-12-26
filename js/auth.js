@@ -1612,14 +1612,62 @@ if (listingForm) {
         quantity
       };
 
-      const { error: insertError } = await client
-        .from("listings")
-        .insert(listing);
+      
+/* Create the listing first so uploaded photos have a listing ID. */
 
-      if (insertError) throw insertError;
+const { data: createdListing, error: insertError } = await client
+  .from("listings")
+  .insert(listing)
+  .select("id")
+  .single();
+
+if (insertError) throw insertError;
+
+let photoUploadWarning = "";
+
+if (listingImagePicker && listingImagePicker.getFiles().length > 0) {
+  try {
+    const uploadedImages = await listingImagePicker.upload({
+      client,
+      userId: currentUser.id,
+      listingId: createdListing.id
+    });
+
+    if (uploadedImages.length > 0) {
+      const detailsWithImages = {
+        ...details,
+        images: uploadedImages.map(image => ({
+          path: image.path,
+          url: image.url
+        }))
+      };
+
+      const { error: imageSaveError } = await client
+        .from("listings")
+        .update({ details: detailsWithImages })
+        .eq("id", createdListing.id)
+        .eq("owner_id", currentUser.id);
+
+      if (imageSaveError) {
+        // The listing exists even if saving image metadata fails.
+        console.error("Saving listing image URLs failed:", imageSaveError);
+        photoUploadWarning =
+          " The listing was created, but its photo details could not be saved.";
+      }
+    }
+  } catch (imageError) {
+    console.error("Listing photo upload failed:", imageError);
+
+    photoUploadWarning =
+      " The listing was created, but some photos could not be uploaded.";
+  }
+}
+
 
       listingForm.reset();
-
+if (listingImagePicker) {
+  listingImagePicker.clear();
+}
       if (listingTypeSelect) {
         renderListingTypeFields();
       }
@@ -1634,9 +1682,11 @@ if (listingForm) {
       }
 
       accountMessage(
-        "listingFormMessage",
-        "Listing published successfully! It is now active."
-      );
+  "listingFormMessage",
+  "Listing published successfully! It is now active." +
+    photoUploadWarning,
+  Boolean(photoUploadWarning)
+);
 
       await loadMyListings(currentUser.id);
 
