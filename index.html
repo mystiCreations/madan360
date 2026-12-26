@@ -47,6 +47,34 @@ header .header-tag{display:none}
 #trendingListings .empty-state,#results .empty-state{grid-column:1/-1}
 main section{scroll-margin-top:120px}
 </style>
+<style>
+/* App-style theme */
+header{position:static;background:linear-gradient(#056044,#12996a);border:0;border-radius:0 0 18px 18px;padding-bottom:12px}
+header .header-inner{justify-content:center;min-height:56px}
+header .brand,header .brand span:last-child,header .brand span span{color:#fff}
+header .brand span span{color:#ffd43b}
+header .brand-icon{display:none}
+#heroSearchForm{flex-direction:row;background:#fff;border-radius:12px;padding:4px}
+#heroSearchForm button{flex:0 0 auto;min-height:40px;background:#087f5b;color:#fff}
+.loc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:#c99a2e;color:#fff;font-size:13px;font-weight:700}
+.loc-bar select{width:auto;min-width:0;min-height:36px;padding:4px 8px;border:0;border-radius:8px;background:#fff}
+main.container{padding-top:4px}
+.section,#home,#trendingSection{margin:10px 0}
+.hero{padding:12px 14px;margin:8px 0;border-radius:10px;background:linear-gradient(90deg,#3b0a3f,#d6223a)}
+.hero::after,.hero p{display:none}
+.hero h1{font-size:15px;margin:0;letter-spacing:0}
+#home>.search-bar{display:none}
+#categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:visible}
+#categories button,#categories .category,#categories .category-card{flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:8px 2px;border:0;box-shadow:none;text-align:center}
+#categories .category-name{font-size:11px}
+#categories .category-arrow{display:none}
+#trendingListings{display:flex;overflow-x:auto;gap:10px;padding-bottom:6px;scroll-snap-type:x proximity}
+#trendingListings>.listing-card{flex:0 0 165px;padding:10px;scroll-snap-align:start}
+#trendingListings>.empty-state{flex:1}
+.listing-grid .listing-card .listing-card-image{width:100%;height:130px;aspect-ratio:auto}
+.listing-grid .listing-card .primary-button{background:#fff;color:#087f5b;border:1.5px solid #087f5b;border-radius:30px;min-height:36px}
+.bottom-nav button.active{background:#fdf1cf}
+</style>
 </head>
 <body>
 <header>
@@ -61,6 +89,19 @@ main section{scroll-margin-top:120px}
       <input id="marketSearch" type="search" placeholder="Search for services or products" aria-label="Search services">
       <button type="submit">Search</button>
     </form>
+    <div class="loc-bar"><span>📍 Showing services in</span>
+      <select id="locationSelect" class="field" aria-label="Filter by location">
+          <option value="">All locations</option>
+          <option value="Shopian">Shopian</option>
+          <option value="Pulwama">Pulwama</option>
+          <option value="Srinagar">Srinagar</option>
+          <option value="Anantnag">Anantnag</option>
+          <option value="Kulgam">Kulgam</option>
+          <option value="Budgam">Budgam</option>
+          <option value="Baramulla">Baramulla</option>
+          <option value="Other">Other locations</option>
+        </select>
+    </div>
   </div>
 </header>
 
@@ -82,19 +123,6 @@ main section{scroll-margin-top:120px}
     </div>
     <section class="section" id="trendingSection">
       <div class="section-heading"><div><h2>Popular near you</h2></div></div>
-      <div class="search-bar">
-        <select id="locationSelect" class="field" aria-label="Filter by location">
-          <option value="">All locations</option>
-          <option value="Shopian">Shopian</option>
-          <option value="Pulwama">Pulwama</option>
-          <option value="Srinagar">Srinagar</option>
-          <option value="Anantnag">Anantnag</option>
-          <option value="Kulgam">Kulgam</option>
-          <option value="Budgam">Budgam</option>
-          <option value="Baramulla">Baramulla</option>
-          <option value="Other">Other locations</option>
-        </select>
-      </div>
       <div id="trendingListings" class="listing-grid"><div class="empty-state">Loading listings…</div></div>
     </section>
   </section>
