@@ -2175,3 +2175,30 @@ a:focus-visible {
     height: 170px;
   }
 }
+/* MADAN 360 — Business detail photos */
+
+.business-detail-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.business-detail-photos img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f1f5f2;
+}
+
+.business-detail-photos.hidden {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .business-detail-photos img {
+    height: 140px;
+  }
+}
