@@ -341,7 +341,13 @@ main.container{padding-top:4px}
       tab.addEventListener("click", () => card.click());
       tabs.append(tab);
     });
+    const wanted = new URLSearchParams(location.search).get("category");
+    if (wanted && !opened) {
+      const match = [...tabs.children].find(tab => tab.textContent.toLowerCase() === wanted.toLowerCase());
+      if (match) { opened = true; match.click(); }
+    }
   };
+  let opened = false;
   new MutationObserver(buildTabs).observe(grid, { childList: true });
   buildTabs(); count();
   window.addEventListener("pageshow", count);
