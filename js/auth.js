@@ -1476,6 +1476,28 @@ if (providerApplicationForm) {
 
 const listingForm = accountElement("listingForm");
 
+/* ---------- LISTING PHOTO PICKER ---------- */
+
+let listingImagePicker = null;
+
+if (listingForm && window.MadanListingImages) {
+  const imageContainer = document.createElement("div");
+  imageContainer.id = "listingImagePickerContainer";
+
+  const publishButton = accountElement("publishListingButton");
+  const buttonWrapper = publishButton?.parentElement;
+
+  if (buttonWrapper && listingForm.contains(buttonWrapper)) {
+    listingForm.insertBefore(imageContainer, buttonWrapper);
+  } else {
+    listingForm.appendChild(imageContainer);
+  }
+
+  listingImagePicker = window.MadanListingImages.createPicker(
+    imageContainer
+  );
+}
+
 if (listingForm) {
   listingForm.addEventListener("submit", async event => {
     event.preventDefault();
