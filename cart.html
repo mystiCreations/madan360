@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Cart — Madan 360</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<main class="container">
+  <p><a href="./index.html">← Continue browsing</a></p>
+  <h1>My cart</h1>
+  <div id="items"></div>
+</main>
+<script>
+const items = document.getElementById("items");
+const read = () => { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } };
+function render() {
+  const cart = read();
+  items.replaceChildren();
+  if (!cart.length) { items.textContent = "Your cart is empty. Add something from the home page."; return; }
+  cart.forEach((item, index) => {
+    const row = document.createElement("div"), text = document.createElement("p"), remove = document.createElement("button");
+    row.className = "panel";
+    text.textContent = item.name + " — " + item.price;
+    remove.className = "danger-button"; remove.textContent = "Remove";
+    remove.onclick = () => {
+      cart.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cart));
+      render();
+    };
+    row.append(text, remove);
+    items.append(row);
+  });
+}
+render();
+</script>
+</body>
+</html>
