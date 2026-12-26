@@ -859,12 +859,22 @@ async function loadMyListings(userId) {
           delete newDetails.quantity;
         }
 
+        
+        // Prepare photo removals before saving.
+        const removedPhotoPaths = originalImages
+          .filter(photo =>
+            photo.path &&
+            !retainedImages.some(item => item.path === photo.path)
+          )
+          .map(photo => photo.path);
+
         accountSetLoading(
           saveButton,
           true,
           "Saving…",
           "Save changes"
         );
+
 
         try {
           const { data: updated, error: updateError } =
