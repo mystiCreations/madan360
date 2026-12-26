@@ -1,12 +1,69 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f5b">
   <title>Categories — Madan 360</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    body { margin:0; background:#f1f3f6; }
+    .auth-header { background:#087f5b; }
+    .auth-header a, .auth-header .brand span { color:#fff; }
+    #filter { box-sizing:border-box; width:100%; margin:12px 0; padding:12px; border:1px solid #d9e0dd; border-radius:8px; font-size:16px; }
+    #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px; padding-bottom:24px; }
+    .tile { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 6px; background:#fff; border-radius:10px; color:#1f2937; text-align:center; text-decoration:none; font-size:13px; font-weight:600; }
+    .tile span { font-size:28px; }
+    [hidden] { display:none !important; }
+  </style>
 </head>
 <body>
-  <p>Madan 360 — Categories page setup in progress.</p>
+  <header class="auth-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html"><span class="brand-icon">🍎</span><span>Madan <span>360</span></span></a>
+      <a href="./index.html">Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>All categories</h1>
+    <input id="filter" type="search" placeholder="Search categories" aria-label="Search categories">
+    <div id="grid"></div>
+    <p id="none" hidden>No matching category. Try another word.</p>
+  </main>
+
+  <script>
+    const categories = [
+      ["👷", "Labour & Skilled Workers"], ["🔧", "Home Services & Repairs"],
+      ["🚕", "Transport & Travel"], ["🏠", "Rooms & Property"],
+      ["🍔", "Food & Restaurants"], ["🛒", "Groceries"],
+      ["🛍️", "Shops & Books"], ["📚", "Education & Tutoring"],
+      ["💇", "Beauty & Personal Care"], ["🏥", "Health & Wellness"],
+      ["📦", "Delivery Services"], ["📸", "Events & Photography"],
+      ["💻", "Software & Digital"], ["💼", "Professional Services"]
+    ];
+
+    const grid = document.getElementById("grid");
+
+    for (const [icon, name] of categories) {
+      const tile = document.createElement("a");
+      tile.className = "tile";
+      tile.href = "./index.html?category=" + encodeURIComponent(name);
+      const symbol = document.createElement("span");
+      symbol.textContent = icon;
+      tile.append(symbol, name);
+      grid.append(tile);
+    }
+
+    document.getElementById("filter").addEventListener("input", event => {
+      const query = event.target.value.trim().toLowerCase();
+      let shown = 0;
+      for (const tile of grid.children) {
+        tile.hidden = !tile.textContent.toLowerCase().includes(query);
+        if (!tile.hidden) shown++;
+      }
+      document.getElementById("none").hidden = shown > 0;
+    });
+  </script>
 </body>
 </html>
