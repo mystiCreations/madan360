@@ -2231,3 +2231,23 @@ a:focus-visible {
   margin-top: 12px;
   min-width: 0;
 }
+/* Home page fixes */
+header .brand span:last-child,
+header .brand span span { color: #fff; }
+
+#heroSearchForm { flex-direction: row; }
+#heroSearchForm button { flex: 0 0 auto; }
+
+#categories button,
+#categories .category,
+#categories .category-card {
+  flex: 0 0 82px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 2px;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+}
+#categories .category-arrow { display: none; }
