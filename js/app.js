@@ -450,9 +450,31 @@ function renderListingCards(listings, container, source) {
   listings.forEach(listing => {
     const card = makeElement("article", "", "listing-card");
 
-    card.appendChild(
-      makeElement("h3", listing.title || "Local listing")
-    );
+    /* Listing photo */
+
+const imageUrl = Array.isArray(listing.details?.images)
+  ? listing.details.images[0]?.url
+  : null;
+
+if (imageUrl) {
+  const image = makeElement("img", "", "listing-card-image");
+
+  image.src = imageUrl;
+  image.alt = listing.title || "Listing photo";
+  image.loading = "lazy";
+
+  image.onerror = () => {
+    image.remove();
+  };
+
+  card.appendChild(image);
+}
+
+/* Listing title */
+
+card.appendChild(
+  makeElement("h3", listing.title || "Local listing")
+);
 
     /* Category badge */
 
