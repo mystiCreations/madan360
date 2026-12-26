@@ -582,6 +582,78 @@ async function loadMyListings(userId) {
       const detailsHeading = accountCreateElement("h4", "Additional details");
       detailsHeading.style.marginBottom = "8px";
       editForm.appendChild(detailsHeading);
+      
+      /* ---------- EDIT LISTING PHOTOS ---------- */
+
+      const originalImages = Array.isArray(details.images)
+        ? details.images.filter(image => image && image.url)
+        : [];
+
+      let retainedImages = [...originalImages];
+      let editImagePicker = null;
+
+      const photoSection = document.createElement("div");
+      photoSection.className = "listing-edit-photos";
+
+      const photoHeading = accountCreateElement(
+        "h4",
+        "Manage listing photos"
+      );
+      photoSection.appendChild(photoHeading);
+
+      const existingPhotos = document.createElement("div");
+      existingPhotos.className = "listing-image-previews";
+
+      function renderExistingPhotos() {
+        existingPhotos.replaceChildren();
+
+        if (!retainedImages.length) {
+          existingPhotos.appendChild(
+            accountCreateElement("p", "No existing photos.")
+          );
+          return;
+        }
+
+        retainedImages.forEach((photo, index) => {
+          const photoCard = document.createElement("div");
+          photoCard.className = "listing-image-preview";
+
+          const image = document.createElement("img");
+          image.src = photo.url;
+          image.alt = (listing.title || "Listing") + " photo";
+          image.loading = "lazy";
+
+          const removeButton = accountCreateElement(
+            "button",
+            "Remove photo",
+            "secondary-button"
+          );
+          removeButton.type = "button";
+
+          removeButton.addEventListener("click", () => {
+            retainedImages.splice(index, 1);
+            renderExistingPhotos();
+          });
+
+          photoCard.append(image, removeButton);
+          existingPhotos.appendChild(photoCard);
+        });
+      }
+
+      renderExistingPhotos();
+      photoSection.appendChild(existingPhotos);
+
+      const newPhotoContainer = document.createElement("div");
+      newPhotoContainer.className = "listing-edit-new-photos";
+      photoSection.appendChild(newPhotoContainer);
+
+      if (window.MadanListingImages) {
+        editImagePicker = window.MadanListingImages.createPicker(
+          newPhotoContainer
+        );
+      }
+
+      editForm.appendChild(photoSection);
 
       const detailsInputs = new Map();
 
