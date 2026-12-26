@@ -1,125 +1,87 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#087f5b">
-  <meta name="description" content="Discover local services and businesses with Madan 360.">
-  <title>Madan 360 — One App. Everything.</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <style>
-    .dashboard-panel {
-      margin-top: 20px;
-      padding: 18px;
-      border: 1px solid #e2e8e5;
-      border-radius: 16px;
-      background: #fff;
-    }
-    .dashboard-panel h3 { margin-top: 0; }
-    .dashboard-description {
-      color: #64748b;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .dashboard-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .dashboard-field { margin-top: 14px; }
-    .dashboard-field label {
-      display: block;
-      margin-bottom: 6px;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .dashboard-field input,
-    .dashboard-field select,
-    .dashboard-field textarea {
-      width: 100%;
-      min-width: 0;
-    }
-    .dashboard-field textarea { min-height: 100px; }
-    .dashboard-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .dashboard-actions button,
-    .dashboard-actions a {
-      max-width: 100%;
-    }
-    .dashboard-message { margin-top: 12px; }
-    .dashboard-listings { margin-top: 18px; }
-    .dashboard-listing-card {
-      padding: 15px;
-      border: 1px solid #e2e8e5;
-      border-radius: 12px;
-      background: #fff;
-    }
-    .dashboard-listing-card h4 { margin: 0 0 8px; }
-    .dashboard-listing-card p {
-      margin: 6px 0;
-      overflow-wrap: anywhere;
-    }
-    .listing-status {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 4px 9px;
-      border-radius: 20px;
-      background: #f1f5f9;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .account-info {
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 520px) {
-      .dashboard-grid { grid-template-columns: 1fr; }
-      .dashboard-panel { padding: 14px; }
-    }
-  </style>
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<meta name="description" content="Discover local services and businesses with Madan 360.">
+<title>Madan 360 — One App. Everything.</title>
+<link rel="stylesheet" href="./css/style.css">
+<style>
+.dashboard-panel{margin-top:20px;padding:18px;border:1px solid #e2e8e5;border-radius:16px;background:#fff}
+.dashboard-panel h3{margin-top:0}
+.dashboard-description{color:#64748b;font-size:14px;line-height:1.6}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dashboard-field{margin-top:14px}
+.dashboard-field label{display:block;margin-bottom:6px;font-weight:600;font-size:14px}
+.dashboard-field input,.dashboard-field select,.dashboard-field textarea{width:100%;min-width:0}
+.dashboard-field textarea{min-height:100px}
+.dashboard-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dashboard-actions button,.dashboard-actions a{max-width:100%}
+.dashboard-message{margin-top:12px}
+.dashboard-listings{margin-top:18px}
+.dashboard-listing-card{padding:15px;border:1px solid #e2e8e5;border-radius:12px;background:#fff}
+.dashboard-listing-card h4{margin:0 0 8px}
+.dashboard-listing-card p{margin:6px 0;overflow-wrap:anywhere}
+.listing-status{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:20px;background:#f1f5f9;font-size:12px;font-weight:700}
+.account-info{overflow-wrap:anywhere}
+@media (max-width:520px){.dashboard-grid{grid-template-columns:1fr}.dashboard-panel{padding:14px}}
 
+/* Shopping-app layout */
+body{background:#f1f3f6;padding-bottom:80px}
+header{position:sticky;top:0;z-index:20;background:#087f5b;padding-bottom:10px}
+header .brand,header .brand span{color:#fff}
+header .header-tag{display:none}
+#heroSearchForm{display:flex;gap:8px;margin:0}
+#heroSearchForm input{flex:1;min-width:0;border:0;border-radius:8px;padding:11px;font-size:16px}
+#heroSearchForm button{border:0;border-radius:8px;padding:0 16px;background:#ffd43b;color:#1f2937;font-weight:700}
+#home,#trendingSection{background:#fff;border-radius:12px;padding:12px;margin:10px 0}
+#categories{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity}
+#categories>*{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;border:0;box-shadow:none;text-align:center;font-size:12px;scroll-snap-align:start}
+.hero{padding:18px 16px;margin:10px 0;border-radius:12px}
+.hero h1{font-size:21px;margin:0 0 6px}
+.hero p{margin:0;font-size:14px}
+#trendingListings,#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+#trendingListings>*,#results>*{min-width:0;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+#trendingListings img,#results img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+#trendingListings .empty-state,#results .empty-state{grid-column:1/-1}
+main section{scroll-margin-top:120px}
+</style>
+</head>
 <body>
 <header>
   <div class="container header-inner">
     <a class="brand" href="#" id="brandHome" aria-label="Madan 360 home">
-      <span class="brand-icon">🍎</span>
-      <span>Madan <span>360</span></span>
+      <span class="brand-icon">🍎</span><span>Madan <span>360</span></span>
     </a>
     <span class="header-tag">Local services, simplified</span>
+  </div>
+  <div class="container">
+    <form id="heroSearchForm" class="hero-search">
+      <input id="marketSearch" type="search" placeholder="Search for services or products" aria-label="Search services">
+      <button type="submit">Search</button>
+    </form>
   </div>
 </header>
 
 <main class="container">
   <div id="status" class="status-message" role="status" aria-live="polite"></div>
 
-  <!-- DISCOVER -->
+  <section class="section" id="home">
+    <div class="section-heading"><div><h2>Shop by category</h2></div></div>
+    <div class="search-bar">
+      <input id="search" class="field search-field" type="search" placeholder="Search categories…" aria-label="Search categories">
+    </div>
+    <div id="categories" class="category-grid"><div class="empty-state">Loading categories…</div></div>
+  </section>
+
   <section id="marketplaceTop">
     <div class="hero">
-      <div class="eyebrow">Discover your neighbourhood</div>
-      <h1>One place for your local needs.</h1>
-      <p>Find local businesses, services and people who can help you get things done.</p>
-
-      <form id="heroSearchForm" class="hero-search">
-        <input id="marketSearch" type="search"
-               placeholder="What service do you need?"
-               aria-label="Search services">
-        <button type="submit">Search</button>
-      </form>
+      <h1>Trusted local help, close to home</h1>
+      <p>Find businesses, services and workers near you.</p>
     </div>
-
     <section class="section" id="trendingSection">
-      <div class="section-heading">
-        <div>
-          <h2>Explore local services</h2>
-          <p>Discover available businesses and listings.</p>
-        </div>
-      </div>
-
+      <div class="section-heading"><div><h2>Popular near you</h2></div></div>
       <div class="search-bar">
         <select id="locationSelect" class="field" aria-label="Filter by location">
           <option value="">All locations</option>
@@ -133,291 +95,159 @@
           <option value="Other">Other locations</option>
         </select>
       </div>
-
-      <div id="trendingListings" class="listing-grid">
-        <div class="empty-state">Loading listings…</div>
-      </div>
+      <div id="trendingListings" class="listing-grid"><div class="empty-state">Loading listings…</div></div>
     </section>
   </section>
 
-  <!-- CATEGORIES -->
-  <section class="section" id="home">
-    <div class="section-heading">
-      <div>
-        <h2>Browse categories</h2>
-        <p>Choose a category to find the right service.</p>
-      </div>
-    </div>
-
-    <div class="search-bar">
-      <input id="search" class="field search-field" type="search"
-             placeholder="Search categories…"
-             aria-label="Search categories">
-    </div>
-
-    <div id="categories" class="category-grid">
-      <div class="empty-state">Loading categories…</div>
-    </div>
-  </section>
-
-  <!-- CATEGORY RESULTS -->
   <section class="section hidden" id="categoryPage">
     <div class="section-heading">
-      <div>
-        <h2 id="categoryTitle">Category</h2>
-        <p>Available listings in this category.</p>
-      </div>
-      <button id="backButton" class="text-button" type="button">
-        ← Categories
-      </button>
+      <div><h2 id="categoryTitle">Category</h2><p>Available listings in this category.</p></div>
+      <button id="backButton" class="text-button" type="button">← Categories</button>
     </div>
-
-    <div id="results" class="listing-grid">
-      <div class="empty-state">Loading services…</div>
-    </div>
+    <div id="results" class="listing-grid"><div class="empty-state">Loading services…</div></div>
   </section>
 
-  <!-- BUSINESS DETAILS -->
   <section class="section hidden" id="businessDetails">
-    <button id="backToListings" class="text-button" type="button">
-      ← Back to listings
-    </button>
-
+    <button id="backToListings" class="text-button" type="button">← Back to listings</button>
     <article class="detail-card">
       <div id="businessDetailIcon" class="detail-icon">🏪</div>
       <h1 id="businessDetailTitle">Business name</h1>
       <div id="businessDetailLocation" class="detail-meta"></div>
       <div id="businessDetailPrice" class="detail-price"></div>
       <div id="businessDetailDescription" class="detail-description"></div>
-
       <div class="detail-actions">
-        <a id="businessCallButton" class="primary-button hidden" href="#">
-          Call Business
-        </a>
-        <button id="businessNoPhone" class="secondary-button hidden"
-                type="button" disabled>
-          Phone number not available
-        </button>
+        <a id="businessCallButton" class="primary-button hidden" href="#">Call Business</a>
+        <button id="businessNoPhone" class="secondary-button hidden" type="button" disabled>Phone number not available</button>
       </div>
     </article>
   </section>
 
-  <!-- ACCOUNT -->
   <section class="section" id="account">
     <div class="section-heading">
-      <div>
-        <h2>Your account</h2>
-        <p>Manage your account, business and services.</p>
-      </div>
+      <div><h2>Your account</h2><p>Manage your account, business and services.</p></div>
     </div>
-
-    <!-- SIGNED OUT -->
     <div id="signedOut" class="panel">
       <div class="auth-tabs">
-        <a class="primary-button" href="./login.html"
-           style="display:inline-block;text-align:center;text-decoration:none">
-          Log in
-        </a>
-        <a class="secondary-button" href="./signup.html"
-           style="display:inline-block;text-align:center;text-decoration:none">
-          Create account
-        </a>
+        <a class="primary-button" href="./login.html" style="display:inline-block;text-align:center;text-decoration:none">Log in</a>
+        <a class="secondary-button" href="./signup.html" style="display:inline-block;text-align:center;text-decoration:none">Create account</a>
       </div>
     </div>
 
-    <!-- SIGNED IN -->
     <div id="signedIn" class="panel hidden">
       <div class="account-info">
         <strong id="accountInfo">Your account</strong>
         <span id="accountRoleDisplay">Madan 360 member</span>
       </div>
 
-      <!-- CUSTOMER / PROVIDER AREA -->
       <div id="providerArea">
+        <div id="applicationStatus" class="status-message" role="status" aria-live="polite">Checking your application…</div>
 
-        <!-- APPLICATION STATUS -->
-        <div id="applicationStatus" class="status-message"
-             role="status" aria-live="polite">
-          Checking your application…
-        </div>
-
-        <!-- BUSINESS APPLICATION -->
         <div id="providerApplicationArea">
           <h3>Register your business</h3>
-          <p class="dashboard-description">
-            Submit your business details for administrator review.
-            Your application status will appear here.
-          </p>
-
+          <p class="dashboard-description">Submit your business details for administrator review. Your application status will appear here.</p>
           <form id="providerForm">
             <div class="dashboard-field">
               <label for="businessName">Business or service name</label>
-              <input class="field" id="businessName" type="text"
-                     maxlength="150" required>
+              <input class="field" id="businessName" type="text" maxlength="150" required>
             </div>
-
             <div class="dashboard-grid dashboard-field">
               <div>
                 <label for="businessPhone">Business phone</label>
-                <input class="field" id="businessPhone" type="tel"
-                       maxlength="20" required>
+                <input class="field" id="businessPhone" type="tel" maxlength="20" required>
               </div>
-
               <div>
                 <label for="providerCategory">Category</label>
-                <select class="field" id="providerCategory" required>
-                  <option value="">Select a category</option>
-                </select>
+                <select class="field" id="providerCategory" required><option value="">Select a category</option></select>
               </div>
             </div>
-
             <div class="dashboard-field">
               <label for="businessLocation">Business location</label>
-              <input class="field" id="businessLocation" type="text"
-                     maxlength="200" placeholder="e.g. Pinjoora, Shopian"
-                     required>
+              <input class="field" id="businessLocation" type="text" maxlength="200" placeholder="e.g. Pinjoora, Shopian" required>
             </div>
-
             <div class="dashboard-field">
               <label for="businessDescription">Describe your business or service</label>
-              <textarea class="field" id="businessDescription"
-                        maxlength="1500"
-                        placeholder="Explain what you offer…"
-                        required></textarea>
+              <textarea class="field" id="businessDescription" maxlength="1500" placeholder="Explain what you offer…" required></textarea>
             </div>
-
             <div class="dashboard-actions">
-              <button id="applyProviderButton" class="primary-button"
-                      type="submit">
-                Submit application
-              </button>
+              <button id="applyProviderButton" class="primary-button" type="submit">Submit application</button>
             </div>
           </form>
         </div>
 
-        <!-- APPROVED PROVIDER DASHBOARD -->
         <div id="providerDashboard" class="hidden">
           <div class="dashboard-overview">
             <h3>Business dashboard</h3>
-            <p class="dashboard-description">
-              Add your services and track their listing status.
-              Only publish services you are authorised to provide.
-            </p>
+            <p class="dashboard-description">Add your services and track their listing status. Only publish services you are authorised to provide.</p>
           </div>
 
-          <!-- ADD SERVICE -->
           <div class="dashboard-section">
-            <h3>Add a service</h3>
-
+            <h3>Add a listing</h3>
             <form id="listingForm">
-              
-<div class="form-field">
-  <label for="listingType">What do you want to list?</label>
-  <select id="listingType" name="listingType" required>
-    <option value="service">Service</option>
-    <option value="product">Product for sale</option>
-    <option value="vehicle">Vehicle / Taxi</option>
-    <option value="property">Room / Property</option>
-    <option value="rental">Item / Equipment for rent</option>
-    <option value="job">Job / Labour</option>
-  </select>
-</div>
-
-<div id="listingDynamicFields"></div>
-
-              <div class="dashboard-field">
-                <label for="listingTitle">Service name</label>
-                <input class="field" id="listingTitle" type="text"
-                       maxlength="150"
-                       placeholder="e.g. Electrician service" required>
-              </div>
-
-              <div class="dashboard-field">
-                <label for="listingCategory">Category</label>
-                <select class="field" id="listingCategory" required>
-                  <option value="">Select a category</option>
+              <div class="form-field">
+                <label for="listingType">What do you want to list?</label>
+                <select id="listingType" name="listingType" required>
+                  <option value="service">Service</option>
+                  <option value="product">Product for sale</option>
+                  <option value="vehicle">Vehicle / Taxi</option>
+                  <option value="property">Room / Property</option>
+                  <option value="rental">Item / Equipment for rent</option>
+                  <option value="job">Job / Labour</option>
                 </select>
               </div>
-
+              <div id="listingDynamicFields"></div>
               <div class="dashboard-field">
-                <label for="listingDescription">Service description</label>
-                <textarea class="field" id="listingDescription"
-                          maxlength="1500"
-                          placeholder="Describe this service…"
-                          required></textarea>
+                <label for="listingTitle">Listing name</label>
+                <input class="field" id="listingTitle" type="text" maxlength="150" placeholder="e.g. Electrician service" required>
               </div>
-
+              <div class="dashboard-field">
+                <label for="listingCategory">Category</label>
+                <select class="field" id="listingCategory" required><option value="">Select a category</option></select>
+              </div>
+              <div class="dashboard-field">
+                <label for="listingDescription">Description</label>
+                <textarea class="field" id="listingDescription" maxlength="1500" placeholder="Describe what you offer…" required></textarea>
+              </div>
               <div class="dashboard-grid dashboard-field">
                 <div>
                   <label for="listingPrice">Price (₹)</label>
-                  <input class="field" id="listingPrice" type="number"
-                         min="0" step="0.01" placeholder="Enter price">
+                  <input class="field" id="listingPrice" type="number" min="0" step="0.01" placeholder="Enter price">
                 </div>
-
                 <div>
                   <label for="listingPhone">Contact phone</label>
-                  <input class="field" id="listingPhone" type="tel"
-                         maxlength="20" placeholder="Business phone">
+                  <input class="field" id="listingPhone" type="tel" maxlength="20" placeholder="Business phone">
                 </div>
               </div>
-
               <div class="dashboard-field">
-                <label for="listingLocation">Service location</label>
-                <input class="field" id="listingLocation" type="text"
-                       maxlength="200" placeholder="e.g. Shopian" required>
+                <label for="listingLocation">Location</label>
+                <input class="field" id="listingLocation" type="text" maxlength="200" placeholder="e.g. Shopian" required>
               </div>
-
               <div class="dashboard-actions">
-                <button id="publishListingButton" class="primary-button"
-                        type="submit">
-                  Publish service
-                </button>
+                <button id="publishListingButton" class="primary-button" type="submit">Publish listing</button>
               </div>
-
-              <div id="listingFormMessage"
-                   class="status-message dashboard-message"
-                   role="status" aria-live="polite"></div>
+              <div id="listingFormMessage" class="status-message dashboard-message" role="status" aria-live="polite"></div>
             </form>
           </div>
 
-          <!-- PROVIDER'S LISTINGS -->
           <div class="dashboard-section">
-            <h3>My services</h3>
-            <p class="dashboard-description">
-              See your submitted services and their current status.
-            </p>
-
-            <div id="myListings" class="listing-grid dashboard-listings">
-              <div class="empty-state">Loading your services…</div>
-            </div>
-
-            <div id="myListingsMessage"
-                 class="status-message dashboard-message"
-                 role="status" aria-live="polite"></div>
+            <h3>My listings</h3>
+            <p class="dashboard-description">See your submitted listings and their current status.</p>
+            <div id="myListings" class="listing-grid dashboard-listings"><div class="empty-state">Loading your listings…</div></div>
+            <div id="myListingsMessage" class="status-message dashboard-message" role="status" aria-live="polite"></div>
           </div>
         </div>
       </div>
 
-      <!-- ADMIN -->
       <div id="adminNotice" class="status-message hidden">
         <p>Administrator account active. Manage applications on the admin page.</p>
         <div class="dashboard-actions">
-          <a href="./admin.html" class="primary-button"
-             style="display:inline-block;text-decoration:none">
-            Open admin panel
-          </a>
+          <a href="./admin.html" class="primary-button" style="display:inline-block;text-decoration:none">Open admin panel</a>
         </div>
       </div>
 
-      <!-- LOG OUT -->
       <div class="form-actions">
-        <button id="logoutButton" class="danger-button" type="button">
-          Log out
-        </button>
+        <button id="logoutButton" class="danger-button" type="button">Log out</button>
       </div>
-
-      <div id="accountMessage" class="status-message"
-           role="status" aria-live="polite"></div>
+      <div id="accountMessage" class="status-message" role="status" aria-live="polite"></div>
     </div>
   </section>
 
@@ -427,17 +257,10 @@
   </footer>
 </main>
 
-<!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav" aria-label="Main navigation">
-  <button type="button" data-target="marketplaceTop" class="active">
-    <span>⌂</span>Discover
-  </button>
-  <button type="button" data-target="home">
-    <span>▦</span>Categories
-  </button>
-  <button type="button" data-target="account">
-    <span>♙</span>Account
-  </button>
+  <button type="button" data-target="marketplaceTop" class="active"><span>⌂</span>Discover</button>
+  <button type="button" data-target="home"><span>▦</span>Categories</button>
+  <button type="button" data-target="account"><span>♙</span>Account</button>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -445,7 +268,5 @@
 <script src="./js/app.js"></script>
 <script src="./js/listing-images.js"></script>
 <script src="./js/auth.js"></script>
-<script src="./js/auth.js"></script>
-
 </body>
 </html>
