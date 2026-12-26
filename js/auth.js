@@ -3,7 +3,7 @@
 
 /* =========================================================
    MADAN 360 — ACCOUNT & PROVIDER DASHBOARD
-========================================================= */
+   ========================================================= */
 
 /* ---------- HELPERS ---------- */
 
@@ -22,8 +22,19 @@ function accountMessage(id, message, isError = false) {
 
 function accountSetLoading(button, loading, loadingText, normalText) {
   if (!button) return;
+
+  if (loading && button.dataset.originalText === undefined) {
+    button.dataset.originalText = normalText || button.textContent;
+  }
+
   button.disabled = loading;
-  button.textContent = loading ? loadingText : normalText;
+  button.textContent = loading
+    ? loadingText
+    : (button.dataset.originalText || normalText || button.textContent);
+
+  if (!loading) {
+    delete button.dataset.originalText;
+  }
 }
 
 function accountEscapeStatus(value) {
@@ -36,8 +47,12 @@ function accountClearStatusClasses(element) {
   if (!element) return;
 
   element.classList.remove(
-    "pending", "approved", "rejected",
-    "active", "success", "error"
+    "pending",
+    "approved",
+    "rejected",
+    "active",
+    "success",
+    "error"
   );
 }
 
@@ -54,6 +69,18 @@ function accountFormatPrice(price) {
   });
 }
 
+function accountCreateElement(tag, text, className) {
+  const element = document.createElement(tag);
+
+  if (text !== undefined && text !== null) {
+    element.textContent = String(text);
+  }
+
+  if (className) element.className = className;
+
+  return element;
+}
+
 /* ---------- CATEGORY SELECTORS ---------- */
 
 async function populateListingCategories() {
@@ -61,7 +88,9 @@ async function populateListingCategories() {
   if (!select) return;
 
   if (!Array.isArray(allCategories) || !allCategories.length) {
-    await loadCategories();
+    if (typeof loadCategories === "function") {
+      await loadCategories();
+    }
   }
 
   const previousValue = select.value;
@@ -87,16 +116,23 @@ async function populateListingCategories() {
   }
 }
 
-/* ---------- STYLED EDIT FORM HELPERS ---------- */
+/* ---------- EDIT FORM FIELD HELPER ---------- */
 
-function accountCreateEditField(form, listing, labelText, name, value, type = "text") {
+function accountCreateEditField(
+  form,
+  listing,
+  labelText,
+  name,
+  value,
+  type = "text"
+) {
   const wrapper = document.createElement("div");
   wrapper.className = "form-field";
   wrapper.style.marginBottom = "14px";
 
   const label = document.createElement("label");
-  label.textContent = labelText;
   label.htmlFor = "edit_" + listing.id + "_" + name;
+  label.textContent = labelText;
   label.style.display = "block";
   label.style.marginBottom = "6px";
   label.style.fontWeight = "600";
@@ -139,6 +175,136 @@ function accountCreateEditField(form, listing, labelText, name, value, type = "t
   return input;
 }
 
+function accountCreateSelect(
+  form,
+  listing,
+  labelText,
+  name,
+  options,
+  selectedValue
+) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "form-field";
+  wrapper.style.marginBottom = "14px";
+
+  const label = document.createElement("label");
+  label.htmlFor = "edit_" + listing.id + "_" + name;
+  label.textContent = labelText;
+  label.style.display = "block";
+  label.style.marginBottom = "6px";
+  label.style.fontWeight = "600";
+
+  const select = document.createElement("select");
+  select.id = label.htmlFor;
+  select.name = name;
+  select.style.width = "100%";
+  select.style.boxSizing = "border-box";
+  select.style.padding = "11px 12px";
+  select.style.border = "1px solid #d5ddd8";
+  select.style.borderRadius = "9px";
+  select.style.background = "#fff";
+  select.style.color = "#1f2937";
+  select.style.font = "inherit";
+
+  options.forEach(([value, labelText]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = labelText;
+    select.appendChild(option);
+  });
+
+  const selected = String(selectedValue ?? "");
+
+  if (
+    selected &&
+    !Array.from(select.options).some(option => option.value === selected)
+  ) {
+    const option = document.createElement("option");
+    option.value = selected;
+    option.textContent = accountEscapeStatus(selected) + " (existing)";
+    select.appendChild(option);
+  }
+
+  select.value = selected || options[0]?.[0] || "";
+
+  wrapper.append(label, select);
+  form.appendChild(wrapper);
+
+  return select;
+}
+
+/* ---------- LISTING TYPES ---------- */
+
+function accountListingTypeLabel(type) {
+  const labels = {
+    service: "Service",
+    product: "Product / Shop item",
+    vehicle: "Vehicle / Cab",
+    transport: "Transport",
+    property: "Property rental",
+    rental: "Rental",
+    job: "Job / Work opportunity",
+    other: "Other"
+  };
+
+  return labels[type] || accountEscapeStatus(type || "service");
+}
+
+function accountAvailabilityLabel(value) {
+  const labels = {
+    available: "Available",
+    unavailable: "Unavailable",
+    busy: "Busy",
+    booked: "Booked",
+    sold: "Sold",
+    out_of_stock: "Out of stock"
+  };
+
+  return labels[value] || accountEscapeStatus(value || "available");
+}
+
+function accountPriceUnitLabel(value) {
+  const labels = {
+    fixed: "Fixed price",
+    per_item: "Per item",
+    per_hour: "Per hour",
+    per_day: "Per day",
+    per_month: "Per month",
+    per_trip: "Per trip"
+  };
+
+  return labels[value] || accountEscapeStatus(value || "fixed");
+}
+
+const ACCOUNT_LISTING_TYPE_OPTIONS = [
+  ["service", "Service"],
+  ["product", "Product / Shop item"],
+  ["vehicle", "Vehicle / Cab"],
+  ["transport", "Transport"],
+  ["property", "Property rental"],
+  ["rental", "Item rental"],
+  ["job", "Job / Work opportunity"],
+  ["other", "Other"]
+];
+
+const ACCOUNT_PRICE_UNIT_OPTIONS = [
+  ["fixed", "Fixed price"],
+  ["per_item", "Per item"],
+  ["per_hour", "Per hour"],
+  ["per_day", "Per day"],
+  ["per_month", "Per month"],
+  ["per_trip", "Per trip"]
+];
+
+const ACCOUNT_AVAILABILITY_OPTIONS = [
+  ["available", "Available"],
+  ["unavailable", "Unavailable"],
+  ["busy", "Busy"],
+  ["booked", "Booked"],
+  ["sold", "Sold"],
+  ["out_of_stock", "Out of stock"]
+];
+
 /* ---------- LOAD AND MANAGE MY LISTINGS ---------- */
 
 async function loadMyListings(userId) {
@@ -148,7 +314,13 @@ async function loadMyListings(userId) {
   container.replaceChildren();
 
   try {
-    const { data, error } = await window.supabaseClient
+    const client = window.supabaseClient;
+
+    if (!client) {
+      throw new Error("Supabase client is not initialized.");
+    }
+
+    const { data, error } = await client
       .from("listings")
       .select(
         "id, title, description, price, location, status, listing_type, details, price_unit, availability_status, quantity, category_id, created_at"
@@ -158,10 +330,13 @@ async function loadMyListings(userId) {
 
     if (error) throw error;
 
-    if (!data || !data.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "You haven't published any listings yet.";
+    if (!data || data.length === 0) {
+      const empty = accountCreateElement(
+        "div",
+        "You haven't published any listings yet.",
+        "empty-state"
+      );
+
       container.appendChild(empty);
       accountMessage("myListingsMessage", "");
       return;
@@ -172,58 +347,112 @@ async function loadMyListings(userId) {
       card.className = "dashboard-listing-card";
       card.dataset.listingId = listing.id;
 
-      const heading = document.createElement("h4");
-      heading.textContent = listing.title || "Untitled listing";
+      const heading = accountCreateElement(
+        "h4",
+        listing.title || "Untitled listing"
+      );
       card.appendChild(heading);
 
-      const type = document.createElement("p");
-      type.textContent =
-        "Type: " + accountEscapeStatus(listing.listing_type || "service");
+      const type = accountCreateElement(
+        "p",
+        "Type: " + accountListingTypeLabel(listing.listing_type)
+      );
       card.appendChild(type);
 
-      const description = document.createElement("p");
-      description.textContent = listing.description || "No description.";
-      card.appendChild(description);
+      card.appendChild(
+        accountCreateElement(
+          "p",
+          listing.description || "No description."
+        )
+      );
 
-      const location = document.createElement("p");
-      location.textContent = "Location: " + (listing.location || "Not specified");
-      card.appendChild(location);
+      card.appendChild(
+        accountCreateElement(
+          "p",
+          "Location: " + (listing.location || "Not specified")
+        )
+      );
 
-      const price = document.createElement("p");
-      price.textContent =
-        "Price: " + accountFormatPrice(listing.price) +
-        (listing.price_unit && listing.price_unit !== "fixed"
-          ? " · " + listing.price_unit.replace(/_/g, " ")
-          : "");
-      card.appendChild(price);
+      let priceText = "Price: " + accountFormatPrice(listing.price);
 
-      const status = document.createElement("p");
-      status.textContent =
-        "Publication status: " +
-        accountEscapeStatus(listing.status || "pending");
-      card.appendChild(status);
+      if (listing.price_unit) {
+        priceText += " · " + accountPriceUnitLabel(listing.price_unit);
+      }
 
-      const isAvailable =
-        (listing.availability_status || "available") === "available";
+      card.appendChild(accountCreateElement("p", priceText));
 
-      const availability = document.createElement("p");
-      availability.className = "listing-availability";
-      availability.textContent =
-        "Availability: " + accountEscapeStatus(
-          listing.availability_status || "available"
-        );
+      card.appendChild(
+        accountCreateElement(
+          "p",
+          "Publication status: " +
+            accountEscapeStatus(listing.status || "pending")
+        )
+      );
+
+      const currentAvailability = listing.availability_status || "available";
+
+      const availability = accountCreateElement(
+        "p",
+        "Availability: " + accountAvailabilityLabel(currentAvailability),
+        "listing-availability"
+      );
+
+      if (currentAvailability !== "available") {
+        availability.classList.add("unavailable");
+      }
+
       card.appendChild(availability);
 
-      const details = listing.details || {};
+      const details =
+        listing.details &&
+        typeof listing.details === "object" &&
+        !Array.isArray(listing.details)
+          ? listing.details
+          : {};
 
       Object.entries(details).forEach(([key, value]) => {
-        if (value === null || value === undefined || value === "") return;
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return;
+        }
 
-        const detail = document.createElement("p");
-        detail.textContent =
-          accountEscapeStatus(key) + ": " + String(value);
-        card.appendChild(detail);
+        // Quantity is shown separately to avoid duplicate stock information.
+        if (
+          key === "quantity" &&
+          listing.quantity !== null &&
+          listing.quantity !== undefined
+        ) {
+          return;
+        }
+
+        const detailValue =
+          typeof value === "object"
+            ? JSON.stringify(value)
+            : String(value);
+
+        card.appendChild(
+          accountCreateElement(
+            "p",
+            accountEscapeStatus(key) + ": " + detailValue
+          )
+        );
       });
+
+      if (
+        listing.listing_type === "product" &&
+        listing.quantity !== null &&
+        listing.quantity !== undefined
+      ) {
+        card.appendChild(
+          accountCreateElement(
+            "p",
+            "Stock quantity: " + listing.quantity
+          )
+        );
+      }
 
       const actions = document.createElement("div");
       actions.className = "listing-actions";
@@ -232,13 +461,22 @@ async function loadMyListings(userId) {
       actions.style.gap = "8px";
       actions.style.marginTop = "12px";
 
-      /* EDIT BUTTON */
-
-      const editButton = document.createElement("button");
+      const editButton = accountCreateElement("button", "Edit listing");
       editButton.type = "button";
-      editButton.textContent = "Edit";
 
-      /* INLINE EDIT FORM */
+      const toggleButton = accountCreateElement(
+        "button",
+        currentAvailability === "available" ? "Deactivate" : "Activate",
+        "secondary-button"
+      );
+      toggleButton.type = "button";
+
+      const deleteButton = accountCreateElement(
+        "button",
+        "Delete listing",
+        "secondary-button"
+      );
+      deleteButton.type = "button";
 
       const editForm = document.createElement("form");
       editForm.className = "listing-edit-form";
@@ -251,76 +489,202 @@ async function loadMyListings(userId) {
       editForm.style.background = "#f7faf8";
       editForm.style.boxSizing = "border-box";
 
-      const editHeading = document.createElement("h4");
-      editHeading.textContent = "Edit listing";
+      const editHeading = accountCreateElement("h4", "Edit listing");
       editHeading.style.marginTop = "0";
       editForm.appendChild(editHeading);
 
       const editTitle = accountCreateEditField(
-        editForm, listing, "Listing title", "title", listing.title
+        editForm,
+        listing,
+        "Listing title",
+        "title",
+        listing.title || ""
       );
 
       const editDescription = accountCreateEditField(
-        editForm, listing, "Description", "description",
-        listing.description, "textarea"
+        editForm,
+        listing,
+        "Description",
+        "description",
+        listing.description || "",
+        "textarea"
       );
 
       const editLocation = accountCreateEditField(
-        editForm, listing, "Location", "location", listing.location
+        editForm,
+        listing,
+        "Location",
+        "location",
+        listing.location || ""
       );
 
       const editPrice = accountCreateEditField(
-        editForm, listing, "Price (₹)", "price",
-        listing.price ?? "", "number"
+        editForm,
+        listing,
+        "Price (₹)",
+        "price",
+        listing.price ?? "",
+        "number"
       );
 
-      const editPriceUnit = document.createElement("select");
-      editPriceUnit.name = "price_unit";
-      editPriceUnit.style.width = "100%";
-      editPriceUnit.style.boxSizing = "border-box";
-      editPriceUnit.style.padding = "11px";
-      editPriceUnit.style.border = "1px solid #d5ddd8";
-      editPriceUnit.style.borderRadius = "9px";
-      editPriceUnit.style.background = "#fff";
-      editPriceUnit.style.marginBottom = "14px";
+      editPrice.min = "0";
+      editPrice.step = "any";
 
-      [
-        ["fixed", "Fixed price"],
-        ["per_item", "Per item"],
-        ["per_hour", "Per hour"],
-        ["per_day", "Per day"],
-        ["per_month", "Per month"],
-        ["per_trip", "Per trip"]
-      ].forEach(([value, labelText]) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = labelText;
-        editPriceUnit.appendChild(option);
+      const editType = accountCreateSelect(
+        editForm,
+        listing,
+        "Listing type",
+        "listing_type",
+        ACCOUNT_LISTING_TYPE_OPTIONS,
+        listing.listing_type || "service"
+      );
+
+      const editPriceUnit = accountCreateSelect(
+        editForm,
+        listing,
+        "Price charged",
+        "price_unit",
+        ACCOUNT_PRICE_UNIT_OPTIONS,
+        listing.price_unit || "fixed"
+      );
+
+      const editAvailability = accountCreateSelect(
+        editForm,
+        listing,
+        "Availability",
+        "availability_status",
+        ACCOUNT_AVAILABILITY_OPTIONS,
+        currentAvailability
+      );
+
+      const editQuantity = accountCreateEditField(
+        editForm,
+        listing,
+        "Stock quantity (optional)",
+        "quantity",
+        listing.quantity ?? "",
+        "number"
+      );
+
+      editQuantity.min = "0";
+      editQuantity.step = "1";
+
+      const quantityHelp = accountCreateElement(
+        "small",
+        "For products, enter the available stock. Leave blank if not applicable."
+      );
+      quantityHelp.style.display = "block";
+      quantityHelp.style.marginTop = "-8px";
+      quantityHelp.style.marginBottom = "14px";
+      editForm.appendChild(quantityHelp);
+
+      // Preserve existing details and let providers edit their values.
+      const detailsHeading = accountCreateElement("h4", "Additional details");
+      detailsHeading.style.marginBottom = "8px";
+      editForm.appendChild(detailsHeading);
+
+      const detailsInputs = new Map();
+
+      Object.entries(details).forEach(([key, value]) => {
+        if (
+          key === "quantity" ||
+          value === null ||
+          value === undefined ||
+          typeof value === "object"
+        ) {
+          return;
+        }
+
+        const field = accountCreateEditField(
+          editForm,
+          listing,
+          accountEscapeStatus(key),
+          "detail_" + key,
+          value
+        );
+
+        detailsInputs.set(key, field);
       });
 
-      editPriceUnit.value = listing.price_unit || "fixed";
+      // Add fields commonly needed by each listing type.
+      const typeSpecificFields = {
+        vehicle: [
+          ["vehicle_type", "Vehicle type"],
+          ["capacity", "Passenger capacity"]
+        ],
+        transport: [
+          ["vehicle_type", "Vehicle type"],
+          ["capacity", "Passenger capacity"]
+        ],
+        property: [
+          ["property_type", "Property type"],
+          ["bedrooms", "Number of bedrooms"],
+          ["facilities", "Facilities"]
+        ],
+        rental: [
+          ["item_condition", "Item condition"],
+          ["deposit", "Security deposit (₹)"]
+        ],
+        job: [
+          ["work_type", "Type of work"],
+          ["experience", "Experience required"]
+        ],
+        product: [
+          ["condition", "Product condition"]
+        ]
+      };
 
-      const unitLabel = document.createElement("label");
-      unitLabel.textContent = "Price charged";
-      unitLabel.style.display = "block";
-      unitLabel.style.fontWeight = "600";
-      unitLabel.style.marginBottom = "6px";
+      const existingTypeFields = typeSpecificFields[listing.listing_type] || [];
 
-      editForm.append(unitLabel, editPriceUnit);
+      existingTypeFields.forEach(([key, label]) => {
+        if (detailsInputs.has(key)) return;
+
+        const field = accountCreateEditField(
+          editForm,
+          listing,
+          label,
+          "detail_" + key,
+          details[key] ?? ""
+        );
+
+        detailsInputs.set(key, field);
+      });
+
+      // Display optional fields relevant to the newly selected type.
+      const syncTypeFields = () => {
+        const wanted = typeSpecificFields[editType.value] || [];
+
+        wanted.forEach(([key, label]) => {
+          if (detailsInputs.has(key)) return;
+
+          const field = accountCreateEditField(
+            editForm,
+            listing,
+            label,
+            "detail_" + key,
+            details[key] ?? ""
+          );
+
+          detailsInputs.set(key, field);
+        });
+      };
+
+      editType.addEventListener("change", syncTypeFields);
 
       const editActions = document.createElement("div");
       editActions.style.display = "flex";
       editActions.style.flexWrap = "wrap";
       editActions.style.gap = "8px";
 
-      const saveButton = document.createElement("button");
+      const saveButton = accountCreateElement("button", "Save changes");
       saveButton.type = "submit";
-      saveButton.textContent = "Save changes";
 
-      const cancelButton = document.createElement("button");
+      const cancelButton = accountCreateElement(
+        "button",
+        "Cancel",
+        "secondary-button"
+      );
       cancelButton.type = "button";
-      cancelButton.textContent = "Cancel";
-      cancelButton.className = "secondary-button";
 
       editActions.append(saveButton, cancelButton);
       editForm.appendChild(editActions);
@@ -350,10 +714,13 @@ async function loadMyListings(userId) {
           return;
         }
 
+        if (saveButton.disabled) return;
+
         const title = editTitle.value.trim();
         const description = editDescription.value.trim();
         const location = editLocation.value.trim();
         const priceText = editPrice.value.trim();
+        const quantityText = editQuantity.value.trim();
 
         if (!title || !description || !location) {
           accountMessage(
@@ -379,18 +746,70 @@ async function loadMyListings(userId) {
           }
         }
 
-        accountSetLoading(saveButton, true, "Saving…", "Save changes");
+        let newQuantity = null;
+
+        if (quantityText !== "") {
+          newQuantity = Number(quantityText);
+
+          if (
+            !Number.isInteger(newQuantity) ||
+            newQuantity < 0
+          ) {
+            accountMessage(
+              "myListingsMessage",
+              "Stock quantity must be a non-negative whole number.",
+              true
+            );
+            return;
+          }
+        }
+
+        const newDetails = { ...details };
+
+        detailsInputs.forEach((input, key) => {
+          const value = input.value.trim();
+
+          if (value === "") {
+            delete newDetails[key];
+          } else if (
+            input.type === "number" &&
+            Number.isFinite(Number(value))
+          ) {
+            newDetails[key] = Number(value);
+          } else {
+            newDetails[key] = value;
+          }
+        });
+
+        if (editType.value === "product" && newQuantity !== null) {
+          newDetails.quantity = newQuantity;
+        } else {
+          delete newDetails.quantity;
+        }
+
+        accountSetLoading(
+          saveButton,
+          true,
+          "Saving…",
+          "Save changes"
+        );
 
         try {
           const { data: updated, error: updateError } =
-            await window.supabaseClient
+            await client
               .from("listings")
               .update({
                 title,
                 description,
                 location,
                 price: newPrice,
-                price_unit: editPriceUnit.value
+                listing_type: editType.value,
+                price_unit: editPriceUnit.value,
+                availability_status: editAvailability.value,
+                quantity: editType.value === "product"
+                  ? newQuantity
+                  : null,
+                details: newDetails
               })
               .eq("id", listing.id)
               .eq("owner_id", currentUser.id)
@@ -404,7 +823,10 @@ async function loadMyListings(userId) {
             );
           }
 
-          accountMessage("myListingsMessage", "Listing updated successfully.");
+          accountMessage(
+            "myListingsMessage",
+            "Listing updated successfully."
+          );
 
           await loadMyListings(userId);
 
@@ -421,16 +843,14 @@ async function loadMyListings(userId) {
             true
           );
         } finally {
-          accountSetLoading(saveButton, false, "Saving…", "Save changes");
+          accountSetLoading(
+            saveButton,
+            false,
+            "Saving…",
+            "Save changes"
+          );
         }
       });
-
-      /* ACTIVATE / DEACTIVATE */
-
-      const toggleButton = document.createElement("button");
-      toggleButton.type = "button";
-      toggleButton.textContent = isAvailable ? "Deactivate" : "Activate";
-      toggleButton.className = "secondary-button";
 
       toggleButton.addEventListener("click", async () => {
         if (!currentUser || currentUser.id !== userId) {
@@ -442,16 +862,29 @@ async function loadMyListings(userId) {
           return;
         }
 
-        const nextAvailability = isAvailable ? "unavailable" : "available";
+        if (toggleButton.disabled) return;
 
-        accountSetLoading(toggleButton, true, "Updating…",
-          isAvailable ? "Deactivate" : "Activate");
+        const wasAvailable =
+          (listing.availability_status || "available") === "available";
+
+        const nextAvailability = wasAvailable
+          ? "unavailable"
+          : "available";
+
+        accountSetLoading(
+          toggleButton,
+          true,
+          "Updating…",
+          wasAvailable ? "Deactivate" : "Activate"
+        );
 
         try {
           const { data: updated, error: updateError } =
-            await window.supabaseClient
+            await client
               .from("listings")
-              .update({ availability_status: nextAvailability })
+              .update({
+                availability_status: nextAvailability
+              })
               .eq("id", listing.id)
               .eq("owner_id", currentUser.id)
               .select("id");
@@ -459,7 +892,9 @@ async function loadMyListings(userId) {
           if (updateError) throw updateError;
 
           if (!updated || !updated.length) {
-            throw new Error("Listing was not updated. Check your permissions.");
+            throw new Error(
+              "Listing was not updated. Check your permissions."
+            );
           }
 
           accountMessage(
@@ -475,6 +910,8 @@ async function loadMyListings(userId) {
             await loadTrendingListings();
           }
         } catch (error) {
+          console.error("Availability update failed:", error);
+
           accountMessage(
             "myListingsMessage",
             "Unable to change availability: " +
@@ -482,17 +919,14 @@ async function loadMyListings(userId) {
             true
           );
 
-          toggleButton.disabled = false;
-          toggleButton.textContent = isAvailable ? "Deactivate" : "Activate";
+          accountSetLoading(
+            toggleButton,
+            false,
+            "Updating…",
+            wasAvailable ? "Deactivate" : "Activate"
+          );
         }
       });
-
-      /* DELETE LISTING */
-
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete";
-      deleteButton.className = "secondary-button";
 
       deleteButton.addEventListener("click", async () => {
         if (!currentUser || currentUser.id !== userId) {
@@ -504,15 +938,26 @@ async function loadMyListings(userId) {
           return;
         }
 
-        if (!window.confirm(
-          'Permanently delete "' + (listing.title || "this listing") + '"?'
-        )) return;
+        if (deleteButton.disabled) return;
 
-        accountSetLoading(deleteButton, true, "Deleting…", "Delete");
+        if (!window.confirm(
+          'Permanently delete "' +
+          (listing.title || "this listing") +
+          '"? This cannot be undone.'
+        )) {
+          return;
+        }
+
+        accountSetLoading(
+          deleteButton,
+          true,
+          "Deleting…",
+          "Delete listing"
+        );
 
         try {
           const { data: deleted, error: deleteError } =
-            await window.supabaseClient
+            await client
               .from("listings")
               .delete()
               .eq("id", listing.id)
@@ -522,10 +967,15 @@ async function loadMyListings(userId) {
           if (deleteError) throw deleteError;
 
           if (!deleted || !deleted.length) {
-            throw new Error("Listing was not deleted. Check your permissions.");
+            throw new Error(
+              "Listing was not deleted. Check your permissions."
+            );
           }
 
-          accountMessage("myListingsMessage", "Listing deleted successfully.");
+          accountMessage(
+            "myListingsMessage",
+            "Listing deleted successfully."
+          );
 
           await loadMyListings(userId);
 
@@ -533,6 +983,8 @@ async function loadMyListings(userId) {
             await loadTrendingListings();
           }
         } catch (error) {
+          console.error("Listing deletion failed:", error);
+
           accountMessage(
             "myListingsMessage",
             "Unable to delete listing: " +
@@ -540,7 +992,12 @@ async function loadMyListings(userId) {
             true
           );
 
-          accountSetLoading(deleteButton, false, "Deleting…", "Delete");
+          accountSetLoading(
+            deleteButton,
+            false,
+            "Deleting…",
+            "Delete listing"
+          );
         }
       });
 
@@ -549,20 +1006,27 @@ async function loadMyListings(userId) {
       container.appendChild(card);
     });
 
-    accountMessage("myListingsMessage", "Showing " + data.length + " listing(s).");
+    accountMessage(
+      "myListingsMessage",
+      "Showing " + data.length + " listing(s)."
+    );
   } catch (error) {
     console.error("Loading provider listings failed:", error);
 
     container.replaceChildren();
 
-    const message = document.createElement("div");
-    message.className = "empty-state";
-    message.textContent = "Unable to load your listings.";
-    container.appendChild(message);
+    container.appendChild(
+      accountCreateElement(
+        "div",
+        "Unable to load your listings.",
+        "empty-state"
+      )
+    );
 
     accountMessage(
       "myListingsMessage",
-      "Unable to load listings: " + (error.message || String(error)),
+      "Unable to load listings: " +
+        (error.message || String(error)),
       true
     );
   }
@@ -577,7 +1041,10 @@ async function refreshAccount() {
 
   try {
     const client = window.supabaseClient;
-    if (!client) throw new Error("Supabase client is not initialized.");
+
+    if (!client) {
+      throw new Error("Supabase client is not initialized.");
+    }
 
     const { data: sessionData, error: sessionError } =
       await client.auth.getSession();
@@ -611,6 +1078,7 @@ async function refreshAccount() {
 
     if (!currentProfile) {
       const metadata = currentUser.user_metadata || {};
+
       const newProfile = {
         id: currentUser.id,
         full_name: metadata.full_name || "",
@@ -618,15 +1086,20 @@ async function refreshAccount() {
         role: "customer"
       };
 
-      const { data: insertedProfile, error: insertError } = await client
+      const {
+        data: insertedProfile,
+        error: insertError
+      } = await client
         .from("profiles")
         .insert(newProfile)
         .select("id, full_name, phone, role")
         .maybeSingle();
 
       if (insertError) {
-        throw new Error("Your account profile could not be created: " +
-          insertError.message);
+        throw new Error(
+          "Your account profile could not be created: " +
+          insertError.message
+        );
       }
 
       currentProfile = insertedProfile || newProfile;
@@ -651,9 +1124,12 @@ async function refreshAccount() {
       accountElement("providerDashboard")?.classList.add("hidden");
 
       const roleDisplay = accountElement("accountRoleDisplay");
+
       if (roleDisplay) {
-        roleDisplay.textContent = "ADMIN ACCOUNT · " + (currentUser.email || "");
+        roleDisplay.textContent =
+          "ADMIN ACCOUNT · " + (currentUser.email || "");
       }
+
       return;
     }
 
@@ -663,7 +1139,8 @@ async function refreshAccount() {
 
     accountMessage(
       "accountMessage",
-      "Unable to load account details: " + (error.message || String(error)),
+      "Unable to load account details: " +
+        (error.message || String(error)),
       true
     );
 
@@ -703,8 +1180,8 @@ async function loadMyApplicationStatus(userId) {
       dashboard?.classList.add("hidden");
 
       if (roleDisplay) {
-        roleDisplay.textContent = "CUSTOMER ACCOUNT · " +
-          (currentUser?.email || "");
+        roleDisplay.textContent =
+          "CUSTOMER ACCOUNT · " + (currentUser?.email || "");
       }
 
       accountMessage(
@@ -715,6 +1192,7 @@ async function loadMyApplicationStatus(userId) {
       if (typeof populateProviderCategories === "function") {
         await populateProviderCategories();
       }
+
       return;
     }
 
@@ -726,11 +1204,12 @@ async function loadMyApplicationStatus(userId) {
       dashboard?.classList.remove("hidden");
 
       if (roleDisplay) {
-        roleDisplay.textContent = "APPROVED BUSINESS · " +
-          (currentUser?.email || "");
+        roleDisplay.textContent =
+          "APPROVED BUSINESS · " + (currentUser?.email || "");
       }
 
       statusElement?.classList.add("approved");
+
       accountMessage(
         "applicationStatus",
         "Approved: " + application.business_name +
@@ -741,10 +1220,14 @@ async function loadMyApplicationStatus(userId) {
       await loadMyListings(userId);
 
       const phoneInput = accountElement("listingPhone");
+
       if (phoneInput && !phoneInput.value) {
-        phoneInput.value = currentProfile?.phone ||
-          currentUser?.user_metadata?.phone || "";
+        phoneInput.value =
+          currentProfile?.phone ||
+          currentUser?.user_metadata?.phone ||
+          "";
       }
+
       return;
     }
 
@@ -753,6 +1236,7 @@ async function loadMyApplicationStatus(userId) {
 
     if (status === "rejected") {
       statusElement?.classList.add("rejected");
+
       accountMessage(
         "applicationStatus",
         "Application rejected: " + application.business_name +
@@ -762,15 +1246,18 @@ async function loadMyApplicationStatus(userId) {
       if (typeof populateProviderCategories === "function") {
         await populateProviderCategories();
       }
+
       return;
     }
 
     statusElement?.classList.add("pending");
+
     accountMessage(
       "applicationStatus",
       "Pending review: " + application.business_name +
         ". Your business must be approved before publishing listings."
     );
+
     applicationArea?.classList.add("hidden");
   } catch (error) {
     console.error("Application status failed:", error);
@@ -802,6 +1289,10 @@ function renderListingTypeFields() {
       ["vehicle_type", "Vehicle type", "text"],
       ["capacity", "Passenger capacity", "number"]
     ],
+    transport: [
+      ["vehicle_type", "Vehicle type", "text"],
+      ["capacity", "Passenger capacity", "number"]
+    ],
     property: [
       ["property_type", "Property type", "text"],
       ["bedrooms", "Number of bedrooms", "number"],
@@ -814,31 +1305,37 @@ function renderListingTypeFields() {
     job: [
       ["work_type", "Type of work", "text"],
       ["experience", "Experience required", "text"]
-    ]
+    ],
+    other: []
   };
 
   listingDynamicFields.replaceChildren();
 
-  (fields[listingTypeSelect.value] || []).forEach(([name, labelText, inputType]) => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "form-field";
+  (fields[listingTypeSelect.value] || []).forEach(
+    ([name, labelText, inputType]) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "form-field";
 
-    const label = document.createElement("label");
-    label.htmlFor = "detail_" + name;
-    label.textContent = labelText;
+      const label = document.createElement("label");
+      label.htmlFor = "detail_" + name;
+      label.textContent = labelText;
 
-    const input = document.createElement("input");
-    input.id = "detail_" + name;
-    input.name = name;
-    input.type = inputType;
-    input.dataset.listingDetail = name;
-    input.placeholder = labelText;
+      const input = document.createElement("input");
+      input.id = "detail_" + name;
+      input.name = name;
+      input.type = inputType;
+      input.dataset.listingDetail = name;
+      input.placeholder = labelText;
 
-    if (inputType === "number") input.min = "0";
+      if (inputType === "number") {
+        input.min = "0";
+        input.step = "any";
+      }
 
-    wrapper.append(label, input);
-    listingDynamicFields.appendChild(wrapper);
-  });
+      wrapper.append(label, input);
+      listingDynamicFields.appendChild(wrapper);
+    }
+  );
 
   const wrapper = document.createElement("div");
   wrapper.className = "form-field";
@@ -851,17 +1348,10 @@ function renderListingTypeFields() {
   select.id = "listingPriceUnit";
   select.name = "price_unit";
 
-  [
-    ["fixed", "Fixed price"],
-    ["per_item", "Per item"],
-    ["per_hour", "Per hour"],
-    ["per_day", "Per day"],
-    ["per_month", "Per month"],
-    ["per_trip", "Per trip"]
-  ].forEach(([value, text]) => {
+  ACCOUNT_PRICE_UNIT_OPTIONS.forEach(([value, labelText]) => {
     const option = document.createElement("option");
     option.value = value;
-    option.textContent = text;
+    option.textContent = labelText;
     select.appendChild(option);
   });
 
@@ -883,25 +1373,41 @@ if (providerApplicationForm) {
     event.preventDefault();
 
     if (!currentUser) {
-      accountMessage("accountMessage",
-        "Please log in before submitting an application.", true);
+      accountMessage(
+        "accountMessage",
+        "Please log in before submitting an application.",
+        true
+      );
       return;
     }
 
-    const businessName = accountElement("businessName").value.trim();
-    const phone = accountElement("businessPhone").value.trim();
-    const categoryId = accountElement("providerCategory").value;
-    const location = accountElement("businessLocation").value.trim();
-    const description = accountElement("businessDescription").value.trim();
+    const businessName =
+      accountElement("businessName")?.value.trim() || "";
+    const phone =
+      accountElement("businessPhone")?.value.trim() || "";
+    const categoryId =
+      accountElement("providerCategory")?.value || "";
+    const location =
+      accountElement("businessLocation")?.value.trim() || "";
+    const description =
+      accountElement("businessDescription")?.value.trim() || "";
     const button = accountElement("applyProviderButton");
 
     if (!businessName || !phone || !categoryId || !location || !description) {
-      accountMessage("accountMessage",
-        "Please complete all business application fields.", true);
+      accountMessage(
+        "accountMessage",
+        "Please complete all business application fields.",
+        true
+      );
       return;
     }
 
-    accountSetLoading(button, true, "Submitting…", "Submit application");
+    accountSetLoading(
+      button,
+      true,
+      "Submitting…",
+      "Submit application"
+    );
 
     try {
       const client = window.supabaseClient;
@@ -916,8 +1422,11 @@ if (providerApplicationForm) {
       if (checkError) throw checkError;
 
       if (existing?.length) {
-        accountMessage("accountMessage",
-          "You already have an application awaiting review.");
+        accountMessage(
+          "accountMessage",
+          "You already have an application awaiting review."
+        );
+
         await loadMyApplicationStatus(currentUser.id);
         return;
       }
@@ -936,18 +1445,29 @@ if (providerApplicationForm) {
 
       if (error) throw error;
 
-      accountMessage("accountMessage",
-        "Business application submitted. You can publish listings after approval.");
+      accountMessage(
+        "accountMessage",
+        "Business application submitted. You can publish listings after approval."
+      );
 
       providerApplicationForm.reset();
       await loadMyApplicationStatus(currentUser.id);
     } catch (error) {
       console.error("Business application submission failed:", error);
-      accountMessage("accountMessage",
-        "Application submission failed: " + (error.message || String(error)),
-        true);
+
+      accountMessage(
+        "accountMessage",
+        "Application submission failed: " +
+          (error.message || String(error)),
+        true
+      );
     } finally {
-      accountSetLoading(button, false, "Submitting…", "Submit application");
+      accountSetLoading(
+        button,
+        false,
+        "Submitting…",
+        "Submit application"
+      );
     }
   });
 }
@@ -961,22 +1481,34 @@ if (listingForm) {
     event.preventDefault();
 
     if (!currentUser) {
-      accountMessage("listingFormMessage",
-        "Please log in to publish a listing.", true);
+      accountMessage(
+        "listingFormMessage",
+        "Please log in to publish a listing.",
+        true
+      );
       return;
     }
 
-    const title = accountElement("listingTitle").value.trim();
-    const categoryId = accountElement("listingCategory").value;
-    const description = accountElement("listingDescription").value.trim();
-    const priceText = accountElement("listingPrice").value.trim();
-    const phone = accountElement("listingPhone").value.trim();
-    const location = accountElement("listingLocation").value.trim();
+    const title =
+      accountElement("listingTitle")?.value.trim() || "";
+    const categoryId =
+      accountElement("listingCategory")?.value || "";
+    const description =
+      accountElement("listingDescription")?.value.trim() || "";
+    const priceText =
+      accountElement("listingPrice")?.value.trim() || "";
+    const phone =
+      accountElement("listingPhone")?.value.trim() || "";
+    const location =
+      accountElement("listingLocation")?.value.trim() || "";
     const button = accountElement("publishListingButton");
 
     if (!title || !categoryId || !description || !location) {
-      accountMessage("listingFormMessage",
-        "Please complete the title, category, description and location.", true);
+      accountMessage(
+        "listingFormMessage",
+        "Please complete the title, category, description and location.",
+        true
+      );
       return;
     }
 
@@ -986,23 +1518,34 @@ if (listingForm) {
       price = Number(priceText);
 
       if (!Number.isFinite(price) || price < 0) {
-        accountMessage("listingFormMessage",
-          "Enter a valid non-negative price.", true);
+        accountMessage(
+          "listingFormMessage",
+          "Enter a valid non-negative price.",
+          true
+        );
         return;
       }
     }
 
-    accountSetLoading(button, true, "Publishing…", "Publish listing");
+    if (button?.disabled) return;
+
+    accountSetLoading(
+      button,
+      true,
+      "Publishing…",
+      "Publish listing"
+    );
 
     try {
       const client = window.supabaseClient;
 
-      const { data: applications, error: applicationError } = await client
-        .from("provider_applications")
-        .select("id")
-        .eq("user_id", currentUser.id)
-        .eq("status", "approved")
-        .limit(1);
+      const { data: applications, error: applicationError } =
+        await client
+          .from("provider_applications")
+          .select("id")
+          .eq("user_id", currentUser.id)
+          .eq("status", "approved")
+          .limit(1);
 
       if (applicationError) throw applicationError;
 
@@ -1016,11 +1559,19 @@ if (listingForm) {
       const details = {};
 
       document.querySelectorAll("[data-listing-detail]").forEach(input => {
-        if (input.value.trim() !== "") {
+        const value = input.value.trim();
+
+        if (value !== "") {
           details[input.dataset.listingDetail] =
-            input.type === "number" ? Number(input.value) : input.value.trim();
+            input.type === "number" ? Number(value) : value;
         }
       });
+
+      const quantity =
+        listingType === "product" &&
+        details.quantity !== undefined
+          ? details.quantity
+          : null;
 
       const listing = {
         owner_id: currentUser.id,
@@ -1033,12 +1584,10 @@ if (listingForm) {
         listing_type: listingType,
         status: "active",
         details,
-        price_unit: accountElement("listingPriceUnit")?.value || "fixed",
+        price_unit:
+          accountElement("listingPriceUnit")?.value || "fixed",
         availability_status: "available",
-        quantity:
-          listingType === "product" && details.quantity !== undefined
-            ? details.quantity
-            : null
+        quantity
       };
 
       const { error: insertError } = await client
@@ -1048,16 +1597,24 @@ if (listingForm) {
       if (insertError) throw insertError;
 
       listingForm.reset();
-      if (listingTypeSelect) renderListingTypeFields();
 
-      const phoneInput = accountElement("listingPhone");
-      if (phoneInput) {
-        phoneInput.value = currentProfile?.phone ||
-          currentUser?.user_metadata?.phone || "";
+      if (listingTypeSelect) {
+        renderListingTypeFields();
       }
 
-      accountMessage("listingFormMessage",
-        "Listing published successfully! It is now active.");
+      const phoneInput = accountElement("listingPhone");
+
+      if (phoneInput) {
+        phoneInput.value =
+          currentProfile?.phone ||
+          currentUser?.user_metadata?.phone ||
+          "";
+      }
+
+      accountMessage(
+        "listingFormMessage",
+        "Listing published successfully! It is now active."
+      );
 
       await loadMyListings(currentUser.id);
 
@@ -1066,10 +1623,20 @@ if (listingForm) {
       }
     } catch (error) {
       console.error("Listing publishing failed:", error);
-      accountMessage("listingFormMessage",
-        "Unable to publish listing: " + (error.message || String(error)), true);
+
+      accountMessage(
+        "listingFormMessage",
+        "Unable to publish listing: " +
+          (error.message || String(error)),
+        true
+      );
     } finally {
-      accountSetLoading(button, false, "Publishing…", "Publish listing");
+      accountSetLoading(
+        button,
+        false,
+        "Publishing…",
+        "Publish listing"
+      );
     }
   });
 }
@@ -1080,10 +1647,18 @@ const logoutButton = accountElement("logoutButton");
 
 if (logoutButton) {
   logoutButton.addEventListener("click", async () => {
-    accountSetLoading(logoutButton, true, "Logging out…", "Log out");
+    if (logoutButton.disabled) return;
+
+    accountSetLoading(
+      logoutButton,
+      true,
+      "Logging out…",
+      "Log out"
+    );
 
     try {
       const { error } = await window.supabaseClient.auth.signOut();
+
       if (error) throw error;
 
       currentUser = null;
@@ -1094,9 +1669,21 @@ if (logoutButton) {
 
       window.location.href = "./login.html";
     } catch (error) {
-      accountMessage("accountMessage",
-        "Unable to log out: " + (error.message || String(error)), true);
-      accountSetLoading(logoutButton, false, "Logging out…", "Log out");
+      console.error("Logout failed:", error);
+
+      accountMessage(
+        "accountMessage",
+        "Unable to log out: " +
+          (error.message || String(error)),
+        true
+      );
+
+      accountSetLoading(
+        logoutButton,
+        false,
+        "Logging out…",
+        "Log out"
+      );
     }
   });
 }
@@ -1126,7 +1713,10 @@ if (brandHome) {
       );
     });
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   });
 }
 
@@ -1134,13 +1724,15 @@ if (brandHome) {
 
 if (window.supabaseClient) {
   window.supabaseClient.auth.onAuthStateChange(event => {
-    if ([
-      "SIGNED_IN",
-      "SIGNED_OUT",
-      "USER_UPDATED",
-      "INITIAL_SESSION",
-      "TOKEN_REFRESHED"
-    ].includes(event)) {
+    if (
+      [
+        "SIGNED_IN",
+        "SIGNED_OUT",
+        "USER_UPDATED",
+        "INITIAL_SESSION",
+        "TOKEN_REFRESHED"
+      ].includes(event)
+    ) {
       Promise.resolve().then(() => refreshAccount());
     }
   });
