@@ -75,6 +75,16 @@ main.container{padding-top:4px}
 .listing-grid .listing-card .primary-button{background:#fff;color:#087f5b;border:1.5px solid #087f5b;border-radius:30px;min-height:36px}
 .bottom-nav button.active{background:#fdf1cf}
 </style>
+<style>
+#tabs{display:flex;gap:18px;overflow-x:auto;margin-top:8px}
+#tabs button{flex:0 0 auto;border:0;background:none;color:#fff;padding:6px 0;font-size:13px;font-weight:700}
+.banners{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px 0}
+.banners div{flex:0 0 88%;scroll-snap-align:start;min-height:110px;display:flex;align-items:center;padding:18px;border-radius:14px;color:#fff;font-size:20px;font-weight:800}
+.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#68776f;font-size:11px;font-weight:700;text-decoration:none}
+.bottom-nav a span{font-size:20px}
+.cart-add{margin-top:6px;min-height:34px;border:0;border-radius:8px;background:#ffd43b;font-size:12px;font-weight:700}
+</style>
 </head>
 <body>
 <header>
@@ -89,6 +99,7 @@ main.container{padding-top:4px}
       <input id="marketSearch" type="search" placeholder="Search for services or products" aria-label="Search services">
       <button type="submit">Search</button>
     </form>
+    <nav id="tabs" aria-label="Categories"></nav>
     <div class="loc-bar"><span>📍 Showing services in</span>
       <select id="locationSelect" class="field" aria-label="Filter by location">
           <option value="">All locations</option>
@@ -117,9 +128,10 @@ main.container{padding-top:4px}
   </section>
 
   <section id="marketplaceTop">
-    <div class="hero">
-      <h1>Trusted local help, close to home</h1>
-      <p>Find businesses, services and workers near you.</p>
+    <div class="banners">
+      <div style="background:#087f5b">Find trusted workers near you</div>
+      <div style="background:#7a2e8c">Rooms, rides and local shops</div>
+      <div style="background:#b4531a">List your business on Madan 360</div>
     </div>
     <section class="section" id="trendingSection">
       <div class="section-heading"><div><h2>Popular near you</h2></div></div>
@@ -289,6 +301,7 @@ main.container{padding-top:4px}
   <button type="button" data-target="marketplaceTop" class="active"><span>⌂</span>Discover</button>
   <button type="button" data-target="home"><span>▦</span>Categories</button>
   <button type="button" data-target="account"><span>♙</span>Account</button>
+  <a href="./cart.html"><span>🛒</span>Cart <b id="cartCount"></b></a>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -296,5 +309,43 @@ main.container{padding-top:4px}
 <script src="./js/app.js"></script>
 <script src="./js/listing-images.js"></script>
 <script src="./js/auth.js"></script>
+<script>
+(() => {
+  const read = () => { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } };
+  const count = () => { document.getElementById("cartCount").textContent = read().length || ""; };
+  const addButtons = box => box.querySelectorAll(".listing-card").forEach(card => {
+    const name = card.querySelector("h3"), price = card.querySelector(".listing-price");
+    if (!name || !price || card.querySelector(".cart-add")) return;
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "cart-add"; button.textContent = "Add to cart";
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      try { localStorage.setItem("cart", JSON.stringify([...read(), { name: name.textContent, price: price.textContent }])); }
+      catch { return; }
+      button.textContent = "Added ✓"; count();
+    });
+    card.append(button);
+  });
+  for (const id of ["trendingListings", "results"]) {
+    const box = document.getElementById(id);
+    new MutationObserver(() => addButtons(box)).observe(box, { childList: true, subtree: true });
+    addButtons(box);
+  }
+  const grid = document.getElementById("categories"), tabs = document.getElementById("tabs");
+  const buildTabs = () => {
+    tabs.replaceChildren();
+    grid.querySelectorAll(".category-card, .category, button").forEach(card => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.textContent = (card.querySelector(".category-name") || card).textContent.trim();
+      tab.addEventListener("click", () => card.click());
+      tabs.append(tab);
+    });
+  };
+  new MutationObserver(buildTabs).observe(grid, { childList: true });
+  buildTabs(); count();
+  window.addEventListener("pageshow", count);
+})();
+</script>
 </body>
 </html>
