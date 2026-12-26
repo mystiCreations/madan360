@@ -1,12 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f5b">
   <title>My Account — Madan 360</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    body.auth-page { background:#f1f3f6; }
+    .auth-header { background:#087f5b; }
+    .auth-header a, .auth-header .brand span { color:#fff; }
+    .auth-card { box-sizing:border-box; width:100%; max-width:420px; margin:0 auto 12px; }
+    .auth-form input { box-sizing:border-box; width:100%; font-size:16px; }
+    [hidden] { display:none !important; }
+  </style>
 </head>
-<body>
-  <p>Madan 360 — Account page setup in progress.</p>
+<body class="auth-page">
+  <header class="auth-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html"><span class="brand-icon">🍎</span><span>Madan <span>360</span></span></a>
+      <a href="./index.html">Home</a>
+    </div>
+  </header>
+
+  <main class="auth-main" style="display:block">
+    <div id="message" class="auth-message auth-card" role="status" aria-live="polite">Loading your account…</div>
+
+    <div id="content" hidden>
+      <section class="auth-card">
+        <h1>My profile</h1>
+        <p id="email" style="overflow-wrap:anywhere"></p>
+        <form id="profileForm" class="auth-form">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" autocomplete="name" maxlength="100" required>
+          <label for="phone">Mobile number</label>
+          <input id="phone" type="tel" autocomplete="tel" pattern="[+]?[0-9 ]{10,15}" title="Enter 10 to 15 digits" required>
+          <button class="auth-submit" type="submit">Save profile</button>
+        </form>
+        <p><a href="./index.html">Manage my business and listings</a></p>
+      </section>
+
+      <section class="auth-card">
+        <h2>Change password</h2>
+        <form id="passwordForm" class="auth-form">
+          <label for="currentPassword">Current password</label>
+          <input id="currentPassword" type="password" autocomplete="current-password" required>
+          <label for="newPassword">New password</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <button class="auth-submit" type="submit">Change password</button>
+        </form>
+      </section>
+
+      <section class="auth-card">
+        <button id="logout" class="danger-button" type="button">Log out</button>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase.js"></script>
+  <script>
+    const client = window.supabaseClient;
+    const $ = id => document.getElementById(id);
+    let email = "";
+
+    function show(text) {
+      $("message").textContent = text;
+      $("message").hidden = false;
+      $("message").scrollIntoView({ block: "nearest" });
+    }
+
+    async function load() {
+      const { data } = await client.auth.getUser();
+      if (!data.user) return location.replace("./login.html");
+      email = data.user.email;
+      $("email").textContent = email;
+      $("fullName").value = data.user.user_metadata.full_name || "";
+      $("phone").value = data.user.user_metadata.phone || "";
+      $("message").hidden = true;
+      $("content").hidden = false;
+    }
+
+    function handle(formId, task, success) {
+      $(formId).addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+          const { error } = await task();
+          if (error) throw error;
+          show(success);
+        } catch (error) {
+          show(error.message || "Something went wrong. Please try again.");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+
+    handle("profileForm", () => client.auth.updateUser({
+      data: { full_name: $("fullName").value.trim(), phone: $("phone").value.trim() }
+    }), "Profile saved.");
+
+    handle("passwordForm", async () => {
+      const check = await client.auth.signInWithPassword({ email, password: $("currentPassword").value });
+      if (check.error) return check;
+      const result = await client.auth.updateUser({ password: $("newPassword").value });
+      if (!result.error) $("passwordForm").reset();
+      return result;
+    }, "Password changed.");
+
+    $("logout").addEventListener("click", async () => {
+      await client.auth.signOut();
+      location.href = "./index.html";
+    });
+
+    load().catch(() => show("Couldn't load your account. Check your connection and reload."));
+  </script>
 </body>
 </html>
