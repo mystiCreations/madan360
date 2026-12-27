@@ -446,7 +446,7 @@ if (location.hash) {
       } catch {
         fail("Couldn't find your area. Tap to retry");
       }
-    }, () => fail("Turn on phone Location, then tap again"), { enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
+    }, () => fail("Turn on phone Location, then tap again"), { enableHighAccuracy: false, timeout: 20000, maximumAge: 1800000 });
   });
 })();
 </script>
