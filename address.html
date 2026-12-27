@@ -64,7 +64,7 @@ $("locate").onclick = () => {
       for (const [id, value] of Object.entries(fill)) if (value) $(id).value = value;
       show("Please check the details. The pincode may need correcting.");
     } catch { show("Couldn't look up your area. Enter it by hand."); }
-  }, error => show(error.code === 3 ? "That took too long. Tap Use my location again." : "Turn on Location in your phone's quick settings, then tap Use my location again."), { enableHighAccuracy: true, timeout: 15000 });
+  }, () => show("Turn on Location in your phone's quick settings, then tap Use my location again."), { enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
 };
 
 $("form").onsubmit = async event => {
