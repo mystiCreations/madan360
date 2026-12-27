@@ -136,6 +136,7 @@ header .brand span span{color:#ffe14d}
 .cart-add{background:#ffd43b;color:#10336b}
 .bottom-nav button.active{background:#dbe9ff;color:#1757c2}
 </style>
+<style>.listing-grid .listing-card .listing-card-image{object-fit:contain!important;background:#f4f7ff}</style>
 </head>
 <body>
 <header>
@@ -170,7 +171,7 @@ header .brand span span{color:#ffe14d}
 <main class="container">
   <div id="status" class="status-message" role="status" aria-live="polite"></div>
 
-  <section class="section" id="home">
+  <section class="section hidden" id="home">
     <div class="section-heading"><div><h2>Shop by category</h2></div></div>
     <div class="search-bar">
       <input id="search" class="field search-field" type="search" placeholder="Search categories…" aria-label="Search categories">
@@ -209,7 +210,7 @@ header .brand span span{color:#ffe14d}
     </article>
   </section>
 
-  <section class="section" id="account">
+  <section class="section hidden" id="account">
     <div class="section-heading">
       <div><h2>Your account</h2><p>Manage your account, business and services.</p></div>
     </div>
