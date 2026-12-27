@@ -423,6 +423,22 @@ if (location.hash) {
   select.closest(".loc-bar").after(button);
   const fail = text => { button.disabled = false; button.textContent = text; };
 
+  // Remember the chosen place across page visits
+  try {
+    const last = JSON.parse(localStorage.getItem("area"));
+    if (last) {
+      if (![...select.options].some(o => o.value === last.value)) select.add(new Option(last.value, last.value));
+      select.value = last.value;
+      if (last.label) button.textContent = last.label;
+      select.dispatchEvent(new Event("change"));
+    }
+  } catch {}
+  select.addEventListener("change", event => {
+    if (!event.isTrusted) return;
+    button.textContent = "◎ Use my current location";
+    try { localStorage.setItem("area", JSON.stringify({ value: select.value })); } catch {}
+  });
+
   button.addEventListener("click", () => {
     if (!navigator.geolocation) return fail("Location isn't supported on this phone");
     button.disabled = true;
@@ -443,6 +459,7 @@ if (location.hash) {
         select.dispatchEvent(new Event("change"));
         try { localStorage.setItem("place", JSON.stringify(town || district)); } catch {}
         fail("📍 " + [town, district].filter((v, i, list) => v && list.indexOf(v) === i).join(", "));
+        try { localStorage.setItem("area", JSON.stringify({ value: select.value, label: button.textContent })); } catch {}
       } catch {
         fail("Couldn't find your area. Tap to retry");
       }
