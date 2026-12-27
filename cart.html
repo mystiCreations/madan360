@@ -34,6 +34,8 @@ nav a.active{color:#2874f0;font-weight:700}
 <a href="./index.html"><span>⌂</span>Home</a><a href="./index.html#home"><span>▦</span>Categories</a>
 <a href="./account.html"><span>♙</span>Account</a><a class="active" href="./cart.html"><span>🛒</span>Cart <b id="count"></b></a>
 </nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/supabase.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const get = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; } };
@@ -87,7 +89,28 @@ $("change").onclick = () => {
   const place = prompt("Enter your town or village");
   if (place && place.trim()) { set("place", place.trim().slice(0, 60)); render(); }
 };
-render();
+async function start() {
+  const { data } = await window.supabaseClient.auth.getSession();
+  if (!data.session) {
+    $("where").hidden = true; document.querySelector(".total").hidden = true;
+    $("where").style.display = document.querySelector(".total").style.display = "none";
+    const link = make("a", "Log in to see your cart");
+    link.href = "./login.html";
+    link.style.cssText = "display:inline-block;padding:14px 24px;border-radius:8px;background:#2874f0;color:#fff;font-weight:700";
+    const box = Object.assign(make("div"), { id: "empty" });
+    box.append(link);
+    $("items").replaceChildren(box);
+    $("count").textContent = "";
+    return;
+  }
+  // A different account on this phone starts with an empty cart
+  const owner = get("owner", null);
+  if (owner && owner !== data.session.user.id) { cart = []; saved = []; set("place", "Shopian"); }
+  set("owner", data.session.user.id);
+  render();
+}
+start();
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 </script>
 </body>
 </html>
