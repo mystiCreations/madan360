@@ -457,80 +457,49 @@ function showPhoneOtp() {
     });
 
     // Request SMS OTP for an existing phone account.
-    async function requestPhoneOtp(button) {
-      if (otpRequestInProgress) return;
+    
+async function requestPhoneOtp(button) {
+  await run(button, async () => {
+    const phone = normalizeIndianPhone($("otpPhoneNumber").value);
 
-      await run(button, async () => {
-        const identifier = getIdentifier();
-
-        if (identifier.type !== "phone") {
-          throw new Error(
-            "Enter your registered mobile number in the login field to receive an SMS OTP."
-          );
-        }
-
-        otpRequestInProgress = true;
-
-        try {
-          const { error } = await client.auth.signInWithOtp({
-            phone: identifier.value,
-            options: {
-              shouldCreateUser: false
-            }
-          });
-
-          if (error) throw error;
-
-          pendingPhone = identifier.value;
-          $("otpInstructions").textContent =
-            "Enter the SMS verification code sent to " + pendingPhone + ".";
-
-          showPhoneOtp();
-          show("OTP requested. Check your SMS messages.");
-        } finally {
-          otpRequestInProgress = false;
-        }
-      });
-    }
-
-    $("sendLoginOtpButton").addEventListener("click", () => {
-      requestPhoneOtp($("sendLoginOtpButton"));
+    const { error } = await client.auth.signInWithOtp({
+      phone,
+      options: {
+        shouldCreateUser: false
+      }
     });
 
-    $("resendLoginOtpButton").addEventListener("click", () => {
-      requestPhoneOtp($("resendLoginOtpButton"));
-    });
+    if (error) throw error;
 
-    $("phoneOtpForm").addEventListener("submit", event => {
-      event.preventDefault();
+    pendingPhone = phone;
+    $("otpInstructions").textContent =
+      "Enter the SMS verification code sent to " + phone + ".";
 
-      run($("verifyLoginOtpButton"), async () => {
-        if (!pendingPhone) {
-          throw new Error("Request an OTP first.");
-        }
+    $("otpVerificationFields").hidden = false;
+    $("loginPhoneOtp").required = true;
+    $("loginPhoneOtp").focus();
 
-        const token = $("loginPhoneOtp").value.trim();
+    show("Verification code requested. Check your SMS messages.");
+  });
+}
 
-        if (!/^\d{6}$/.test(token)) {
-          throw new Error("Enter the 6-digit verification code.");
-        }
+$("sendLoginOtpButton").addEventListener("click", () => {
+  showPhoneOtp();
+});
 
-        const { error } = await client.auth.verifyOtp({
-          phone: pendingPhone,
-          token,
-          type: "sms"
-        });
+$("requestOtpButton").addEventListener("click", () => {
+  requestPhoneOtp($("requestOtpButton"));
+});
 
-        if (error) throw error;
+$("resendLoginOtpButton").addEventListener("click", () => {
+  requestPhoneOtp($("resendLoginOtpButton"));
+});
 
-        redirectAfterLogin();
-      });
-    });
+$("backToLogin").addEventListener("click", () => {
+  clearMessage();
+  showLogin();
+});
 
-    $("backToLogin").addEventListener("click", () => {
-      clearMessage();
-      showLogin();
-    });
 
     // Password reset remains available for email accounts.
     $("forgotButton").addEventListener("click", () => {
