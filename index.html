@@ -85,6 +85,32 @@ main.container{padding-top:4px}
 .bottom-nav a span{font-size:20px}
 .cart-add{margin-top:6px;min-height:34px;border:0;border-radius:8px;background:#ffd43b;font-size:12px;font-weight:700}
 </style>
+<style>
+/* Dark photo-first theme */
+body{background:#0b1020}
+header{background:#17224a;border-radius:0}
+.loc-bar{background:#222f60}
+#heroSearchForm button{background:#ffd43b;color:#17251f}
+#tabs,#trendingListings{scrollbar-width:none}
+#marketplaceTop,#home,#categoryPage{--text:#fff;--muted:#aab3d0;--surface:#151d38;--border:#263256;color:#fff}
+#home,#trendingSection{background:none;padding:0}
+#account,#businessDetails{background:#f5f8f6;border-radius:14px;padding:14px}
+#categories .category-card{background:#151d38}
+.promo{display:flex;flex-direction:column;padding:16px;margin:8px 0;border-radius:14px;background:linear-gradient(120deg,#5b2bd9,#c2378f);color:#fff}
+.promo b{font-size:18px}.promo span{font-size:12px}
+#trendingListings>.listing-card,#results>.listing-card{background:#151d38;border:0;padding:8px}
+#trendingListings>.listing-card{flex-basis:150px}
+.listing-card h3{color:#fff!important;order:1;white-space:nowrap;overflow:hidden!important;text-overflow:ellipsis}
+.listing-card>*{order:3}
+.listing-card .listing-card-image,.listing-card:not(:has(img))::before{order:0;width:100%!important;height:180px!important;object-fit:cover;border-radius:10px;margin-bottom:8px}
+.listing-card:not(:has(img))::before{content:"🛍️";display:grid;place-items:center;background:#222f60;font-size:44px;flex:0 0 180px}
+.listing-card .listing-category-badge,.listing-card .listing-type-badge,.listing-card .listing-description,.listing-card .listing-availability,.listing-card .listing-quantity,.listing-card .listing-location{display:none!important}
+.listing-grid .listing-card .listing-price{order:2;margin:0;padding:0;color:#4ade80}
+.listing-grid .listing-card .primary-button{background:none;color:#fff;border:1px solid #46558a;min-height:34px}
+.bottom-nav{left:10px;right:10px;bottom:8px;border:1px solid #2a2f45;border-radius:40px;background:#000;padding:5px}
+.bottom-nav button,.bottom-nav a{color:#aab3d0;border-radius:30px;padding:6px 2px}
+.bottom-nav button.active{background:#262b3d;color:#fff}
+</style>
 </head>
 <body>
 <header>
@@ -128,11 +154,7 @@ main.container{padding-top:4px}
   </section>
 
   <section id="marketplaceTop">
-    <div class="banners">
-      <div style="background:#087f5b">Find trusted workers near you</div>
-      <div style="background:#7a2e8c">Rooms, rides and local shops</div>
-      <div style="background:#b4531a">List your business on Madan 360</div>
-    </div>
+    <div class="promo"><b>Sell or offer services nearby</b><span>List your business on Madan 360</span></div>
     <section class="section" id="trendingSection">
       <div class="section-heading"><div><h2>Popular near you</h2></div></div>
       <div id="trendingListings" class="listing-grid"><div class="empty-state">Loading listings…</div></div>
@@ -316,6 +338,7 @@ main.container{padding-top:4px}
   const addButtons = box => box.querySelectorAll(".listing-card").forEach(card => {
     const name = card.querySelector("h3"), price = card.querySelector(".listing-price");
     if (!name || !price || card.querySelector(".cart-add")) return;
+    price.textContent = price.textContent.replace(" / fixed", "").replace("per_", "");
     const button = document.createElement("button");
     button.type = "button"; button.className = "cart-add"; button.textContent = "Add to cart";
     button.addEventListener("click", event => {
