@@ -7,25 +7,100 @@
   <title>My Account — Madan 360</title>
   <link rel="stylesheet" href="./css/style.css">
   <style>
-    body.auth-page { background:#f1f3f6; }
-    .auth-header { background:#087f5b; }
-    .auth-header a, .auth-header .brand span { color:#fff; }
-    .auth-card { box-sizing:border-box; width:100%; max-width:420px; margin:0 auto 12px; }
-    .auth-form input { box-sizing:border-box; width:100%; font-size:16px; }
-    [hidden] { display:none !important; }
+    body.auth-page {
+      background: linear-gradient(#cfe0ff, #eee6ff 45%, #fff3e6) fixed;
+      padding-bottom: 110px;
+    }
+    .auth-header {
+      background: linear-gradient(90deg, #4f8ff7, #8a6cf0);
+      border: 0;
+    }
+    .auth-header a,
+    .auth-header .brand span {
+      color: #fff;
+    }
+    .auth-card {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto 12px;
+      border: 0;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .auth-form input {
+      box-sizing: border-box;
+      width: 100%;
+      font-size: 16px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .hello {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    #avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #ffd43b;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 420px;
+      margin: 0 auto 12px;
+    }
+    .tiles a {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #10336b;
+    }
+    .bottom-nav {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid #e0eae4;
+      border-radius: 40px;
+      background: #fff;
+      padding: 5px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    .bottom-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #66786e;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 30px;
+      padding: 6px 2px;
+    }
+    .bottom-nav a span {
+      font-size: 20px;
+    }
+    .bottom-nav a.active {
+      background: #dbe9ff;
+      color: #1757c2;
+    }
   </style>
-<style>
-body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;padding-bottom:110px}
-.auth-header{background:linear-gradient(90deg,#4f8ff7,#8a6cf0);border:0}
-.auth-card{border:0;border-radius:16px;padding:18px}
-.hello{display:flex;align-items:center;gap:12px}
-#avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#ffd43b;font-size:24px;font-weight:800}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto 12px}
-.tiles a{background:#fff;border-radius:12px;padding:16px;font-weight:700;text-decoration:none;color:#10336b}
-.nav{position:fixed;left:10px;right:10px;bottom:8px;display:flex;background:#fff;border-radius:40px;padding:6px;box-shadow:0 2px 12px #0002}
-.nav a{flex:1;text-align:center;font-size:11px;font-weight:700;text-decoration:none;color:#66786e;padding:4px;border-radius:30px}
-.nav a span{display:block;font-size:20px}.nav a.active{background:#dbe9ff;color:#1757c2}
-</style>
 </head>
 <body class="auth-page">
   <header class="auth-header">
@@ -39,13 +114,18 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
     <div id="message" class="auth-message auth-card" role="status" aria-live="polite">Loading your account…</div>
 
     <div id="content" hidden>
-      <section class="auth-card hello"><div id="avatar"></div><div><b id="hello"></b><br><small>Welcome to Madan 360</small></div></section>
+      <section class="auth-card hello">
+        <div id="avatar"></div>
+        <div><b id="hello"></b><br><small>Welcome to Madan 360</small></div>
+      </section>
+
       <div class="tiles">
         <a href="./cart.html">🛒 My cart</a>
-        <a href="./cart.html">🔖 Saved items</a>
+        <a href="./cart.html?tab=saved">🔖 Saved items</a>
         <a href="./index.html#account">🏪 My business</a>
-        <a href="./categories.html">▦ Categories</a>
+        <a href="./index.html#home">▦ Categories</a>
       </div>
+
       <section class="auth-card">
         <h1>My profile</h1>
         <p id="email" style="overflow-wrap:anywhere"></p>
@@ -56,7 +136,7 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
           <input id="phone" type="tel" autocomplete="tel" pattern="[+]?[0-9 ]{10,15}" title="Enter 10 to 15 digits" required>
           <button class="auth-submit" type="submit">Save profile</button>
         </form>
-        <p><a href="./index.html">Manage my business and listings</a></p>
+        <p><a href="./index.html#account">Manage my business and listings</a></p>
       </section>
 
       <section class="auth-card">
@@ -76,10 +156,13 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
     </div>
   </main>
 
-  <nav class="nav" aria-label="Main navigation">
-    <a href="./index.html"><span>⌂</span>Home</a><a href="./categories.html"><span>▦</span>Categories</a>
-    <a class="active" href="./account.html"><span>♙</span>Account</a><a href="./cart.html"><span>🛒</span>Cart</a>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="./index.html#marketplaceTop"><span>⌂</span>Discover</a>
+    <a href="./index.html#home"><span>▦</span>Categories</a>
+    <a class="active" href="./account.html"><span>♙</span>Account</a>
+    <a href="./cart.html"><span>🛒</span>Cart <b id="cartCount"></b></a>
   </nav>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase.js"></script>
   <script>
@@ -93,9 +176,26 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
       $("message").scrollIntoView({ block: "nearest" });
     }
 
+    function updateCartCount(isSignedIn) {
+      if (!isSignedIn) {
+        $("cartCount").textContent = "";
+        return;
+      }
+      try {
+        const items = JSON.parse(localStorage.getItem("cart")) || [];
+        const total = items.reduce((sum, item) => sum + (item.qty || 1), 0);
+        $("cartCount").textContent = total || "";
+      } catch {
+        $("cartCount").textContent = "";
+      }
+    }
+
     async function load() {
       const { data } = await client.auth.getUser();
-      if (!data.user) return location.replace("./login.html");
+      if (!data.user) {
+        updateCartCount(false);
+        return location.replace("./login.html");
+      }
       email = data.user.email;
       $("email").textContent = email;
       $("fullName").value = data.user.user_metadata.full_name || "";
@@ -103,6 +203,7 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
       const name = $("fullName").value || email;
       $("hello").textContent = "Hello, " + name;
       $("avatar").textContent = name.charAt(0).toUpperCase();
+      updateCartCount(true);
       $("message").hidden = true;
       $("content").hidden = false;
     }
@@ -138,6 +239,7 @@ body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;pad
 
     $("logout").addEventListener("click", async () => {
       await client.auth.signOut();
+      updateCartCount(false);
       location.href = "./index.html";
     });
 
