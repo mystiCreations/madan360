@@ -316,12 +316,16 @@
       $("newPasswordForm").hidden = false;
     }
 
-    function showPhoneOtp() {
-      $("loginPageForm").hidden = true;
-      $("phoneOtpForm").hidden = false;
-      $("loginPhoneOtp").value = "";
-      $("loginPhoneOtp").focus();
-    }
+    
+function showPhoneOtp() {
+  $("loginPageForm").hidden = true;
+  $("phoneOtpForm").hidden = false;
+  $("otpVerificationFields").hidden = true;
+  $("loginPhoneOtp").value = "";
+  clearMessage();
+  $("otpPhoneNumber").focus();
+}
+
 
     function showLogin() {
       $("phoneOtpForm").hidden = true;
