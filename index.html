@@ -154,15 +154,8 @@ header .brand span span{color:#ffe14d}
     <nav id="tabs" aria-label="Categories"></nav>
     <div class="loc-bar"><span>📍 Showing services in</span>
       <select id="locationSelect" class="field" aria-label="Filter by location">
-          <option value="">All locations</option>
-          <option value="Shopian">Shopian</option>
-          <option value="Pulwama">Pulwama</option>
-          <option value="Srinagar">Srinagar</option>
-          <option value="Anantnag">Anantnag</option>
-          <option value="Kulgam">Kulgam</option>
-          <option value="Budgam">Budgam</option>
-          <option value="Baramulla">Baramulla</option>
-          <option value="Other">Other locations</option>
+          <option value="">All India</option>
+          <option value="__type">✎ Type district or town</option>
         </select>
     </div>
   </div>
@@ -435,6 +428,12 @@ if (location.hash) {
   } catch {}
   select.addEventListener("change", event => {
     if (!event.isTrusted) return;
+    if (select.value === "__type") {
+      const place = (prompt("Enter a district or town, for example Pune") || "").trim().slice(0, 60);
+      if (place && ![...select.options].some(o => o.value === place)) select.add(new Option(place, place));
+      select.value = place;
+      select.dispatchEvent(new Event("change"));
+    }
     button.textContent = "◎ Use my current location";
     try { localStorage.setItem("area", JSON.stringify({ value: select.value })); } catch {}
   });
