@@ -137,6 +137,13 @@ header .brand span span{color:#ffe14d}
 .bottom-nav button.active{background:#dbe9ff;color:#1757c2}
 </style>
 <style>.listing-grid .listing-card .listing-card-image{object-fit:contain!important;background:#f4f7ff}</style>
+<style>
+header form[hidden]{display:none}
+header .container>form:not(#heroSearchForm){display:flex;gap:8px;margin-top:8px}
+header .container>form:not(#heroSearchForm)[hidden]{display:none}
+header .container>form:not(#heroSearchForm) input{flex:1;min-width:0;padding:12px;border:2px solid #2874f0;border-radius:10px;font-size:16px}
+header .container>form:not(#heroSearchForm) button{border:0;border-radius:10px;padding:0 18px;background:#2874f0;color:#fff;font-weight:700}
+</style>
 </head>
 <body>
 <header>
@@ -416,6 +423,22 @@ if (location.hash) {
   select.closest(".loc-bar").after(button);
   const fail = text => { button.disabled = false; button.textContent = text; };
 
+  const typeBox = document.createElement("form");
+  typeBox.hidden = true;
+  typeBox.innerHTML = '<input type="search" maxlength="60" placeholder="District or town, e.g. Pune" aria-label="District or town" required><button>Show</button>';
+  select.closest(".loc-bar").after(typeBox);
+  typeBox.addEventListener("submit", event => {
+    event.preventDefault();
+    const place = typeBox.querySelector("input").value.trim();
+    if (!place) return;
+    if (![...select.options].some(o => o.value === place)) select.add(new Option(place, place));
+    select.value = place;
+    select.dispatchEvent(new Event("change"));
+    try { localStorage.setItem("area", JSON.stringify({ value: place })); } catch {}
+    typeBox.querySelector("input").value = "";
+    typeBox.hidden = true;
+  });
+
   // Remember the chosen place across page visits
   try {
     const last = JSON.parse(localStorage.getItem("area"));
@@ -429,10 +452,12 @@ if (location.hash) {
   select.addEventListener("change", event => {
     if (!event.isTrusted) return;
     if (select.value === "__type") {
-      const place = (prompt("Enter a district or town, for example Pune") || "").trim().slice(0, 60);
-      if (place && ![...select.options].some(o => o.value === place)) select.add(new Option(place, place));
-      select.value = place;
+      select.value = "";
       select.dispatchEvent(new Event("change"));
+      typeBox.hidden = false;
+      typeBox.querySelector("input").focus();
+    } else {
+      typeBox.hidden = true;
     }
     button.textContent = "◎ Use my current location";
     try { localStorage.setItem("area", JSON.stringify({ value: select.value })); } catch {}
