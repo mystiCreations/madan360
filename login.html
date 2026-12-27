@@ -189,39 +189,55 @@
         </button>
       </form>
 
-      <!-- SMS OTP -->
-      <form id="phoneOtpForm" class="auth-form" hidden>
 
-        <h2>Verify your phone</h2>
+<!-- SMS OTP LOGIN -->
+<form id="phoneOtpForm" class="auth-form" hidden>
 
-        <p id="otpInstructions">
-          Enter the verification code sent to your mobile number.
-        </p>
+  <h2>Log in using SMS OTP</h2>
 
-        <label for="loginPhoneOtp">SMS verification code</label>
-        <input
-          id="loginPhoneOtp"
-          type="text"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          placeholder="Enter 6-digit OTP"
-          pattern="[0-9]{6}"
-          maxlength="6"
-          required
-        >
+  <label for="otpPhoneNumber">Mobile number</label>
+  <input
+    id="otpPhoneNumber"
+    type="tel"
+    inputmode="tel"
+    autocomplete="tel"
+    placeholder="+91 98765 43210"
+    required
+  >
 
-        <button id="verifyLoginOtpButton" class="auth-submit" type="submit">
-          Verify OTP
-        </button>
+  <button id="requestOtpButton" class="auth-submit" type="button">
+    Send verification code
+  </button>
 
-        <button id="resendLoginOtpButton" class="link-button" type="button">
-          Resend OTP
-        </button>
+  <div id="otpVerificationFields" hidden>
+    <p id="otpInstructions">
+      Enter the verification code sent to your mobile number.
+    </p>
 
-        <button id="backToLogin" class="link-button" type="button">
-          ← Back to login
-        </button>
-      </form>
+    <label for="loginPhoneOtp">SMS verification code</label>
+    <input
+      id="loginPhoneOtp"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      placeholder="Enter 6-digit OTP"
+      pattern="[0-9]{6}"
+      maxlength="6"
+    >
+
+    <button id="verifyLoginOtpButton" class="auth-submit" type="submit">
+      Verify OTP and log in
+    </button>
+
+    <button id="resendLoginOtpButton" class="link-button" type="button">
+      Resend OTP
+    </button>
+  </div>
+
+  <button id="backToLogin" class="link-button" type="button">
+    ← Back to login
+  </button>
+</form>
 
       <!-- EMAIL PASSWORD RECOVERY -->
       <form id="newPasswordForm" class="auth-form" hidden>
