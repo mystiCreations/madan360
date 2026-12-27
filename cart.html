@@ -4,50 +4,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Cart — Madan 360</title>
-<link rel="stylesheet" href="./css/style.css">
 <style>
-body{background:#eef4ff;padding-bottom:110px}
-.top{background:linear-gradient(#4f8ff7,#a9cbff);padding:16px;text-align:center;font-weight:800;font-size:21px;color:#fff;border-radius:0 0 18px 18px}
-.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr));left:10px;right:10px;bottom:8px;border:1px solid #e0eae4;border-radius:40px;background:#fff;padding:5px}
-.bottom-nav a{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:30px;color:#66786e;font-size:11px;font-weight:700;text-decoration:none}
-.bottom-nav a span{font-size:20px}
-.bottom-nav a.active{background:#dbe9ff;color:#1757c2}
+body{margin:0;padding-bottom:150px;background:#eef1f6;font-family:Arial,sans-serif;color:#17251f}
+a{text-decoration:none;color:inherit}button{font:inherit;cursor:pointer}
+.bar{display:flex;align-items:center;gap:14px;padding:16px;background:#fff}
+#where{justify-content:space-between;border-top:1px solid #eee}
+#change{border:1px solid #ddd;background:#fff;color:#2874f0;border-radius:6px;padding:8px 16px;font-weight:700}
+.item{background:#fff;margin-top:10px}
+.info{display:flex;gap:14px;padding:16px}
+.pic{width:84px;height:84px;flex:0 0 auto;border:1px solid #eee;border-radius:8px;display:grid;place-items:center;font-size:34px;object-fit:contain}
+.info b{display:block;margin-bottom:6px;overflow-wrap:anywhere}
+.qty button{width:30px;height:30px;border:1px solid #ddd;border-radius:50%;background:#fff;margin:8px 8px 0}
+.actions{display:flex;border-top:1px solid #eee}
+.actions button{flex:1;padding:14px;border:0;border-right:1px solid #eee;background:#fff;color:#555;font-weight:700}
+.total{position:fixed;left:0;right:0;bottom:66px;justify-content:space-between;box-shadow:0 -2px 8px #0002}
+.total button{border:0;border-radius:6px;padding:14px 28px;background:#bbb;color:#222;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #ddd;padding:8px 0}
+nav a{flex:1;text-align:center;font-size:12px;color:#66786e}nav a span{display:block;font-size:22px}
+nav a.active{color:#2874f0;font-weight:700}
+#empty{padding:40px 16px;text-align:center}
 </style>
 </head>
 <body>
-<div class="top">Madan 360</div>
-<main class="container">
-  <p><a href="./index.html">← Continue browsing</a></p>
-  <h1>My cart</h1>
-  <div id="items"></div>
-</main>
-<nav class="bottom-nav" aria-label="Main navigation">
-  <a href="./index.html"><span>⌂</span>Discover</a>
-  <a href="./index.html#home"><span>▦</span>Categories</a>
-  <a href="./index.html#account"><span>♙</span>Account</a>
-  <a class="active" href="./cart.html"><span>🛒</span>Cart</a>
+<div class="bar"><a href="./index.html" aria-label="Back">←</a><b>My Cart</b></div>
+<div class="bar" id="where"><span>Deliver to: <b id="place"></b></span><button id="change">Change</button></div>
+<div id="items"></div>
+<div class="bar total"><div><b id="total"></b><br><small>Estimated total</small></div><button disabled>Ordering coming soon</button></div>
+<nav>
+<a href="./index.html"><span>⌂</span>Home</a><a href="./index.html#home"><span>▦</span>Categories</a>
+<a href="./index.html#account"><span>♙</span>Account</a><a class="active" href="./cart.html"><span>🛒</span>Cart <b id="count"></b></a>
 </nav>
 <script>
-const items = document.getElementById("items");
-const read = () => { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } };
-function render() {
-  const cart = read();
-  items.replaceChildren();
-  if (!cart.length) { items.textContent = "Your cart is empty. Add something from the home page."; return; }
-  cart.forEach((item, index) => {
-    const row = document.createElement("div"), text = document.createElement("p"), remove = document.createElement("button");
-    row.className = "panel";
-    text.textContent = item.name + " — " + item.price;
-    remove.className = "danger-button"; remove.textContent = "Remove";
-    remove.onclick = () => {
-      cart.splice(index, 1);
-      localStorage.setItem("cart", JSON.stringify(cart));
-      render();
-    };
-    row.append(text, remove);
-    items.append(row);
-  });
+const $ = id => document.getElementById(id);
+const get = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; } };
+const set = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const make = (tag, text = "", cls = "") => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+
+// Same item added twice becomes one row with a quantity
+let cart = [];
+for (const item of get("cart", [])) {
+  const same = cart.find(c => c.name === item.name && c.price === item.price);
+  if (same) same.qty += item.qty || 1;
+  else cart.push({ ...item, qty: item.qty || 1 });
 }
+let saved = get("saved", []);
+
+function row(item, list, isSaved) {
+  const box = make("div", "", "item"), info = make("div", "", "info");
+  const pic = make(item.image ? "img" : "div", item.image ? "" : "🛍️", "pic");
+  if (item.image) { pic.src = item.image; pic.alt = item.name; }
+  const text = make("div");
+  text.append(make("b", item.name), make("span", item.price));
+  if (!isSaved) {
+    const qty = make("div", "", "qty"), less = make("button", "−"), more = make("button", "+");
+    less.onclick = () => { item.qty = Math.max(1, item.qty - 1); render(); };
+    more.onclick = () => { item.qty++; render(); };
+    qty.append(less, "Qty " + item.qty, more);
+    text.append(qty);
+  }
+  info.append(pic, text);
+  const actions = make("div", "", "actions");
+  const move = make("button", isSaved ? "Move to cart" : "Save for later"), remove = make("button", "Remove");
+  move.onclick = () => { list.splice(list.indexOf(item), 1); (isSaved ? cart : saved).push(item); render(); };
+  remove.onclick = () => { list.splice(list.indexOf(item), 1); render(); };
+  actions.append(move, remove);
+  box.append(info, actions);
+  return box;
+}
+
+function render() {
+  set("cart", cart); set("saved", saved);
+  $("items").replaceChildren(...cart.map(item => row(item, cart, false)));
+  if (!cart.length) $("items").append(Object.assign(make("div", "Your cart is empty."), { id: "empty" }));
+  if (saved.length) $("items").append(make("h3", "Saved for later"), ...saved.map(item => row(item, saved, true)));
+  const sum = cart.reduce((t, i) => t + (parseFloat(i.price.split("/")[0].replace(/[^\d.]/g, "")) || 0) * i.qty, 0);
+  $("total").textContent = "₹" + sum.toLocaleString("en-IN");
+  $("count").textContent = cart.reduce((t, i) => t + i.qty, 0) || "";
+  $("place").textContent = get("place", "Shopian");
+}
+
+$("change").onclick = () => {
+  const place = prompt("Enter your town or village");
+  if (place && place.trim()) { set("place", place.trim().slice(0, 60)); render(); }
+};
 render();
 </script>
 </body>
