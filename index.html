@@ -446,7 +446,7 @@ if (location.hash) {
       } catch {
         fail("Couldn't find your area. Tap to retry");
       }
-    }, () => fail("Location is blocked. Allow it and tap again"), { timeout: 15000 });
+    }, error => fail(error.code === 3 ? "That took too long. Tap again" : "Turn on phone Location, then tap again"), { timeout: 15000 });
   });
 })();
 </script>
