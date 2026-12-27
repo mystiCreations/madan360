@@ -5,13 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Cart — Madan 360</title>
 <link rel="stylesheet" href="./css/style.css">
+<style>
+body{background:#eef4ff;padding-bottom:110px}
+.top{background:linear-gradient(#4f8ff7,#a9cbff);padding:16px;text-align:center;font-weight:800;font-size:21px;color:#fff;border-radius:0 0 18px 18px}
+.bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr));left:10px;right:10px;bottom:8px;border:1px solid #e0eae4;border-radius:40px;background:#fff;padding:5px}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:30px;color:#66786e;font-size:11px;font-weight:700;text-decoration:none}
+.bottom-nav a span{font-size:20px}
+.bottom-nav a.active{background:#dbe9ff;color:#1757c2}
+</style>
 </head>
 <body>
+<div class="top">Madan 360</div>
 <main class="container">
   <p><a href="./index.html">← Continue browsing</a></p>
   <h1>My cart</h1>
   <div id="items"></div>
 </main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="./index.html"><span>⌂</span>Discover</a>
+  <a href="./index.html#home"><span>▦</span>Categories</a>
+  <a href="./index.html#account"><span>♙</span>Account</a>
+  <a class="active" href="./cart.html"><span>🛒</span>Cart</a>
+</nav>
 <script>
 const items = document.getElementById("items");
 const read = () => { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } };
