@@ -85,10 +85,8 @@ function render() {
   $("place").textContent = get("place", "Shopian");
 }
 
-$("change").onclick = () => {
-  const place = prompt("Enter your town or village");
-  if (place && place.trim()) { set("place", place.trim().slice(0, 60)); render(); }
-};
+$("change").onclick = () => { location.href = "./address.html"; };
+
 async function start() {
   const { data } = await window.supabaseClient.auth.getSession();
   if (!data.session) {
