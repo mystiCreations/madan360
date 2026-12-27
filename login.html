@@ -150,15 +150,16 @@
         hidden
       ></div>
 
-      <!-- EMAIL LOGIN -->
+      <!-- ONE FIELD FOR EMAIL OR PHONE -->
       <form id="loginPageForm" class="auth-form">
 
-        <label for="loginEmail">Email address</label>
+        <label for="loginIdentifier">Email address or mobile number</label>
         <input
-          id="loginEmail"
-          type="email"
-          autocomplete="email"
-          placeholder="you@example.com"
+          id="loginIdentifier"
+          type="text"
+          inputmode="text"
+          autocomplete="username"
+          placeholder="Email or +91 98765 43210"
           required
         >
 
@@ -179,51 +180,16 @@
           Log in
         </button>
 
+        <button id="sendLoginOtpButton" class="link-button" type="button">
+          Log in using SMS OTP instead
+        </button>
+
         <button id="forgotButton" class="link-button" type="button">
           Forgot password?
         </button>
       </form>
 
-      <div class="auth-divider"><span>OR</span></div>
-
-      <!-- PHONE AND PASSWORD LOGIN -->
-      <form id="phoneLoginForm" class="auth-form">
-
-        <h2>Log in with phone</h2>
-
-        <label for="loginPhone">Mobile number</label>
-        <input
-          id="loginPhone"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel"
-          placeholder="+91 98765 43210"
-          required
-        >
-
-        <label for="phoneLoginPassword">Password</label>
-        <input
-          id="phoneLoginPassword"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-          required
-        >
-
-        <button id="phoneLoginSubmit" class="auth-submit" type="submit">
-          Log in with phone
-        </button>
-
-        <button
-          id="sendLoginOtpButton"
-          class="link-button"
-          type="button"
-        >
-          Log in using SMS OTP instead
-        </button>
-      </form>
-
-      <!-- PHONE OTP VERIFICATION -->
+      <!-- SMS OTP -->
       <form id="phoneOtpForm" class="auth-form" hidden>
 
         <h2>Verify your phone</h2>
@@ -244,11 +210,7 @@
           required
         >
 
-        <button
-          id="verifyLoginOtpButton"
-          class="auth-submit"
-          type="submit"
-        >
+        <button id="verifyLoginOtpButton" class="auth-submit" type="submit">
           Verify OTP
         </button>
 
@@ -256,12 +218,12 @@
           Resend OTP
         </button>
 
-        <button id="backToPhoneLogin" class="link-button" type="button">
-          ← Back to phone login
+        <button id="backToLogin" class="link-button" type="button">
+          ← Back to login
         </button>
       </form>
 
-      <!-- PASSWORD RESET -->
+      <!-- EMAIL PASSWORD RECOVERY -->
       <form id="newPasswordForm" class="auth-form" hidden>
 
         <label for="newPassword">New password</label>
@@ -319,7 +281,6 @@
 
     function show(text, isError = false) {
       const message = $("loginMessage");
-
       message.textContent = text;
       message.hidden = false;
       message.classList.toggle("error", isError);
@@ -335,29 +296,33 @@
     function showNewPassword() {
       $("pageTitle").textContent = "Set a new password";
       $("loginPageForm").hidden = true;
-      $("phoneLoginForm").hidden = true;
       $("phoneOtpForm").hidden = true;
       $("newPasswordForm").hidden = false;
     }
 
     function showPhoneOtp() {
-      $("phoneLoginForm").hidden = true;
+      $("loginPageForm").hidden = true;
       $("phoneOtpForm").hidden = false;
       $("loginPhoneOtp").value = "";
       $("loginPhoneOtp").focus();
     }
 
-    function showPhoneLogin() {
+    function showLogin() {
       $("phoneOtpForm").hidden = true;
-      $("phoneLoginForm").hidden = false;
-      $("loginPhone").focus();
+      $("newPasswordForm").hidden = true;
+      $("loginPageForm").hidden = false;
+      $("pageTitle").textContent = "Log in";
     }
 
     async function run(button, task) {
+      if (!client) {
+        show("Authentication is unavailable. Please refresh the page.", true);
+        return;
+      }
+
       if (button.disabled) return;
 
       const originalText = button.textContent;
-
       button.disabled = true;
       clearMessage();
 
@@ -372,22 +337,12 @@
       }
     }
 
-    /*
-      Accepts:
-      9876543210
-      +919876543210
-      919876543210
-
-      Stores the number in international format.
-    */
     function normalizeIndianPhone(value) {
       let digits = String(value || "").replace(/\D/g, "");
 
       if (digits.length === 10) {
         digits = "91" + digits;
-      } else if (digits.length === 12 && digits.startsWith("91")) {
-        // Already includes India's country code.
-      } else {
+      } else if (!(digits.length === 12 && digits.startsWith("91"))) {
         throw new Error(
           "Enter a valid 10-digit Indian mobile number, optionally starting with +91."
         );
@@ -400,24 +355,47 @@
       return "+" + digits;
     }
 
+    function getIdentifier() {
+      const value = $("loginIdentifier").value.trim();
+
+      if (!value) {
+        throw new Error("Enter your email address or mobile number.");
+      }
+
+      // An identifier containing @ is treated as an email.
+      if (value.includes("@")) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          throw new Error("Enter a valid email address.");
+        }
+
+        return { type: "email", value };
+      }
+
+      return {
+        type: "phone",
+        value: normalizeIndianPhone(value)
+      };
+    }
+
     function redirectAfterLogin() {
       window.location.href = "./index.html";
     }
 
     if (!client) {
       show("Authentication is unavailable. Please refresh the page.", true);
-    }
-
-    if (client) {
+    } else {
       client.auth.onAuthStateChange(event => {
         if (event === "PASSWORD_RECOVERY") {
-          showNewPassword();
+          $("pageTitle").textContent = "Set a new password";
+          $("loginPageForm").hidden = true;
+          $("phoneOtpForm").hidden = true;
+          $("newPasswordForm").hidden = false;
         }
       });
     }
 
-    // Existing password reset flow.
-    if (new URLSearchParams(location.search).has("reset")) {
+    // Existing email password-recovery callback.
+    if (new URLSearchParams(location.search).has("reset") && client) {
       client.auth.getSession().then(({ data, error }) => {
         if (error) {
           show(error.message, true);
@@ -429,7 +407,6 @@
       });
     }
 
-    // Show or hide the email password.
     $("showPassword").addEventListener("click", () => {
       const input = $("loginPassword");
       const reveal = input.type === "password";
@@ -439,15 +416,19 @@
         reveal ? "Hide password" : "Show password";
     });
 
-    // Existing email login.
+    // Email OR phone + password.
     $("loginPageForm").addEventListener("submit", event => {
       event.preventDefault();
 
       run($("loginSubmit"), async () => {
-        const { error } = await client.auth.signInWithPassword({
-          email: $("loginEmail").value.trim(),
-          password: $("loginPassword").value
-        });
+        const identifier = getIdentifier();
+        const password = $("loginPassword").value;
+
+        const credentials = identifier.type === "email"
+          ? { email: identifier.value, password }
+          : { phone: identifier.value, password };
+
+        const { error } = await client.auth.signInWithPassword(credentials);
 
         if (error) throw error;
 
@@ -455,37 +436,24 @@
       });
     });
 
-    // Phone number + password login.
-    $("phoneLoginForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      run($("phoneLoginSubmit"), async () => {
-        const phone = normalizeIndianPhone($("loginPhone").value);
-        const password = $("phoneLoginPassword").value;
-
-        const { error } = await client.auth.signInWithPassword({
-          phone,
-          password
-        });
-
-        if (error) throw error;
-
-        redirectAfterLogin();
-      });
-    });
-
-    // Request an OTP for an existing phone account.
+    // Request SMS OTP for an existing phone account.
     async function requestPhoneOtp(button) {
       if (otpRequestInProgress) return;
 
       await run(button, async () => {
-        const phone = normalizeIndianPhone($("loginPhone").value);
+        const identifier = getIdentifier();
+
+        if (identifier.type !== "phone") {
+          throw new Error(
+            "Enter your registered mobile number in the login field to receive an SMS OTP."
+          );
+        }
 
         otpRequestInProgress = true;
 
         try {
           const { error } = await client.auth.signInWithOtp({
-            phone,
+            phone: identifier.value,
             options: {
               shouldCreateUser: false
             }
@@ -493,9 +461,9 @@
 
           if (error) throw error;
 
-          pendingPhone = phone;
+          pendingPhone = identifier.value;
           $("otpInstructions").textContent =
-            "Enter the SMS verification code sent to " + phone + ".";
+            "Enter the SMS verification code sent to " + pendingPhone + ".";
 
           showPhoneOtp();
           show("OTP requested. Check your SMS messages.");
@@ -513,7 +481,6 @@
       requestPhoneOtp($("resendLoginOtpButton"));
     });
 
-    // Verify the OTP and sign in to an existing account.
     $("phoneOtpForm").addEventListener("submit", event => {
       event.preventDefault();
 
@@ -540,18 +507,28 @@
       });
     });
 
-    $("backToPhoneLogin").addEventListener("click", () => {
+    $("backToLogin").addEventListener("click", () => {
       clearMessage();
-      showPhoneLogin();
+      showLogin();
     });
 
-    // Existing email password reset.
+    // Password reset remains available for email accounts.
     $("forgotButton").addEventListener("click", () => {
-      if (!$("loginEmail").reportValidity()) return;
+      const value = $("loginIdentifier").value.trim();
+
+      if (!value.includes("@")) {
+        show(
+          "To reset your password, enter the email address linked to your account.",
+          true
+        );
+        return;
+      }
+
+      if (!$("loginIdentifier").reportValidity()) return;
 
       run($("forgotButton"), async () => {
         const { error } = await client.auth.resetPasswordForEmail(
-          $("loginEmail").value.trim(),
+          value,
           {
             redirectTo:
               location.origin + location.pathname + "?reset=1"
@@ -560,13 +537,10 @@
 
         if (error) throw error;
 
-        show(
-          "If an account exists for that email, a reset link is on its way."
-        );
+        show("If an account exists for that email, a reset link is on its way.");
       });
     });
 
-    // Save a new password after email password recovery.
     $("newPasswordForm").addEventListener("submit", event => {
       event.preventDefault();
 
@@ -577,9 +551,7 @@
           throw new Error("Your password must be at least 8 characters.");
         }
 
-        const { error } = await client.auth.updateUser({
-          password
-        });
+        const { error } = await client.auth.updateUser({ password });
 
         if (error) throw error;
 
