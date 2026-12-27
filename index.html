@@ -360,7 +360,7 @@ header .brand span span{color:#ffe14d}
 <script>
 (() => {
   const read = () => { try { return JSON.parse(localStorage.getItem("cart")) || []; } catch { return []; } };
-  const count = () => { document.getElementById("cartCount").textContent = read().length || ""; };
+  const count = () => { document.getElementById("cartCount").textContent = read().reduce((t, i) => t + (i.qty || 1), 0) || ""; };
   const addButtons = box => box.querySelectorAll(".listing-card").forEach(card => {
     const name = card.querySelector("h3"), price = card.querySelector(".listing-price");
     if (!name || !price || card.querySelector(".cart-add")) return;
@@ -369,7 +369,7 @@ header .brand span span{color:#ffe14d}
     button.type = "button"; button.className = "cart-add"; button.textContent = "Add to cart";
     button.addEventListener("click", event => {
       event.stopPropagation();
-      try { localStorage.setItem("cart", JSON.stringify([...read(), { name: name.textContent, price: price.textContent }])); }
+      try { localStorage.setItem("cart", JSON.stringify([...read(), { name: name.textContent, price: price.textContent, image: card.querySelector("img")?.src || "" }])); }
       catch { return; }
       button.textContent = "Added ✓"; count();
     });
