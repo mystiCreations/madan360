@@ -402,5 +402,12 @@ header .brand span span{color:#ffe14d}
   window.addEventListener("pageshow", count);
 })();
 </script>
+<script>
+if (location.hash) {
+  const target = [...document.querySelectorAll(".bottom-nav button[data-target]")]
+    .find(button => "#" + button.dataset.target === location.hash);
+  if (target) target.click();
+}
+</script>
 </body>
 </html>
