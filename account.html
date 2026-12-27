@@ -14,6 +14,18 @@
     .auth-form input { box-sizing:border-box; width:100%; font-size:16px; }
     [hidden] { display:none !important; }
   </style>
+<style>
+body.auth-page{background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed;padding-bottom:110px}
+.auth-header{background:linear-gradient(90deg,#4f8ff7,#8a6cf0);border:0}
+.auth-card{border:0;border-radius:16px;padding:18px}
+.hello{display:flex;align-items:center;gap:12px}
+#avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#ffd43b;font-size:24px;font-weight:800}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto 12px}
+.tiles a{background:#fff;border-radius:12px;padding:16px;font-weight:700;text-decoration:none;color:#10336b}
+.nav{position:fixed;left:10px;right:10px;bottom:8px;display:flex;background:#fff;border-radius:40px;padding:6px;box-shadow:0 2px 12px #0002}
+.nav a{flex:1;text-align:center;font-size:11px;font-weight:700;text-decoration:none;color:#66786e;padding:4px;border-radius:30px}
+.nav a span{display:block;font-size:20px}.nav a.active{background:#dbe9ff;color:#1757c2}
+</style>
 </head>
 <body class="auth-page">
   <header class="auth-header">
@@ -27,6 +39,13 @@
     <div id="message" class="auth-message auth-card" role="status" aria-live="polite">Loading your account…</div>
 
     <div id="content" hidden>
+      <section class="auth-card hello"><div id="avatar"></div><div><b id="hello"></b><br><small>Welcome to Madan 360</small></div></section>
+      <div class="tiles">
+        <a href="./cart.html">🛒 My cart</a>
+        <a href="./cart.html">🔖 Saved items</a>
+        <a href="./index.html#account">🏪 My business</a>
+        <a href="./categories.html">▦ Categories</a>
+      </div>
       <section class="auth-card">
         <h1>My profile</h1>
         <p id="email" style="overflow-wrap:anywhere"></p>
@@ -57,6 +76,10 @@
     </div>
   </main>
 
+  <nav class="nav" aria-label="Main navigation">
+    <a href="./index.html"><span>⌂</span>Home</a><a href="./categories.html"><span>▦</span>Categories</a>
+    <a class="active" href="./account.html"><span>♙</span>Account</a><a href="./cart.html"><span>🛒</span>Cart</a>
+  </nav>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/supabase.js"></script>
   <script>
@@ -77,6 +100,9 @@
       $("email").textContent = email;
       $("fullName").value = data.user.user_metadata.full_name || "";
       $("phone").value = data.user.user_metadata.phone || "";
+      const name = $("fullName").value || email;
+      $("hello").textContent = "Hello, " + name;
+      $("avatar").textContent = name.charAt(0).toUpperCase();
       $("message").hidden = true;
       $("content").hidden = false;
     }
