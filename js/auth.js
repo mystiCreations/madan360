@@ -1358,14 +1358,21 @@ async function loadMyApplicationStatus(userId) {
 const listingTypeSelect = accountElement("listingType");
 const listingDynamicFields = accountElement("listingDynamicFields");
 
+
 function renderListingTypeFields() {
   if (!listingTypeSelect || !listingDynamicFields) return;
 
   const fields = {
     service: [],
     product: [
+      ["brand", "Brand name", "text"],
+      ["model", "Model / variant", "text"],
       ["quantity", "Stock quantity", "number"],
-      ["condition", "Product condition", "text"]
+      ["condition", "Product condition", "text"],
+      ["original_price", "Original / MRP price (₹)", "number"],
+      ["warranty", "Warranty information", "text"],
+      ["highlights", "Key features (one per line)", "textarea"],
+      ["specifications", "Product specifications (one per line)", "textarea"]
     ],
     vehicle: [
       ["vehicle_type", "Vehicle type", "text"],
@@ -1402,10 +1409,19 @@ function renderListingTypeFields() {
       label.htmlFor = "detail_" + name;
       label.textContent = labelText;
 
-      const input = document.createElement("input");
+      const input = document.createElement(
+        inputType === "textarea" ? "textarea" : "input"
+      );
+
       input.id = "detail_" + name;
       input.name = name;
-      input.type = inputType;
+
+      if (inputType !== "textarea") {
+        input.type = inputType;
+      } else {
+        input.rows = 3;
+      }
+
       input.dataset.listingDetail = name;
       input.placeholder = labelText;
 
@@ -1440,6 +1456,7 @@ function renderListingTypeFields() {
   wrapper.append(label, select);
   listingDynamicFields.appendChild(wrapper);
 }
+
 
 if (listingTypeSelect) {
   listingTypeSelect.addEventListener("change", renderListingTypeFields);
