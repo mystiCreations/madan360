@@ -717,151 +717,165 @@ if (heroSearchForm) {
    8. LISTING DETAILS AND CONTACT
    ========================================================= */
 
+
 function openBusinessDetails(listing, source = "marketplace") {
   if (!listing) return;
 
   currentDetailSource = source;
-/* Listing photos in business details */
 
-let photoContainer = $("businessDetailPhotos");
+  const page = $("businessDetails");
+  const card = page?.querySelector(".detail-card");
+  if (!page || !card) return;
 
-if (!photoContainer) {
-  photoContainer = document.createElement("div");
-  photoContainer.id = "businessDetailPhotos";
-  photoContainer.className = "business-detail-photos";
+  const typeInfo = getListingTypeInfo(listing.listing_type);
+  const isProduct = typeInfo.value === "product";
 
-  const detailsPage = $("businessDetails");
+  card.dataset.listingType = isProduct ? "product" : typeInfo.value;
 
-  if (detailsPage) {
-    const titleElement = $("businessDetailTitle");
-
-    if (titleElement && titleElement.parentElement) {
-      titleElement.parentElement.insertBefore(
-        photoContainer,
-        titleElement.nextSibling
-      );
-    } else {
-      detailsPage.prepend(photoContainer);
-    }
-  }
-}
-
-if (photoContainer) {
-  photoContainer.replaceChildren();
-
-  const images = Array.isArray(listing.details?.images)
-    ? listing.details.images
-    : [];
-
-  images.forEach((item, index) => {
-    if (!item || !item.url) return;
-
-    const image = document.createElement("img");
-    image.src = item.url;
-    image.alt =
-      (listing.title || "Listing") + " photo " + (index + 1);
-    image.loading = "lazy";
-
-    image.onerror = () => image.remove();
-
-    photoContainer.appendChild(image);
-  });
-
-  photoContainer.classList.toggle(
-    "hidden",
-    photoContainer.children.length === 0
-  );
-}
   const icon = $("businessDetailIcon");
   const title = $("businessDetailTitle");
   const location = $("businessDetailLocation");
-  const priceElement = $("businessDetailPrice");
+  const price = $("businessDetailPrice");
   const description = $("businessDetailDescription");
   const callButton = $("businessCallButton");
   const noPhoneButton = $("businessNoPhone");
 
+  // Create the photo gallery once and place it above the product title.
+  let gallery = $("businessDetailPhotos");
+
+  if (!gallery) {
+    gallery = document.createElement("div");
+    gallery.id = "businessDetailPhotos";
+    gallery.className = "business-detail-photos";
+  }
+
+  const images = Array.isArray(listing.details?.images)
+    ? listing.details.images.filter(item => item?.url)
+    : [];
+
+  gallery.replaceChildren();
+
+  if (images.length) {
+    images.forEach((item, index) => {
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = (listing.title || "Listing") + " photo " + (index + 1);
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.onerror = () => image.remove();
+      gallery.appendChild(image);
+    });
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "detail-image-placeholder";
+    placeholder.textContent = isProduct ? "🛍️" : categoryIcon(listing.category_id);
+    placeholder.setAttribute("aria-label", "No listing photo available");
+    gallery.appendChild(placeholder);
+  }
+
+  // Put the gallery first inside the product detail card.
+  card.insertBefore(gallery, card.firstChild);
+
   if (icon) {
     icon.textContent = categoryIcon(listing.category_id);
+    icon.classList.toggle("hidden", isProduct);
   }
 
-  if (title) {
-    title.textContent = listing.title || "Local listing";
-  }
+  if (title) title.textContent = listing.title || "Local listing";
 
   if (location) {
-    location.textContent =
-      "📍 " + (listing.location || "Location not provided");
+    location.textContent = listing.location
+      ? "📍 " + listing.location
+      : "Location not provided";
   }
 
-  const price = formatListingPrice(listing);
-
-  if (priceElement) {
-    priceElement.textContent = price;
-    priceElement.classList.toggle("hidden", !price);
+  if (price) {
+    price.textContent = formatListingPrice(listing) || "Price on request";
+    price.classList.toggle("price-not-set", !formatListingPrice(listing));
   }
 
+  // Show the description separately from product information.
   if (description) {
-    const details = [
-      listing.description || "No description has been provided.",
-      "Type: " + getListingTypeInfo(listing.listing_type).label
-    ];
+    description.replaceChildren();
 
-    const availability = getAvailabilityLabel(
-      listing.availability_status
-    );
+    const heading = document.createElement("h3");
+    heading.className = "detail-section-heading";
+    heading.textContent = isProduct ? "Product details" : "About this listing";
+    description.appendChild(heading);
 
-    if (availability) {
-      details.push("Availability: " + availability);
+    const text = document.createElement("p");
+    text.className = "detail-description-text";
+    text.textContent = listing.description || "No description provided.";
+    description.appendChild(text);
+
+    const facts = document.createElement("div");
+    facts.className = "detail-facts";
+
+    const addFact = (label, value) => {
+      if (value === null || value === undefined || value === "") return;
+
+      const row = document.createElement("div");
+      row.className = "detail-fact";
+
+      const name = document.createElement("span");
+      name.className = "detail-fact-label";
+      name.textContent = label;
+
+      const detail = document.createElement("span");
+      detail.className = "detail-fact-value";
+      detail.textContent = String(value);
+
+      row.append(name, detail);
+      facts.appendChild(row);
+    };
+
+    addFact("Listing type", typeInfo.label);
+    addFact("Availability", getAvailabilityLabel(listing.availability_status));
+
+    if (isProduct) {
+      addFact(
+        "Quantity available",
+        listing.quantity === null || listing.quantity === undefined
+          ? ""
+          : listing.quantity
+      );
+
+      const extras = listing.details || {};
+      if (extras.brand) addFact("Brand", extras.brand);
+      if (extras.price_unit) addFact("Sold by", extras.price_unit);
     }
 
-    if (
-      listing.quantity !== null &&
-      listing.quantity !== undefined &&
-      listing.quantity !== "" &&
-      getListingTypeInfo(listing.listing_type).value === "product"
-    ) {
-      details.push("Quantity: " + listing.quantity);
-    }
-
-    description.textContent = details.join("\n\n");
+    if (facts.children.length) description.appendChild(facts);
   }
 
+  // Show the appropriate contact action when a phone number exists.
   const phone = safePhone(listing.contact_phone);
 
-  if (phone) {
-    if (callButton) {
+  if (callButton) {
+    if (phone) {
       callButton.href = "tel:" + phone;
       callButton.classList.remove("hidden");
-      callButton.setAttribute(
-        "aria-label",
-        "Call this listing's provider"
-      );
-    }
-
-    if (noPhoneButton) {
-      noPhoneButton.classList.add("hidden");
-    }
-  } else {
-    if (callButton) {
+      callButton.textContent = isProduct ? "Contact seller" : "Call Business";
+    } else {
       callButton.removeAttribute("href");
       callButton.classList.add("hidden");
     }
-
-    if (noPhoneButton) {
-      noPhoneButton.classList.remove("hidden");
-    }
   }
 
+  if (noPhoneButton) {
+    noPhoneButton.classList.toggle("hidden", Boolean(phone));
+  }
+
+  // Hide other pages and show the details.
   $("marketplaceTop")?.classList.add("hidden");
   $("home")?.classList.add("hidden");
   $("categoryPage")?.classList.add("hidden");
   $("account")?.classList.add("hidden");
-  $("businessDetails")?.classList.remove("hidden");
+  page.classList.remove("hidden");
 
   setStatus("");
-
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 
 function closeBusinessDetails() {
   $("businessDetails")?.classList.add("hidden");
