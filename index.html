@@ -492,5 +492,76 @@ if (location.hash) {
   });
 })();
 </script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const type = $("listingType"), box = $("listingDynamicFields");
+  let kind = "", business = "";
+
+  // business type: [listing type, price unit, name example, extra fields]
+  const service = (unit, example, ...fields) => ["service", unit, example, fields];
+  const SERVICES = {
+    "Electrician": service("fixed", "House wiring and repairs", "Experience (years)", "Visit charge (₹)"),
+    "Plumber": service("fixed", "Pipe and tap repairs", "Experience (years)", "Visit charge (₹)"),
+    "Carpenter": service("per_day", "Doors, windows and furniture", "Experience (years)", "Work you do"),
+    "Mason": service("per_day", "Construction and plaster work", "Experience (years)", "Team size"),
+    "Painter": service("per_day", "House painting", "Experience (years)", "Team size"),
+    "Orchard labour": ["job", "per_day", "Pruning, spraying and picking", ["Work you do", "Team size"]],
+    "Daily-wage labour": ["job", "per_day", "Loading and general work", ["Work you do", "Team size"]],
+    "Driver / Taxi": ["transport", "per_trip", "Taxi from Shopian", ["Routes covered"]],
+    "Tutor": service("per_month", "Maths tuition", "Subjects", "Classes taught"),
+    "Room / Hostel rental": ["property", "per_month", "Room for students", ["Who can stay", "Distance from college"]]
+  };
+
+  function extras() {
+    if (!kind || !business) return;
+    if (kind === "shop") {
+      box.querySelector('[data-listing-detail="condition"]')?.closest(".form-field").remove();
+    }
+    const names = kind === "shop" ? ["Brand", "Pack size (e.g. 1 kg)", "Home delivery (yes/no)"] : (SERVICES[business]?.[3] || ["Experience (years)"]);
+    for (const name of names) {
+      const id = "extra_" + name.replace(/[^a-z]+/gi, "_").toLowerCase();
+      if ($(id)) continue;
+      const field = document.createElement("div"), label = document.createElement("label"), input = document.createElement("input");
+      field.className = "form-field";
+      label.htmlFor = input.id = id;
+      label.textContent = name;
+      input.maxLength = 100;
+      input.dataset.listingDetail = name.replace(/ \(.*\)/, "").replace(/ /g, "_").toLowerCase();
+      field.append(label, input);
+      box.append(field);
+    }
+  }
+
+  function setUp() {
+    const preset = kind === "shop" ? ["product", "per_item", "Basmati rice", []] : SERVICES[business] || service("fixed", business + " service");
+    type.value = preset[0];
+    type.dispatchEvent(new Event("change"));
+    const unit = $("listingPriceUnit");
+    if (unit) unit.value = preset[1];
+    $("listingTitle").placeholder = "e.g. " + preset[2];
+    document.querySelector('label[for="listingTitle"]').textContent = kind === "shop" ? "Product name" : "Service name";
+    document.querySelector('label[for="listingDescription"]').textContent = kind === "shop" ? "Product details" : "Describe your work";
+    extras();
+  }
+
+  // Re-add the extra fields whenever auth.js redraws the form
+  new MutationObserver(() => { extras(); }).observe(box, { childList: true });
+
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    const meta = session?.user?.user_metadata || {};
+    if (!meta.business_type || meta.account_kind === "customer" || meta.business_type === business) return;
+    kind = meta.account_kind;
+    business = meta.business_type;
+    setTimeout(setUp, 0);
+  });
+
+  // Tapping the logo should show Discover only
+  $("brandHome")?.addEventListener("click", () => {
+    $("home").classList.add("hidden");
+    $("account").classList.add("hidden");
+  });
+})();
+</script>
 </body>
 </html>
