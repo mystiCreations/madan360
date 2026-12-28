@@ -492,92 +492,214 @@ if (location.hash) {
   });
 })();
 </script>
-<script>
+
 (() => {
   const $ = id => document.getElementById(id);
-  const type = $("listingType"), box = $("listingDynamicFields");
-  let kind = "", business = "";
+  const type = $("listingType");
+  const box = $("listingDynamicFields");
+  const form = $("listingForm");
 
-  // business type: [listing type, price unit, name example, extra fields]
-  const service = (unit, example, ...fields) => ["service", unit, example, fields];
+  if (!type || !box || !form) return;
+
+  let kind = "";
+  let business = "";
+  let configured = false;
+
+  const service = (unit, example, ...fields) => [
+    "service", unit, example, fields
+  ];
+
   const SERVICES = {
     "Electrician": service("fixed", "House wiring and repairs", "Experience (years)", "Visit charge (₹)"),
     "Plumber": service("fixed", "Pipe and tap repairs", "Experience (years)", "Visit charge (₹)"),
     "Carpenter": service("per_day", "Doors, windows and furniture", "Experience (years)", "Work you do"),
     "Mason": service("per_day", "Construction and plaster work", "Experience (years)", "Team size"),
     "Painter": service("per_day", "House painting", "Experience (years)", "Team size"),
-    "Orchard labour": ["job", "per_day", "Pruning, spraying and picking", ["Work you do", "Team size"]],
-    "Daily-wage labour": ["job", "per_day", "Loading and general work", ["Work you do", "Team size"]],
-    "Driver / Taxi": ["transport", "per_trip", "Taxi from Shopian", ["Routes covered"]],
-    "Tutor": service("per_month", "Maths tuition", "Subjects", "Classes taught"),
-    "Room / Hostel rental": ["property", "per_month", "Room for students", ["Who can stay", "Distance from college"]]
+    "Orchard labour": ["job", "per_day", "Orchard labour service", ["Work you do", "Team size"]],
+    "Daily-wage labour": ["job", "per_day", "Daily-wage labour", ["Work you do", "Team size"]],
+    "Driver / Taxi": ["transport", "per_trip", "Taxi service", ["Routes covered"]],
+    "Tutor": service("per_month", "Tuition classes", "Subjects", "Classes taught"),
+    "Tailor": service("fixed", "Tailoring and alterations", "Experience (years)", "Work you do"),
+    "Beautician / Barber": service("fixed", "Beauty and grooming services", "Services offered", "Experience (years)"),
+    "Photographer": service("fixed", "Photography services", "Events covered", "Experience (years)"),
+    "Room / Hostel rental": ["property", "per_month", "Room or hostel rental", ["Who can stay", "Distance from college"]]
   };
 
-  function extras() {
-    if (!kind || !business) return;
-    if (kind === "shop") {
-      box.querySelector('[data-listing-detail="condition"]')?.closest(".form-field").remove();
-    }
-    const names = kind === "shop" ? ["Brand", "Pack size (e.g. 1 kg)", "Home delivery (yes/no)"] : (SERVICES[business]?.[3] || ["Experience (years)"]);
-    for (const name of names) {
-      const id = "extra_" + name.replace(/[^a-z]+/gi, "_").toLowerCase();
-      if ($(id)) continue;
-      const field = document.createElement("div"), label = document.createElement("label"), input = document.createElement("input");
-      field.className = "form-field";
-      label.htmlFor = input.id = id;
+  const SHOP_TYPES = [
+    "Grocery",
+    "Vegetables & Fruits",
+    "Restaurant / Tiffin",
+    "Bakery",
+    "Books & Stationery",
+    "Clothing",
+    "Hardware",
+    "Electronics",
+    "Other"
+  ];
+
+  function addExtraFields(names) {
+    names.forEach(name => {
+      const key = name
+        .replace(/\s*\(.*?\)/g, "")
+        .replace(/[^a-z0-9]+/gi, "_")
+        .replace(/^_|_$/g, "")
+        .toLowerCase();
+
+      const id = "business_extra_" + key;
+      if ($(id)) return;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "form-field";
+
+      const label = document.createElement("label");
+      label.htmlFor = id;
       label.textContent = name;
-      input.maxLength = 100;
-      input.dataset.listingDetail = name.replace(/ \(.*\)/, "").replace(/ /g, "_").toLowerCase();
-      field.append(label, input);
-      box.append(field);
+
+      const input = document.createElement("input");
+      input.id = id;
+      input.name = id;
+      input.maxLength = 150;
+      input.dataset.listingDetail = key;
+      input.placeholder = name;
+
+      wrapper.append(label, input);
+      box.appendChild(wrapper);
+    });
+  }
+
+  function fillCategory() {
+    const category = $("listingCategory");
+    if (!category || !business) return;
+
+    const wanted = kind === "shop"
+      ? (
+          business === "Restaurant / Tiffin" || business === "Bakery"
+            ? "food & delivery"
+            : "groceries & shops"
+        )
+      : business === "Room / Hostel rental"
+        ? "room rentals"
+        : business === "Tutor"
+          ? "education & learning"
+          : business === "Beautician / Barber"
+            ? "beauty & personal care"
+            : business === "Photographer"
+              ? "events & digital services"
+              : "home & professional services";
+
+    const match = [...category.options].find(
+      option => option.textContent.trim().toLowerCase() === wanted
+    );
+
+    if (match && !category.value) {
+      category.value = match.value;
     }
   }
 
-  function setUp() {
-    const preset = kind === "shop" ? ["product", "per_item", "Basmati rice", []] : SERVICES[business] || service("fixed", business + " service");
-    type.value = preset[0];
+  function configureBusiness() {
+    if (!kind || !business) return;
+
+    const preset = kind === "shop"
+      ? ["product", "per_item", "Basmati rice", ["Brand", "Pack size", "Home delivery (yes/no)"]]
+      : SERVICES[business] || [
+          "service",
+          "fixed",
+          business === "Other" ? "Describe your service" : business + " service",
+          ["Experience (years)"]
+        ];
+
+    const [allowedType, unit, example, extras] = preset;
+
+    // Only the listing type approved for this account is selectable.
+    type.replaceChildren(
+      new Option(
+        allowedType === "product" ? "Products for sale"
+          : allowedType === "transport" ? "Transport service"
+          : allowedType === "property" ? "Property rental"
+          : allowedType === "job" ? "Labour / Work"
+          : "Service",
+        allowedType
+      )
+    );
+
+    type.value = allowedType;
     type.dispatchEvent(new Event("change"));
-    const unit = $("listingPriceUnit");
-    if (unit) unit.value = preset[1];
-    $("listingTitle").placeholder = "e.g. " + preset[2];
-    document.querySelector('label[for="listingTitle"]').textContent = kind === "shop" ? "Product name" : "Service name";
-    document.querySelector('label[for="listingDescription"]').textContent = kind === "shop" ? "Product details" : "Describe your work";
-    extras();
-    fill();
+
+    const priceUnit = $("listingPriceUnit");
+    if (priceUnit) priceUnit.value = unit;
+
+    const title = $("listingTitle");
+    const titleLabel = document.querySelector('label[for="listingTitle"]');
+    const descriptionLabel = document.querySelector('label[for="listingDescription"]');
+
+    if (title) {
+      title.placeholder = "e.g. " + example;
+      if (kind === "shop") title.value = "";
+      else if (business !== "Other" && !title.value) title.value = business;
+    }
+
+    if (titleLabel) {
+      titleLabel.textContent = kind === "shop" ? "Product name" : "Service name";
+    }
+
+    if (descriptionLabel) {
+      descriptionLabel.textContent = kind === "shop"
+        ? "Product details"
+        : "Describe your work or service";
+    }
+
+    addExtraFields(extras);
+    fillCategory();
+    configured = true;
   }
 
-  // Preselect the matching category and name so buyers can find the listing
-  const category = $("listingCategory"), title = $("listingTitle");
-  function fill() {
-    if (!business) return;
-    const wanted = kind === "shop" ? (business === "Restaurant / Tiffin" || business === "Bakery" ? "food & delivery" : "groceries & shops")
-      : business === "Room / Hostel rental" ? "room rentals"
-      : business === "Tutor" ? "education & learning"
-      : business === "Beautician / Barber" ? "beauty & personal care"
-      : business === "Photographer" ? "events & digital services"
-      : "home & professional services";
-    const match = [...category.options].find(o => o.textContent.trim().toLowerCase() === wanted);
-    if (match && !category.value) category.value = match.value;
-    if (kind !== "shop" && business !== "Other" && !title.value) title.value = business;
+  async function loadBusinessType(session) {
+    const user = session?.user;
+    if (!user) return;
+
+    const metadata = user.user_metadata || {};
+    const nextKind = metadata.account_kind || "";
+    const nextBusiness = metadata.business_type || "";
+
+    if (
+      nextKind === "customer" ||
+      !["shop", "provider"].includes(nextKind) ||
+      !nextBusiness
+    ) return;
+
+    if (
+      configured &&
+      kind === nextKind &&
+      business === nextBusiness
+    ) return;
+
+    kind = nextKind;
+    business = nextBusiness;
+    configureBusiness();
   }
-  new MutationObserver(fill).observe(category, { childList: true });
-  $("listingForm").addEventListener("reset", () => setTimeout(fill, 0));
 
-  // Re-add the extra fields whenever auth.js redraws the form
-  new MutationObserver(() => { extras(); }).observe(box, { childList: true });
-
-  window.supabaseClient.auth.onAuthStateChange((event, session) => {
-    const meta = session?.user?.user_metadata || {};
-    if (!meta.business_type || meta.account_kind === "customer" || meta.business_type === business) return;
-    kind = meta.account_kind;
-    business = meta.business_type;
-    setTimeout(setUp, 0);
+  // Load existing sessions as well as future sign-ins.
+  window.supabaseClient.auth.getSession().then(({ data, error }) => {
+    if (!error) loadBusinessType(data.session);
   });
 
-  // Tapping the logo should show Discover only
-  $("brandHome")?.addEventListener("click", () => {
-    $("home").classList.add("hidden");
-    $("account").classList.add("hidden");
+  window.supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (["SIGNED_IN", "INITIAL_SESSION", "USER_UPDATED"].includes(event)) {
+      loadBusinessType(session);
+    }
+  });
+
+  const category = $("listingCategory");
+  if (category) {
+    new MutationObserver(fillCategory).observe(category, {
+      childList: true
+    });
+  }
+
+  form.addEventListener("reset", () => {
+    setTimeout(() => {
+      if (configured) configureBusiness();
+    }, 0);
   });
 })();
 </script>
