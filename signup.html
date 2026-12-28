@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,7 +12,7 @@
     .auth-header { background:#087f5b; }
     .auth-header a, .auth-header .brand span { color:#fff; }
     .auth-card { box-sizing:border-box; width:100%; max-width:420px; margin:0 auto; }
-    .auth-form input, .auth-form select { box-sizing:border-box; width:100%; font-size:16px; }
+    .auth-form input { box-sizing:border-box; width:100%; font-size:16px; }
     .link-button { background:none; border:0; padding:8px 0; color:#087f5b; font-weight:600; cursor:pointer; }
     [hidden] { display:none !important; }
   </style>
@@ -29,39 +30,47 @@
 
   <main class="auth-main">
     <section class="auth-card">
-      <h1>Create your account</h1>
-      <div id="signupMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
+      <h1>Create your customer account</h1>
+      <p>Register to shop, place orders and book services on Madan 360.</p>
+
+      <div id="signupMessage" class="auth-message"
+           role="status" aria-live="polite" hidden></div>
 
       <form id="signupPageForm" class="auth-form">
-        <label for="accountRole">I want to</label>
-        <select id="accountRole" required>
-          <option value="customer">Find services or shop</option>
-          <option value="provider">Offer a service</option>
-          <option value="shop">Sell goods (grocery, shop)</option>
-        </select>
-
-        <label for="businessType" id="typeLabel"></label>
-        <select id="businessType" required></select>
-
         <label for="fullName">Full name</label>
-        <input id="fullName" type="text" autocomplete="name" maxlength="100" required>
+        <input id="fullName" type="text" autocomplete="name"
+               maxlength="100" required>
 
         <label for="phone">Mobile number</label>
-        <input id="phone" type="tel" autocomplete="tel" inputmode="tel"
-          pattern="[+]?[0-9 ]{10,15}" title="Enter 10 to 15 digits" required>
+        <input id="phone" type="tel" autocomplete="tel"
+               inputmode="tel" pattern="[+]?[0-9 ]{10,15}"
+               title="Enter 10 to 15 digits" required>
 
         <label for="signupEmail">Email address</label>
-        <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <input id="signupEmail" type="email" autocomplete="email"
+               placeholder="you@example.com" required>
 
         <label for="signupPassword">Password</label>
-        <input id="signupPassword" type="password" autocomplete="new-password"
-          minlength="8" placeholder="At least 8 characters" required>
-        <button id="showPassword" class="link-button" type="button">Show password</button>
+        <input id="signupPassword" type="password"
+               autocomplete="new-password" minlength="8"
+               placeholder="At least 8 characters" required>
 
-        <button id="signupSubmit" class="auth-submit" type="submit">Create account</button>
+        <button id="showPassword" class="link-button"
+                type="button">Show password</button>
+
+        <button id="signupSubmit" class="auth-submit"
+                type="submit">Create account</button>
       </form>
 
-      <p class="auth-footer">Already have an account? <a href="./login.html">Log in</a></p>
+      <p class="auth-footer">
+        Want to register your business?
+        <a href="./business.html">Register as a seller or service provider</a>
+      </p>
+
+      <p class="auth-footer">
+        Already have an account? <a href="./login.html">Log in</a>
+      </p>
+
       <a class="auth-back" href="./index.html">← Back to marketplace</a>
     </section>
   </main>
@@ -72,20 +81,8 @@
       "https://ioxhxabwaiosiwijtjma.supabase.co",
       "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj"
     );
+
     const $ = id => document.getElementById(id);
-    const TYPES = {
-      provider: ["Electrician","Plumber","Carpenter","Mason","Painter","Orchard labour","Daily-wage labour","Driver / Taxi","Tutor","Tailor","Beautician / Barber","Photographer","Room / Hostel rental","Other"],
-      shop: ["Grocery","Vegetables & Fruits","Restaurant / Tiffin","Bakery","Books & Stationery","Clothing","Hardware","Electronics","Other"],
-      customer: ["Home repairs","Groceries","Food","Room for rent","Books","Transport","Labour","Other"]
-    };
-    const LABELS = { provider: "Your service", shop: "Your shop type", customer: "What do you need most?" };
-    function fillTypes() {
-      const kind = $("accountRole").value;
-      $("typeLabel").textContent = LABELS[kind];
-      $("businessType").replaceChildren(new Option("Choose one", ""), ...TYPES[kind].map(t => new Option(t)));
-    }
-    $("accountRole").addEventListener("change", fillTypes);
-    fillTypes();
 
     function show(text) {
       $("signupMessage").textContent = text;
@@ -96,11 +93,13 @@
       const input = $("signupPassword");
       const reveal = input.type === "password";
       input.type = reveal ? "text" : "password";
-      $("showPassword").textContent = reveal ? "Hide password" : "Show password";
+      $("showPassword").textContent =
+        reveal ? "Hide password" : "Show password";
     });
 
     $("signupPageForm").addEventListener("submit", async event => {
       event.preventDefault();
+
       const button = $("signupSubmit");
       button.disabled = true;
       button.textContent = "Creating account…";
@@ -114,16 +113,19 @@
             data: {
               full_name: $("fullName").value.trim(),
               phone: $("phone").value.trim(),
-              requested_role: $("accountRole").value === "customer" ? "customer" : "provider",
-              account_kind: $("accountRole").value,
-              business_type: $("businessType").value
+              requested_role: "customer",
+              account_kind: "customer"
             }
           }
         });
+
         if (error) throw error;
 
-        if (data.session) location.href = "./index.html";
-        else show("Check your email to confirm your account, then log in.");
+        if (data.session) {
+          location.href = "./index.html";
+        } else {
+          show("Check your email to confirm your account, then log in.");
+        }
       } catch (error) {
         show(error.message || "Unable to create account.");
       } finally {
