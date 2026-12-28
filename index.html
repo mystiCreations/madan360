@@ -543,7 +543,25 @@ if (location.hash) {
     document.querySelector('label[for="listingTitle"]').textContent = kind === "shop" ? "Product name" : "Service name";
     document.querySelector('label[for="listingDescription"]').textContent = kind === "shop" ? "Product details" : "Describe your work";
     extras();
+    fill();
   }
+
+  // Preselect the matching category and name so buyers can find the listing
+  const category = $("listingCategory"), title = $("listingTitle");
+  function fill() {
+    if (!business) return;
+    const wanted = kind === "shop" ? (business === "Restaurant / Tiffin" || business === "Bakery" ? "food & delivery" : "groceries & shops")
+      : business === "Room / Hostel rental" ? "room rentals"
+      : business === "Tutor" ? "education & learning"
+      : business === "Beautician / Barber" ? "beauty & personal care"
+      : business === "Photographer" ? "events & digital services"
+      : "home & professional services";
+    const match = [...category.options].find(o => o.textContent.trim().toLowerCase() === wanted);
+    if (match && !category.value) category.value = match.value;
+    if (kind !== "shop" && business !== "Other" && !title.value) title.value = business;
+  }
+  new MutationObserver(fill).observe(category, { childList: true });
+  $("listingForm").addEventListener("reset", () => setTimeout(fill, 0));
 
   // Re-add the extra fields whenever auth.js redraws the form
   new MutationObserver(() => { extras(); }).observe(box, { childList: true });
