@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f5b">
+  <title>Register Your Business — Madan 360</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    body { background:#f1f5f2; }
+    .business-card {
+      max-width:600px; margin:24px auto; padding:20px;
+      background:#fff; border-radius:16px;
+      box-sizing:border-box;
+    }
+    .business-card label {
+      display:block; margin:15px 0 6px; font-weight:600;
+    }
+    .business-card input, .business-card select,
+    .business-card textarea {
+      width:100%; box-sizing:border-box; font-size:16px;
+    }
+    .business-card textarea { min-height:100px; }
+    .business-card button { margin-top:18px; width:100%; }
+    #message { margin-top:14px; overflow-wrap:anywhere; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="auth-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">
+        <span>Madan 360</span>
+      </a>
+      <a href="./account.html">My account</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="business-card">
+      <h1>Register your business</h1>
+      <p>Apply to sell products or offer services on Madan 360.
+         Your application must be approved before you can publish listings.</p>
+
+      <div id="loginNotice" hidden>
+        <p>Please log in to register your business.</p>
+        <a class="primary-button" href="./login.html">Log in</a>
+      </div>
+
+      <form id="businessForm" hidden>
+        <label for="businessKind">Business account type</label>
+        <select id="businessKind" required>
+          <option value="">Choose account type</option>
+          <option value="shop">Shop / Product seller</option>
+          <option value="provider">Service provider</option>
+        </select>
+
+        <label for="businessType">Business type</label>
+        <select id="businessType" required>
+          <option value="">Choose business type</option>
+        </select>
+
+        <label for="businessName">Business or service name</label>
+        <input id="businessName" maxlength="150" required
+               placeholder="Enter your business name">
+
+        <label for="businessPhone">Business phone</label>
+        <input id="businessPhone" type="tel" maxlength="20"
+               required placeholder="Contact number">
+
+        <label for="businessCategory">Marketplace category</label>
+        <select id="businessCategory" required>
+          <option value="">Loading categories…</option>
+        </select>
+
+        <label for="businessLocation">Business location</label>
+        <input id="businessLocation" maxlength="200" required
+               placeholder="e.g. Pinjoora, Shopian">
+
+        <label for="businessDescription">Describe your business</label>
+        <textarea id="businessDescription" maxlength="1500" required
+                  placeholder="Products you sell or services you provide"></textarea>
+
+        <button id="submitButton" class="primary-button" type="submit">
+          Submit business application
+        </button>
+      </form>
+
+      <div id="message" role="status" aria-live="polite"></div>
+      <p><a href="./index.html">← Return to marketplace</a></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./js/supabase.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const form = $("businessForm");
+    const kind = $("businessKind");
+    const type = $("businessType");
+    const category = $("businessCategory");
+    const message = $("message");
+    const button = $("submitButton");
+
+    const TYPES = {
+      shop: [
+        "Grocery", "Vegetables & Fruits", "Restaurant / Tiffin",
+        "Bakery", "Books & Stationery", "Clothing",
+        "Hardware", "Electronics", "Other"
+      ],
+      provider: [
+        "Electrician", "Plumber", "Carpenter", "Mason", "Painter",
+        "Orchard labour", "Daily-wage labour", "Driver / Taxi",
+        "Tutor", "Tailor", "Beautician / Barber", "Photographer",
+        "Room / Hostel rental", "Other"
+      ]
+    };
+
+    const client = window.supabaseClient;
+
+    function show(text, error = false) {
+      message.textContent = text;
+      message.style.color = error ? "#b42318" : "#087f5b";
+    }
+
+    function fillTypes() {
+      type.replaceChildren(new Option("Choose business type", ""));
+      (TYPES[kind.value] || []).forEach(value => {
+        type.add(new Option(value, value));
+      });
+    }
+
+    kind.addEventListener("change", fillTypes);
+
+    async function start() {
+      if (!client) {
+        show("Unable to connect to Madan 360. Refresh and try again.", true);
+        return;
+      }
+
+      const { data, error } = await client.auth.getSession();
+      if (error) {
+        show(error.message, true);
+        return;
+      }
+
+      if (!data.session) {
+        $("loginNotice").hidden = false;
+        return;
+      }
+
+      form.hidden = false;
+
+      const { data: categories, error: categoryError } = await client
+        .from("categories")
+        .select("id, name")
+        .order("name");
+
+      if (categoryError) {
+        category.replaceChildren(new Option("Unable to load categories", ""));
+        show("Could not load marketplace categories: " +
+             categoryError.message, true);
+        return;
+      }
+
+      category.replaceChildren(new Option("Choose a category", ""));
+      (categories || []).forEach(item => {
+        category.add(new Option(item.name, item.id));
+      });
+
+      const user = data.session.user;
+      $("businessPhone").value = user.user_metadata?.phone || "";
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      const { data: sessionData, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError) {
+        show(sessionError.message, true);
+        return;
+      }
+
+      const user = sessionData.session?.user;
+      if (!user) {
+        show("Your session expired. Please log in again.", true);
+        return;
+      }
+
+      const businessName = $("businessName").value.trim();
+      const phone = $("businessPhone").value.trim();
+      const location = $("businessLocation").value.trim();
+      const description = $("businessDescription").value.trim();
+
+      if (!kind.value || !type.value || !businessName ||
+          !phone || !category.value || !location || !description) {
+        show("Please complete all fields.", true);
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Submitting…";
+      show("");
+
+      try {
+        const { data: existing, error: checkError } = await client
+          .from("provider_applications")
+          .select("id, status")
+          .eq("user_id", user.id)
+          .in("status", ["pending", "approved"])
+          .limit(1);
+
+        if (checkError) throw checkError;
+
+        if (existing?.length) {
+          show("You already have a " + existing[0].status +
+               " business application. Visit My Account to check its status.", true);
+          return;
+        }
+
+        const { error: insertError } = await client
+          .from("provider_applications")
+          .insert({
+            user_id: user.id,
+            business_name: businessName,
+            phone,
+            category_id: Number(category.value),
+            location,
+            description,
+            status: "pending"
+          });
+
+        if (insertError) throw insertError;
+
+        const { error: metadataError } = await client.auth.updateUser({
+          data: {
+            account_kind: kind.value,
+            business_type: type.value,
+            requested_role: "provider"
+          }
+        });
+
+        if (metadataError) {
+          show("Application submitted and pending review, but your business type could not be saved. Contact support before publishing listings.", true);
+          return;
+        }
+
+        form.reset();
+        fillTypes();
+        show("Application submitted successfully! It is pending admin approval. You can check its status under My Account.");
+      } catch (error) {
+        show("Submission failed: " + (error.message || String(error)), true);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Submit business application";
+      }
+    });
+
+    start().catch(error => show(error.message || "Unable to load page.", true));
+  })();
+  </script>
+</body>
+</html>
