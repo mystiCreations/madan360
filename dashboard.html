@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Dashboard — Madan 360</title>
+<style>
+body{margin:0;background:#eef4ff;font-family:Arial,sans-serif;color:#17251f}
+.top{background:linear-gradient(90deg,#4f8ff7,#8a6cf0);color:#fff;padding:18px}.top a{color:#fff;text-decoration:none}
+main{max-width:520px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tiles a{background:#fff;border-radius:14px;padding:18px;text-decoration:none;font-weight:700;color:#10336b}
+select,input,button{box-sizing:border-box;width:100%;padding:11px;margin-top:8px;border:1px solid #ccd;border-radius:8px;font-size:15px}
+button{background:#2874f0;color:#fff;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><a href="./account.html">←</a> <b id="title">My dashboard</b></div>
+<main>
+<div id="message" class="card" role="status">Loading…</div>
+<div id="content" hidden>
+<div class="card">I am here to
+<select id="kind"><option value="customer">Find services or shop</option><option value="provider">Offer a service</option><option value="shop">Sell goods</option></select>
+<span id="typeLabel"></span><select id="type"></select>
+<button id="save">Save</button></div>
+<div class="tiles" id="tiles"></div>
+<div id="listings"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/supabase.js"></script>
+<script>
+const client = window.supabaseClient;
+const $ = id => document.getElementById(id);
+const TYPES = {
+      provider: ["Electrician","Plumber","Carpenter","Mason","Painter","Orchard labour","Daily-wage labour","Driver / Taxi","Tutor","Tailor","Beautician / Barber","Photographer","Room / Hostel rental","Other"],
+      shop: ["Grocery","Vegetables & Fruits","Restaurant / Tiffin","Bakery","Books & Stationery","Clothing","Hardware","Electronics","Other"],
+      customer: ["Home repairs","Groceries","Food","Room for rent","Books","Transport","Labour","Other"]
+    };
+    const LABELS = { provider: "Your service", shop: "Your shop type", customer: "What do you need most?" };
+let user;
+const show = text => { $("message").textContent = text; $("message").hidden = !text; };
+
+function fillTypes(selected) {
+  const kind = $("kind").value;
+  $("typeLabel").textContent = LABELS[kind];
+  $("type").replaceChildren(new Option("Choose one", ""), ...TYPES[kind].map(t => new Option(t)));
+  $("type").value = TYPES[kind].includes(selected) ? selected : "";
+}
+
+async function draw(kind) {
+  $("title").textContent = { customer: "My dashboard", provider: "Service dashboard", shop: "Shop dashboard" }[kind];
+  const links = kind === "customer"
+    ? [["./categories.html","🔎 Find services"],["./cart.html","🛒 My cart"],["./address.html","📍 My address"]]
+    : [["./index.html#account", kind === "shop" ? "➕ Add product" : "➕ Add service"],["./index.html","👀 View marketplace"]];
+  $("tiles").replaceChildren(...links.map(([href, text]) => Object.assign(document.createElement("a"), { href, textContent: text })));
+  $("listings").replaceChildren();
+  if (kind === "customer") return;
+  const { data, error } = await client.from("listings").select("id,title,price,availability_status").eq("owner_id", user.id).eq("status", "active");
+  if (error) return show(error.message);
+  const heading = document.createElement("h3");
+  heading.textContent = data.length ? "Live listings: " + data.length : "No live listings yet. Add your first one.";
+  $("listings").append(heading, ...data.map(card));
+}
+
+function card(item) {
+  const box = document.createElement("div"), name = document.createElement("b"), price = document.createElement("input"),
+    stock = document.createElement("select"), button = document.createElement("button");
+  box.className = "card"; name.textContent = item.title;
+  price.type = "number"; price.min = "0"; price.value = item.price ?? ""; price.setAttribute("aria-label", "Price");
+  stock.append(new Option("Available", "available"), new Option(user.user_metadata.account_kind === "shop" ? "Out of stock" : "Busy", user.user_metadata.account_kind === "shop" ? "out_of_stock" : "busy"));
+  stock.value = item.availability_status || "available";
+  button.textContent = "Update";
+  button.onclick = async () => {
+    const { data, error } = await client.from("listings")
+      .update({ price: price.value === "" ? null : Number(price.value), availability_status: stock.value })
+      .eq("id", item.id).select("id");
+    button.textContent = error || !data.length ? "Couldn't update" : "Updated ✓";
+  };
+  box.append(name, price, stock, button);
+  return box;
+}
+
+$("kind").onchange = () => fillTypes();
+$("save").onclick = async () => {
+  if (!$("type").value) return show("Choose an option first.");
+  const { data, error } = await client.auth.updateUser({ data: { account_kind: $("kind").value, business_type: $("type").value } });
+  if (error) return show(error.message);
+  user = data.user; show("Saved ✓"); draw($("kind").value);
+};
+
+(async () => {
+  const { data } = await client.auth.getUser();
+  if (!data.user) return location.replace("./login.html");
+  user = data.user;
+  const meta = user.user_metadata;
+  $("kind").value = meta.account_kind || (meta.requested_role === "provider" ? "provider" : "customer");
+  fillTypes(meta.business_type);
+  $("content").hidden = false;
+  show("");
+  await draw($("kind").value);
+})().catch(() => show("Couldn't load your dashboard. Reload the page."));
+</script>
+</body>
+</html>
