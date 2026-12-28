@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,110 +6,17 @@
   <meta name="theme-color" content="#087f5b">
   <title>Create Account — Madan 360</title>
   <link rel="stylesheet" href="./css/style.css">
-
   <style>
-    body.auth-page {
-      background: #f1f3f6;
-      padding-bottom: 110px;
-    }
-
-    .auth-header {
-      background: #087f5b;
-    }
-
-    .auth-header a,
-    .auth-header .brand span {
-      color: #fff;
-    }
-
-    .auth-card {
-      box-sizing: border-box;
-      width: 100%;
-      max-width: 420px;
-      margin: 0 auto;
-    }
-
-    .auth-form input,
-    .auth-form select {
-      box-sizing: border-box;
-      width: 100%;
-      font-size: 16px;
-    }
-
-    .auth-form h2 {
-      font-size: 19px;
-      margin: 12px 0;
-    }
-
-    .link-button {
-      display: inline-block;
-      background: none;
-      border: 0;
-      padding: 8px 0;
-      color: #087f5b;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .auth-message.success {
-      color: #087f5b;
-    }
-
-    .auth-message.error {
-      color: #b42318;
-    }
-
-    .auth-form button:disabled {
-      opacity: 0.65;
-      cursor: wait;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: 8px;
-      z-index: 50;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border: 1px solid #e0eae4;
-      border-radius: 40px;
-      background: #fff;
-      padding: 5px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    .bottom-nav a {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      color: #66786e;
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
-      border-radius: 30px;
-      padding: 6px 2px;
-    }
-
-    .bottom-nav a span {
-      font-size: 20px;
-    }
-
-    .bottom-nav a.active {
-      background: #dbe9ff;
-      color: #1757c2;
-    }
+    body.auth-page { background:#f1f3f6; }
+    .auth-header { background:#087f5b; }
+    .auth-header a, .auth-header .brand span { color:#fff; }
+    .auth-card { box-sizing:border-box; width:100%; max-width:420px; margin:0 auto; }
+    .auth-form input, .auth-form select { box-sizing:border-box; width:100%; font-size:16px; }
+    .link-button { background:none; border:0; padding:8px 0; color:#087f5b; font-weight:600; cursor:pointer; }
+    [hidden] { display:none !important; }
   </style>
 </head>
-
 <body class="auth-page">
-
   <header class="auth-header">
     <div class="container header-inner">
       <a class="brand" href="./index.html" aria-label="Madan 360 home">
@@ -123,487 +29,108 @@
 
   <main class="auth-main">
     <section class="auth-card">
+      <h1>Create your account</h1>
+      <div id="signupMessage" class="auth-message" role="status" aria-live="polite" hidden></div>
 
-      <h1 id="pageTitle">Create your account</h1>
-
-      <div
-        id="signupMessage"
-        class="auth-message"
-        role="status"
-        aria-live="polite"
-        hidden
-      ></div>
-
-      <!-- REGISTRATION DETAILS -->
       <form id="signupPageForm" class="auth-form">
-
         <label for="accountRole">I want to</label>
         <select id="accountRole" required>
-          <option value="customer">Find local services</option>
-          <option value="provider">Offer my services</option>
+          <option value="customer">Find services or shop</option>
+          <option value="provider">Offer a service</option>
+          <option value="shop">Sell goods (grocery, shop)</option>
         </select>
+
+        <label for="businessType" id="typeLabel"></label>
+        <select id="businessType" required></select>
 
         <label for="fullName">Full name</label>
-        <input
-          id="fullName"
-          type="text"
-          autocomplete="name"
-          maxlength="100"
-          required
-        >
-
-        <label for="signupMethod">Register using</label>
-        <select id="signupMethod" required>
-          <option value="email">Email address</option>
-          <option value="phone">Mobile number + SMS OTP</option>
-        </select>
-
-        <div id="emailFields">
-          <label for="signupEmail">Email address</label>
-          <input
-            id="signupEmail"
-            type="email"
-            autocomplete="email"
-            placeholder="you@example.com"
-          >
-
-          <label for="signupPassword">Password</label>
-          <input
-            id="signupPassword"
-            type="password"
-            autocomplete="new-password"
-            minlength="8"
-            placeholder="At least 8 characters"
-          >
-
-          <button
-            id="showPassword"
-            class="link-button"
-            type="button"
-          >
-            Show password
-          </button>
-        </div>
-
-        <div id="phoneFields" hidden>
-          <p>
-            We'll send a verification code to your mobile number.
-            You can set your password after verifying your number.
-          </p>
-        </div>
+        <input id="fullName" type="text" autocomplete="name" maxlength="100" required>
 
         <label for="phone">Mobile number</label>
-        <input
-          id="phone"
-          type="tel"
-          autocomplete="tel"
-          inputmode="tel"
-          placeholder="+91 98765 43210"
-          required
-        >
+        <input id="phone" type="tel" autocomplete="tel" inputmode="tel"
+          pattern="[+]?[0-9 ]{10,15}" title="Enter 10 to 15 digits" required>
 
-        <button id="signupSubmit" class="auth-submit" type="submit">
-          Create account
-        </button>
+        <label for="signupEmail">Email address</label>
+        <input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" autocomplete="new-password"
+          minlength="8" placeholder="At least 8 characters" required>
+        <button id="showPassword" class="link-button" type="button">Show password</button>
+
+        <button id="signupSubmit" class="auth-submit" type="submit">Create account</button>
       </form>
 
-      <!-- PHONE OTP VERIFICATION -->
-      <form id="phoneOtpForm" class="auth-form" hidden>
-        <h2>Verify your mobile number</h2>
-
-        <p id="otpInstructions">
-          Enter the verification code sent to your phone.
-        </p>
-
-        <label for="signupOtp">SMS verification code</label>
-        <input
-          id="signupOtp"
-          type="text"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxlength="6"
-          placeholder="Enter 6-digit OTP"
-          required
-        >
-
-        <button id="verifyOtpButton" class="auth-submit" type="submit">
-          Verify mobile number
-        </button>
-
-        <button id="resendOtpButton" class="link-button" type="button">
-          Resend OTP
-        </button>
-
-        <button id="backToSignup" class="link-button" type="button">
-          ← Back to registration
-        </button>
-      </form>
-
-      <!-- SET PASSWORD AFTER PHONE VERIFICATION -->
-      <form id="setPhonePasswordForm" class="auth-form" hidden>
-        <h2>Set your password</h2>
-
-        <p>Your mobile number has been verified. Create a password to
-          finish setting up your account.</p>
-
-        <label for="phoneNewPassword">Password</label>
-        <input
-          id="phoneNewPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          placeholder="At least 8 characters"
-          required
-        >
-
-        <label for="phoneConfirmPassword">Confirm password</label>
-        <input
-          id="phoneConfirmPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          placeholder="Enter the same password again"
-          required
-        >
-
-        <button id="finishPhoneSignup" class="auth-submit" type="submit">
-          Finish registration
-        </button>
-      </form>
-
-      <p class="auth-footer">
-        Already have an account?
-        <a href="./login.html">Log in</a>
-      </p>
-
-      <a class="auth-back" href="./index.html">
-        ← Back to marketplace
-      </a>
-
+      <p class="auth-footer">Already have an account? <a href="./login.html">Log in</a></p>
+      <a class="auth-back" href="./index.html">← Back to marketplace</a>
     </section>
   </main>
 
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="./index.html#marketplaceTop">
-      <span>⌂</span>Discover
-    </a>
-    <a href="./index.html#home">
-      <span>▦</span>Categories
-    </a>
-    <a class="active" href="./account.html">
-      <span>♙</span>Account
-    </a>
-    <a href="./cart.html">
-      <span>🛒</span>Cart
-    </a>
-  </nav>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./js/supabase.js"></script>
-
   <script>
-    "use strict";
-
-    const client = window.supabaseClient;
+    const client = window.supabase.createClient(
+      "https://ioxhxabwaiosiwijtjma.supabase.co",
+      "sb_publishable_pw3L17Ffo22Zj05dw6PsKw_dZNjIaoj"
+    );
     const $ = id => document.getElementById(id);
-
-    let pendingPhone = "";
-    let phoneSignupInProgress = false;
-
-    function show(message, isError = false) {
-      const box = $("signupMessage");
-      box.textContent = message;
-      box.hidden = false;
-      box.classList.toggle("error", isError);
-      box.classList.toggle("success", !isError);
+    const TYPES = {
+      provider: ["Electrician","Plumber","Carpenter","Mason","Painter","Orchard labour","Daily-wage labour","Driver / Taxi","Tutor","Tailor","Beautician / Barber","Photographer","Room / Hostel rental","Other"],
+      shop: ["Grocery","Vegetables & Fruits","Restaurant / Tiffin","Bakery","Books & Stationery","Clothing","Hardware","Electronics","Other"],
+      customer: ["Home repairs","Groceries","Food","Room for rent","Books","Transport","Labour","Other"]
+    };
+    const LABELS = { provider: "Your service", shop: "Your shop type", customer: "What do you need most?" };
+    function fillTypes() {
+      const kind = $("accountRole").value;
+      $("typeLabel").textContent = LABELS[kind];
+      $("businessType").replaceChildren(new Option("Choose one", ""), ...TYPES[kind].map(t => new Option(t)));
     }
+    $("accountRole").addEventListener("change", fillTypes);
+    fillTypes();
 
-    function clearMessage() {
-      $("signupMessage").textContent = "";
-      $("signupMessage").hidden = true;
-      $("signupMessage").classList.remove("error", "success");
+    function show(text) {
+      $("signupMessage").textContent = text;
+      $("signupMessage").hidden = false;
     }
-
-    function normalizeIndianPhone(value) {
-      let digits = String(value || "").replace(/\D/g, "");
-
-      if (digits.length === 10) {
-        digits = "91" + digits;
-      } else if (!(digits.length === 12 && digits.startsWith("91"))) {
-        throw new Error(
-          "Enter a valid 10-digit Indian mobile number, optionally starting with +91."
-        );
-      }
-
-      if (!/^[6-9]\d{9}$/.test(digits.slice(2))) {
-        throw new Error("Enter a valid Indian mobile number.");
-      }
-
-      return "+" + digits;
-    }
-
-    function setBusy(button, busy, text) {
-      if (busy) {
-        button.dataset.originalText = button.textContent;
-        button.disabled = true;
-        button.textContent = text;
-      } else {
-        button.disabled = false;
-        button.textContent =
-          button.dataset.originalText || text;
-      }
-    }
-
-    async function run(button, busyText, task) {
-      if (!client) {
-        show("Authentication is unavailable. Please refresh the page.", true);
-        return;
-      }
-
-      if (button.disabled) return;
-
-      setBusy(button, true, busyText);
-      clearMessage();
-
-      try {
-        await task();
-      } catch (error) {
-        console.error("Registration error:", error);
-        show(error.message || "Unable to complete registration.", true);
-      } finally {
-        setBusy(button, false, busyText);
-      }
-    }
-
-    function updateRegistrationMethod() {
-      const phoneMethod = $("signupMethod").value === "phone";
-
-      $("emailFields").hidden = phoneMethod;
-      $("phoneFields").hidden = !phoneMethod;
-
-      $("signupEmail").required = !phoneMethod;
-      $("signupPassword").required = !phoneMethod;
-
-      $("signupEmail").disabled = phoneMethod;
-      $("signupPassword").disabled = phoneMethod;
-      $("showPassword").hidden = phoneMethod;
-
-      $("signupSubmit").textContent = phoneMethod
-        ? "Send verification code"
-        : "Create account";
-
-      clearMessage();
-    }
-
-    function showOnly(formId, title) {
-      $("pageTitle").textContent = title;
-      $("signupPageForm").hidden = formId !== "signupPageForm";
-      $("phoneOtpForm").hidden = formId !== "phoneOtpForm";
-      $("setPhonePasswordForm").hidden =
-        formId !== "setPhonePasswordForm";
-    }
-
-    $("signupMethod").addEventListener("change", updateRegistrationMethod);
 
     $("showPassword").addEventListener("click", () => {
       const input = $("signupPassword");
       const reveal = input.type === "password";
-
       input.type = reveal ? "text" : "password";
-      $("showPassword").textContent =
-        reveal ? "Hide password" : "Show password";
+      $("showPassword").textContent = reveal ? "Hide password" : "Show password";
     });
 
-    // EMAIL REGISTRATION: existing flow, using the shared Supabase client.
-    async function registerWithEmail() {
-      const fullName = $("fullName").value.trim();
-      const phone = normalizeIndianPhone($("phone").value);
-      const email = $("signupEmail").value.trim();
-      const password = $("signupPassword").value;
-
-      if (!fullName) {
-        throw new Error("Enter your full name.");
-      }
-
-      if (password.length < 8) {
-        throw new Error("Your password must be at least 8 characters.");
-      }
-
-      const { data, error } = await client.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            phone,
-            requested_role: $("accountRole").value
-          }
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        window.location.href = "./index.html";
-      } else {
-        show(
-          "Your registration request was submitted. Check your email to confirm your account before logging in."
-        );
-      }
-    }
-
-    // PHONE REGISTRATION: request an OTP and include profile metadata.
-    async function registerWithPhone() {
-      if (phoneSignupInProgress) return;
-
-      phoneSignupInProgress = true;
+    $("signupPageForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("signupSubmit");
+      button.disabled = true;
+      button.textContent = "Creating account…";
+      $("signupMessage").hidden = true;
 
       try {
-        const fullName = $("fullName").value.trim();
-        const phone = normalizeIndianPhone($("phone").value);
-        const requestedRole = $("accountRole").value;
-
-        if (!fullName) {
-          throw new Error("Enter your full name.");
-        }
-
-        const { error } = await client.auth.signInWithOtp({
-          phone,
+        const { data, error } = await client.auth.signUp({
+          email: $("signupEmail").value.trim(),
+          password: $("signupPassword").value,
           options: {
-            shouldCreateUser: true,
             data: {
-              full_name: fullName,
-              phone,
-              requested_role: requestedRole
+              full_name: $("fullName").value.trim(),
+              phone: $("phone").value.trim(),
+              requested_role: $("accountRole").value === "customer" ? "customer" : "provider",
+              account_kind: $("accountRole").value,
+              business_type: $("businessType").value
             }
           }
         });
-
         if (error) throw error;
 
-        pendingPhone = phone;
-
-        $("otpInstructions").textContent =
-          "Enter the verification code sent to " + phone + ".";
-
-        showOnly("phoneOtpForm", "Verify your mobile number");
-        $("signupOtp").value = "";
-
-        show("Verification code requested. Check your SMS messages.");
-        $("signupOtp").focus();
+        if (data.session) location.href = "./index.html";
+        else show("Check your email to confirm your account, then log in.");
+      } catch (error) {
+        show(error.message || "Unable to create account.");
       } finally {
-        phoneSignupInProgress = false;
+        button.disabled = false;
+        button.textContent = "Create account";
       }
-    }
-
-    $("signupPageForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      const button = $("signupSubmit");
-
-      run(button, "Please wait…", async () => {
-        if ($("signupMethod").value === "phone") {
-          await registerWithPhone();
-        } else {
-          await registerWithEmail();
-        }
-      });
     });
-
-    // Verify the SMS code before allowing password setup.
-    $("phoneOtpForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      run($("verifyOtpButton"), "Verifying…", async () => {
-        if (!pendingPhone) {
-          throw new Error("Please return to registration and request a code.");
-        }
-
-        const token = $("signupOtp").value.trim();
-
-        if (!/^\d{6}$/.test(token)) {
-          throw new Error("Enter the 6-digit verification code.");
-        }
-
-        const { data, error } = await client.auth.verifyOtp({
-          phone: pendingPhone,
-          token,
-          type: "sms"
-        });
-
-        if (error) throw error;
-
-        if (!data.session) {
-          throw new Error(
-            "Phone verification did not create a session. Please try again."
-          );
-        }
-
-        showOnly("setPhonePasswordForm", "Set your password");
-        show("Mobile number verified. Now create your password.");
-      });
-    });
-
-    // Resend the phone verification code.
-    $("resendOtpButton").addEventListener("click", () => {
-      run($("resendOtpButton"), "Sending…", async () => {
-        if (!pendingPhone) {
-          throw new Error("Return to registration and enter your phone number.");
-        }
-
-        const { error } = await client.auth.signInWithOtp({
-          phone: pendingPhone,
-          options: {
-            shouldCreateUser: false
-          }
-        });
-
-        if (error) throw error;
-
-        show("A new verification code has been requested.");
-      });
-    });
-
-    $("backToSignup").addEventListener("click", () => {
-      clearMessage();
-      showOnly("signupPageForm", "Create your account");
-    });
-
-    // Set the password after phone verification.
-    $("setPhonePasswordForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      run($("finishPhoneSignup"), "Finishing registration…", async () => {
-        const password = $("phoneNewPassword").value;
-        const confirmation = $("phoneConfirmPassword").value;
-
-        if (password.length < 8) {
-          throw new Error("Your password must be at least 8 characters.");
-        }
-
-        if (password !== confirmation) {
-          throw new Error("The passwords do not match.");
-        }
-
-        const { error } = await client.auth.updateUser({
-          password
-        });
-
-        if (error) throw error;
-
-        show("Your account is ready. Opening Madan 360…");
-        window.location.href = "./index.html";
-      });
-    });
-
-    // Initial page setup.
-    updateRegistrationMethod();
-
-    if (!client) {
-      show("Authentication is unavailable. Please refresh the page.", true);
-      $("signupSubmit").disabled = true;
-    }
   </script>
 </body>
 </html>
