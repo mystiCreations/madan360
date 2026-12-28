@@ -14,6 +14,12 @@ main{max-width:520px;margin:auto;padding:12px}
 select,input,button{box-sizing:border-box;width:100%;padding:11px;margin-top:8px;border:1px solid #ccd;border-radius:8px;font-size:15px}
 button{background:#2874f0;color:#fff;border:0;font-weight:700}
 </style>
+<style>
+body{padding-bottom:110px}
+.nav{position:fixed;left:10px;right:10px;bottom:8px;display:flex;background:#fff;border-radius:40px;padding:6px;box-shadow:0 2px 12px #0002}
+.nav a{flex:1;text-align:center;font-size:11px;font-weight:700;text-decoration:none;color:#66786e;padding:4px;border-radius:30px}
+.nav a span{display:block;font-size:20px}.nav a.active{background:#dbe9ff;color:#1757c2}
+</style>
 </head>
 <body>
 <div class="top"><a href="./account.html">←</a> <b id="title">My dashboard</b></div>
@@ -28,6 +34,10 @@ button{background:#2874f0;color:#fff;border:0;font-weight:700}
 <div id="listings"></div>
 </div>
 </main>
+<nav class="nav" aria-label="Main navigation">
+<a href="./index.html"><span>⌂</span>Home</a><a href="./categories.html"><span>▦</span>Categories</a>
+<a class="active" href="./account.html"><span>♙</span>Account</a><a href="./cart.html"><span>🛒</span>Cart</a>
+</nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./js/supabase.js"></script>
 <script>
