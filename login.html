@@ -1,744 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#087f5b">
-  <title>Log In — Madan 360</title>
-  <link rel="stylesheet" href="./css/style.css">
-
-  <style>
-    
-/* Madan 360 — modern mobile shopping login */
-:root {
-  --login-blue: #2874f0;
-  --login-blue-dark: #1557bd;
-  --login-text: #172337;
-  --login-muted: #717b8b;
-  --login-border: #dfe4ec;
-}
-
-html {
-  min-height: 100%;
-  background: #f1f4f9;
-}
-
-body.auth-page {
-  min-height: 100vh;
-  margin: 0;
-  padding: 0 0 100px;
-  box-sizing: border-box;
-  background: #f1f4f9;
-  color: var(--login-text);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.auth-header {
-  background: var(--login-blue);
-  color: #fff;
-  padding: 14px 0;
-  box-shadow: 0 2px 8px rgba(23, 35, 55, .10);
-}
-
-.auth-header .header-inner {
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.auth-header a,
-.auth-header .brand,
-.auth-header .brand span {
-  color: #fff;
-  text-decoration: none;
-}
-
-.auth-header .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 21px;
-  font-weight: 800;
-}
-
-.auth-header .brand-icon {
-  font-size: 25px;
-}
-
-.auth-header .header-inner > a:last-child {
-  padding: 10px 15px;
-  border: 1px solid rgba(255,255,255,.65);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.auth-main {
-  display: block;
-  width: 100%;
-  max-width: 520px;
-  box-sizing: border-box;
-  margin: 24px auto;
-  padding: 0 14px;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: none;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 24px 20px;
-  border: 1px solid #e6eaf0;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 5px 24px rgba(23, 35, 55, .05);
-}
-
-.auth-card h1,
-#pageTitle {
-  margin: 0 0 8px;
-  color: var(--login-text);
-  font-size: 27px;
-  line-height: 1.3;
-  font-weight: 800;
-}
-
-#loginMessage {
-  margin: 0 0 16px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #f3f6fb;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-#loginMessage.success {
-  color: #137443;
-  background: #eaf8ef;
-}
-
-#loginMessage.error {
-  color: #b42318;
-  background: #fff0ee;
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 20px;
-}
-
-.auth-form label {
-  margin-top: 5px;
-  color: #303b4d;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.auth-form input {
-  display: block;
-  width: 100%;
-  min-height: 49px;
-  box-sizing: border-box;
-  margin: 0 0 7px;
-  padding: 12px 13px;
-  border: 1px solid var(--login-border);
-  border-radius: 9px;
-  outline: none;
-  background: #fff;
-  color: var(--login-text);
-  font-size: 16px;
-  box-shadow: none;
-}
-
-.auth-form input:focus {
-  border-color: var(--login-blue);
-  box-shadow: 0 0 0 3px rgba(40, 116, 240, .12);
-}
-
-.auth-form input::placeholder {
-  color: #98a1af;
-}
-
-.auth-submit {
-  display: block;
-  width: 100%;
-  min-height: 49px;
-  margin: 8px 0 0;
-  padding: 13px 16px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--login-blue);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: none;
-}
-
-.auth-submit:active {
-  background: var(--login-blue-dark);
-}
-
-.auth-form .link-button {
-  align-self: flex-start;
-  min-height: 38px;
-  padding: 7px 0;
-  border: 0;
-  background: transparent;
-  color: var(--login-blue);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-#showPassword {
-  align-self: flex-end;
-  margin-top: -8px;
-}
-
-#sendLoginOtpButton,
-#forgotButton {
-  align-self: center;
-  text-align: center;
-  min-height: 40px;
-}
-
-.auth-form h2 {
-  margin: 0 0 8px;
-  color: var(--login-text);
-  font-size: 19px;
-}
-
-#otpInstructions {
-  color: var(--login-muted);
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.auth-footer {
-  margin: 24px 0 12px;
-  color: var(--login-muted);
-  font-size: 14px;
-  line-height: 1.6;
-  text-align: center;
-}
-
-.auth-footer a {
-  color: var(--login-blue);
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.auth-back {
-  display: block;
-  margin-top: 16px;
-  color: var(--login-blue);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-}
-
-.auth-form button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-/* Fixed navigation without covering the form */
-.bottom-nav {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 8px;
-  z-index: 50;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
-  box-sizing: border-box;
-  padding: 6px;
-  border: 1px solid #e2e7ef;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, .98);
-  box-shadow: 0 4px 20px rgba(23, 35, 55, .12);
-}
-
-.bottom-nav a {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 2px;
-  border-radius: 12px;
-  color: #697586;
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.bottom-nav a span {
-  font-size: 20px;
-  line-height: 1.2;
-}
-
-.bottom-nav a.active {
-  background: #e8f0fe;
-  color: var(--login-blue);
-}
-
-@media (max-width: 380px) {
-  .auth-main {
-    margin-top: 14px;
-    padding: 0 10px;
-  }
-
-  .auth-card {
-    padding: 20px 15px;
-  }
-
-  .auth-card h1,
-  #pageTitle {
-    font-size: 24px;
-  }
-}
-
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f8ff7">
+<title>Log In — Madan 360</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding-bottom:110px;font-family:Arial,sans-serif;color:#17251f;background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed}
+.top{background:linear-gradient(90deg,#4f8ff7,#8a6cf0);color:#fff;text-align:center;padding:24px 16px 48px;border-radius:0 0 24px 24px;font-size:22px;font-weight:800}
+main{max-width:420px;margin:-28px auto 0;padding:0 12px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px #0000000f}
+h1{margin:0 0 6px;font-size:23px;color:#10336b}
+label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}
+input{width:100%;padding:13px;border:1px solid #ccd6e8;border-radius:10px;font-size:16px}
+.main{width:100%;margin-top:16px;padding:14px;border:0;border-radius:10px;background:#2874f0;color:#fff;font-size:15px;font-weight:700}
+.link{display:block;margin:6px auto 0;padding:8px;border:0;background:none;color:#1757c2;font-weight:700}
+button:disabled{opacity:.6}
+#loginMessage{padding:11px;border-radius:10px;background:#eaf8ef;color:#137443;font-size:13px}
+#loginMessage.error{background:#fff0ee;color:#b42318}
+.foot{text-align:center;font-size:14px}a{color:#1757c2}
+.nav{position:fixed;left:10px;right:10px;bottom:8px;display:flex;background:#fff;border-radius:40px;padding:6px;box-shadow:0 2px 12px #0002}
+.nav a{flex:1;text-align:center;font-size:11px;font-weight:700;text-decoration:none;color:#66786e;padding:4px;border-radius:30px}
+.nav a span{display:block;font-size:20px}.nav a.active{background:#dbe9ff;color:#1757c2}
+</style>
 </head>
+<body>
+<div class="top">Madan 360</div>
+<main>
+<div class="card">
+<h1 id="pageTitle">Log in</h1>
+<div id="loginMessage" role="status" aria-live="polite" hidden></div>
 
-<body class="auth-page">
-
-  <header class="auth-header">
-    <div class="container header-inner">
-      <a class="brand" href="./index.html" aria-label="Madan 360 home">
-        <span class="brand-icon">🍎</span>
-        <span>Madan <span>360</span></span>
-      </a>
-      <a href="./signup.html">Sign up</a>
-    </div>
-  </header>
-
-  <main class="auth-main">
-    <section class="auth-card">
-
-      <h1 id="pageTitle">Log in</h1>
-
-      <div
-        id="loginMessage"
-        class="auth-message"
-        role="status"
-        aria-live="polite"
-        hidden
-      ></div>
-
-      <!-- ONE FIELD FOR EMAIL OR PHONE -->
-      <form id="loginPageForm" class="auth-form">
-
-        <label for="loginIdentifier">Email address or mobile number</label>
-        <input
-          id="loginIdentifier"
-          type="text"
-          inputmode="text"
-          autocomplete="username"
-          placeholder="Email or +91 98765 43210"
-          required
-        >
-
-        <label for="loginPassword">Password</label>
-        <input
-          id="loginPassword"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Enter your password"
-          required
-        >
-
-        <button id="showPassword" class="link-button" type="button">
-          Show password
-        </button>
-
-        <button id="loginSubmit" class="auth-submit" type="submit">
-          Log in
-        </button>
-
-        <button id="sendLoginOtpButton" class="link-button" type="button">
-          Log in using SMS OTP instead
-        </button>
-
-        <button id="forgotButton" class="link-button" type="button">
-          Forgot password?
-        </button>
-      </form>
-
-
-<!-- SMS OTP LOGIN -->
-<form id="phoneOtpForm" class="auth-form" hidden>
-
-  <h2>Log in using SMS OTP</h2>
-
-  <label for="otpPhoneNumber">Mobile number</label>
-  <input
-    id="otpPhoneNumber"
-    type="tel"
-    inputmode="tel"
-    autocomplete="tel"
-    placeholder="+91 98765 43210"
-    required
-  >
-
-  <button id="requestOtpButton" class="auth-submit" type="button">
-    Send verification code
-  </button>
-
-  <div id="otpVerificationFields" hidden>
-    <p id="otpInstructions">
-      Enter the verification code sent to your mobile number.
-    </p>
-
-    <label for="loginPhoneOtp">SMS verification code</label>
-    <input
-      id="loginPhoneOtp"
-      type="text"
-      inputmode="numeric"
-      autocomplete="one-time-code"
-      placeholder="Enter 6-digit OTP"
-      pattern="[0-9]{6}"
-      maxlength="6"
-    >
-
-    <button id="verifyLoginOtpButton" class="auth-submit" type="submit">
-      Verify OTP and log in
-    </button>
-
-    <button id="resendLoginOtpButton" class="link-button" type="button">
-      Resend OTP
-    </button>
-  </div>
-
-  <button id="backToLogin" class="link-button" type="button">
-    ← Back to login
-  </button>
+<form id="loginPageForm">
+<label for="loginIdentifier">Email or mobile number</label>
+<input id="loginIdentifier" autocomplete="username" required>
+<label for="loginPassword">Password</label>
+<input id="loginPassword" type="password" autocomplete="current-password" required>
+<button id="showPassword" class="link" type="button">Show password</button>
+<button id="loginSubmit" class="main">Log in</button>
+<button id="forgotButton" class="link" type="button">Forgot password?</button>
+<button id="sendLoginOtpButton" class="link" type="button">Log in with SMS OTP</button>
 </form>
 
-      <!-- EMAIL PASSWORD RECOVERY -->
-      <form id="newPasswordForm" class="auth-form" hidden>
+<form id="phoneOtpForm" hidden>
+<label for="otpPhoneNumber">Mobile number</label>
+<input id="otpPhoneNumber" type="tel" autocomplete="tel" placeholder="+91" required>
+<button id="requestOtpButton" class="main" type="button">Send code</button>
+<div id="otpFields" hidden>
+<label for="loginPhoneOtp">6-digit code</label>
+<input id="loginPhoneOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+<button id="verifyButton" class="main">Verify and log in</button>
+</div>
+<button id="backToLogin" class="link" type="button">← Back</button>
+</form>
 
-        <label for="newPassword">New password</label>
-        <input
-          id="newPassword"
-          type="password"
-          autocomplete="new-password"
-          minlength="8"
-          required
-        >
+<form id="newPasswordForm" hidden>
+<label for="newPassword">New password</label>
+<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button class="main">Save new password</button>
+</form>
 
-        <button class="auth-submit" type="submit">
-          Save new password
-        </button>
-      </form>
+<p class="foot">New to Madan 360? <a href="./signup.html">Create an account</a></p>
+</div>
+</main>
+<nav class="nav" aria-label="Main navigation">
+<a href="./index.html"><span>⌂</span>Discover</a><a href="./categories.html"><span>▦</span>Categories</a>
+<a class="active" href="./account.html"><span>♙</span>Account</a><a href="./cart.html"><span>🛒</span>Cart</a>
+</nav>
 
-      <p class="auth-footer">
-        New to Madan 360?
-        <a href="./signup.html">Create an account</a>
-      </p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./js/supabase.js"></script>
+<script>
+const client = window.supabaseClient;
+const $ = id => document.getElementById(id);
+let pendingPhone = "";
 
-      <a class="auth-back" href="./index.html">
-        ← Back to marketplace
-      </a>
-
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Main navigation">
-    <a href="./index.html#marketplaceTop">
-      <span>⌂</span>Discover
-    </a>
-    <a href="./index.html#home">
-      <span>▦</span>Categories
-    </a>
-    <a class="active" href="./account.html">
-      <span>♙</span>Account
-    </a>
-    <a href="./cart.html">
-      <span>🛒</span>Cart
-    </a>
-  </nav>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./js/supabase.js"></script>
-
-  <script>
-    "use strict";
-
-    const client = window.supabaseClient;
-    const $ = id => document.getElementById(id);
-
-    let pendingPhone = "";
-    let otpRequestInProgress = false;
-
-    function show(text, isError = false) {
-      const message = $("loginMessage");
-      message.textContent = text;
-      message.hidden = false;
-      message.classList.toggle("error", isError);
-      message.classList.toggle("success", !isError);
-    }
-
-    function clearMessage() {
-      $("loginMessage").textContent = "";
-      $("loginMessage").hidden = true;
-      $("loginMessage").classList.remove("error", "success");
-    }
-
-    function showNewPassword() {
-      $("pageTitle").textContent = "Set a new password";
-      $("loginPageForm").hidden = true;
-      $("phoneOtpForm").hidden = true;
-      $("newPasswordForm").hidden = false;
-    }
-
-    
-function showPhoneOtp() {
-  $("loginPageForm").hidden = true;
-  $("phoneOtpForm").hidden = false;
-  $("otpVerificationFields").hidden = true;
-  $("loginPhoneOtp").value = "";
-  clearMessage();
-  $("otpPhoneNumber").focus();
+function show(text, isError = false) {
+  $("loginMessage").textContent = text;
+  $("loginMessage").hidden = !text;
+  $("loginMessage").classList.toggle("error", isError);
 }
+function view(id, title) {
+  for (const form of ["loginPageForm", "phoneOtpForm", "newPasswordForm"]) $(form).hidden = form !== id;
+  $("pageTitle").textContent = title;
+  show("");
+}
+async function run(button, task) {
+  if (button.disabled) return;
+  button.disabled = true;
+  show("");
+  try { await task(); }
+  catch (error) { show(error.message || "Something went wrong. Try again.", true); }
+  finally { button.disabled = false; }
+}
+function check({ error }) { if (error) throw error; }
+function phoneNumber(value) {
+  let digits = value.replace(/\D/g, "");
+  if (digits.length === 10) digits = "91" + digits;
+  if (!/^91[6-9]\d{9}$/.test(digits)) throw new Error("Enter a valid 10-digit mobile number.");
+  return "+" + digits;
+}
+const goHome = () => { location.href = "./index.html"; };
 
-
-    function showLogin() {
-      $("phoneOtpForm").hidden = true;
-      $("newPasswordForm").hidden = true;
-      $("loginPageForm").hidden = false;
-      $("pageTitle").textContent = "Log in";
-    }
-
-    async function run(button, task) {
-      if (!client) {
-        show("Authentication is unavailable. Please refresh the page.", true);
-        return;
-      }
-
-      if (button.disabled) return;
-
-      const originalText = button.textContent;
-      button.disabled = true;
-      clearMessage();
-
-      try {
-        await task();
-      } catch (error) {
-        console.error("Authentication error:", error);
-        show(error.message || "Something went wrong. Please try again.", true);
-      } finally {
-        button.disabled = false;
-        button.textContent = originalText;
-      }
-    }
-
-    function normalizeIndianPhone(value) {
-      let digits = String(value || "").replace(/\D/g, "");
-
-      if (digits.length === 10) {
-        digits = "91" + digits;
-      } else if (!(digits.length === 12 && digits.startsWith("91"))) {
-        throw new Error(
-          "Enter a valid 10-digit Indian mobile number, optionally starting with +91."
-        );
-      }
-
-      if (!/^[6-9]\d{9}$/.test(digits.slice(2))) {
-        throw new Error("Enter a valid Indian mobile number.");
-      }
-
-      return "+" + digits;
-    }
-
-    function getIdentifier() {
-      const value = $("loginIdentifier").value.trim();
-
-      if (!value) {
-        throw new Error("Enter your email address or mobile number.");
-      }
-
-      // An identifier containing @ is treated as an email.
-      if (value.includes("@")) {
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-          throw new Error("Enter a valid email address.");
-        }
-
-        return { type: "email", value };
-      }
-
-      return {
-        type: "phone",
-        value: normalizeIndianPhone(value)
-      };
-    }
-
-    function redirectAfterLogin() {
-      window.location.href = "./index.html";
-    }
-
-    if (!client) {
-      show("Authentication is unavailable. Please refresh the page.", true);
-    } else {
-      client.auth.onAuthStateChange(event => {
-        if (event === "PASSWORD_RECOVERY") {
-          $("pageTitle").textContent = "Set a new password";
-          $("loginPageForm").hidden = true;
-          $("phoneOtpForm").hidden = true;
-          $("newPasswordForm").hidden = false;
-        }
-      });
-    }
-
-    // Existing email password-recovery callback.
-    if (new URLSearchParams(location.search).has("reset") && client) {
-      client.auth.getSession().then(({ data, error }) => {
-        if (error) {
-          show(error.message, true);
-        } else if (data.session) {
-          showNewPassword();
-        } else {
-          show("This reset link has expired. Request a new one.", true);
-        }
-      });
-    }
-
-    $("showPassword").addEventListener("click", () => {
-      const input = $("loginPassword");
-      const reveal = input.type === "password";
-
-      input.type = reveal ? "text" : "password";
-      $("showPassword").textContent =
-        reveal ? "Hide password" : "Show password";
-    });
-
-    // Email OR phone + password.
-    $("loginPageForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      run($("loginSubmit"), async () => {
-        const identifier = getIdentifier();
-        const password = $("loginPassword").value;
-
-        const credentials = identifier.type === "email"
-          ? { email: identifier.value, password }
-          : { phone: identifier.value, password };
-
-        const { error } = await client.auth.signInWithPassword(credentials);
-
-        if (error) throw error;
-
-        redirectAfterLogin();
-      });
-    });
-
-    // Request SMS OTP for an existing phone account.
-    
-async function requestPhoneOtp(button) {
-  await run(button, async () => {
-    const phone = normalizeIndianPhone($("otpPhoneNumber").value);
-
-    const { error } = await client.auth.signInWithOtp({
-      phone,
-      options: {
-        shouldCreateUser: false
-      }
-    });
-
-    if (error) throw error;
-
-    pendingPhone = phone;
-    $("otpInstructions").textContent =
-      "Enter the SMS verification code sent to " + phone + ".";
-
-    $("otpVerificationFields").hidden = false;
-    $("loginPhoneOtp").required = true;
-    $("loginPhoneOtp").focus();
-
-    show("Verification code requested. Check your SMS messages.");
+client.auth.onAuthStateChange(event => {
+  if (event === "PASSWORD_RECOVERY") view("newPasswordForm", "Set a new password");
+});
+if (new URLSearchParams(location.search).has("reset")) {
+  client.auth.getSession().then(({ data }) => {
+    if (data.session) view("newPasswordForm", "Set a new password");
+    else show("This reset link has expired. Request a new one.", true);
   });
 }
 
-$("sendLoginOtpButton").addEventListener("click", () => {
-  showPhoneOtp();
+$("showPassword").onclick = () => {
+  const reveal = $("loginPassword").type === "password";
+  $("loginPassword").type = reveal ? "text" : "password";
+  $("showPassword").textContent = reveal ? "Hide password" : "Show password";
+};
+
+$("loginPageForm").onsubmit = event => {
+  event.preventDefault();
+  run($("loginSubmit"), async () => {
+    const id = $("loginIdentifier").value.trim();
+    const password = $("loginPassword").value;
+    check(await client.auth.signInWithPassword(id.includes("@") ? { email: id, password } : { phone: phoneNumber(id), password }));
+    goHome();
+  });
+};
+
+$("forgotButton").onclick = () => {
+  const email = $("loginIdentifier").value.trim();
+  if (!email.includes("@")) return show("Type your email above, then tap Forgot password.", true);
+  run($("forgotButton"), async () => {
+    check(await client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + "?reset=1" }));
+    show("If an account exists for that email, a reset link is on its way.");
+  });
+};
+
+$("sendLoginOtpButton").onclick = () => view("phoneOtpForm", "Log in with OTP");
+$("backToLogin").onclick = () => view("loginPageForm", "Log in");
+
+$("requestOtpButton").onclick = () => run($("requestOtpButton"), async () => {
+  const phone = phoneNumber($("otpPhoneNumber").value);
+  check(await client.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } }));
+  pendingPhone = phone;
+  $("otpFields").hidden = false;
+  $("requestOtpButton").textContent = "Resend code";
+  show("Code sent. Check your messages.");
 });
 
-$("requestOtpButton").addEventListener("click", () => {
-  requestPhoneOtp($("requestOtpButton"));
-});
+$("phoneOtpForm").onsubmit = event => {
+  event.preventDefault();
+  if (!pendingPhone) return $("requestOtpButton").click();
+  run($("verifyButton"), async () => {
+    check(await client.auth.verifyOtp({ phone: pendingPhone, token: $("loginPhoneOtp").value.trim(), type: "sms" }));
+    goHome();
+  });
+};
 
-$("resendLoginOtpButton").addEventListener("click", () => {
-  requestPhoneOtp($("resendLoginOtpButton"));
-});
-
-$("backToLogin").addEventListener("click", () => {
-  clearMessage();
-  showLogin();
-});
-
-
-    // Password reset remains available for email accounts.
-    $("forgotButton").addEventListener("click", () => {
-      const value = $("loginIdentifier").value.trim();
-
-      if (!value.includes("@")) {
-        show(
-          "To reset your password, enter the email address linked to your account.",
-          true
-        );
-        return;
-      }
-
-      if (!$("loginIdentifier").reportValidity()) return;
-
-      run($("forgotButton"), async () => {
-        const { error } = await client.auth.resetPasswordForEmail(
-          value,
-          {
-            redirectTo:
-              location.origin + location.pathname + "?reset=1"
-          }
-        );
-
-        if (error) throw error;
-
-        show("If an account exists for that email, a reset link is on its way.");
-      });
-    });
-
-    $("newPasswordForm").addEventListener("submit", event => {
-      event.preventDefault();
-
-      run(event.submitter, async () => {
-        const password = $("newPassword").value;
-
-        if (password.length < 8) {
-          throw new Error("Your password must be at least 8 characters.");
-        }
-
-        const { error } = await client.auth.updateUser({ password });
-
-        if (error) throw error;
-
-        redirectAfterLogin();
-      });
-    });
-  </script>
+$("newPasswordForm").onsubmit = event => {
+  event.preventDefault();
+  run(event.submitter, async () => {
+    check(await client.auth.updateUser({ password: $("newPassword").value }));
+    goHome();
+  });
+};
+</script>
 </body>
 </html>
