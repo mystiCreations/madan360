@@ -1,45 +1,40 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#087f5b">
-  <title>Categories — Madan 360</title>
-  <link rel="stylesheet" href="./css/style.css">
-  <style>
-    body { margin:0; background:#f1f3f6; }
-    .auth-header { background:#087f5b; }
-    .auth-header a, .auth-header .brand span { color:#fff; }
-    #filter { box-sizing:border-box; width:100%; margin:12px 0; padding:12px; border:1px solid #d9e0dd; border-radius:8px; font-size:16px; }
-    #grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px; padding-bottom:24px; }
-    .tile { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 6px; background:#fff; border-radius:10px; color:#1f2937; text-align:center; text-decoration:none; font-size:13px; font-weight:600; }
-    .tile span { font-size:28px; }
-    [hidden] { display:none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f8ff7">
+<title>Categories — Madan 360</title>
 <style>
-body{padding-bottom:110px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding-bottom:110px;font-family:Arial,sans-serif;color:#17251f;background:linear-gradient(#cfe0ff,#eee6ff 45%,#fff3e6) fixed}
+.top{background:linear-gradient(90deg,#4f8ff7,#8a6cf0);color:#fff;text-align:center;padding:22px 16px 40px;border-radius:0 0 24px 24px}
+.top a{color:#fff;text-decoration:none;font-size:22px;font-weight:800}
+main{max-width:480px;margin:-24px auto 0;padding:0 12px}
+#filter{width:100%;padding:14px;border:2px solid #2874f0;border-radius:12px;font-size:16px;background:#fff}
+h1{font-size:19px;color:#10336b;margin:18px 2px 10px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border-radius:18px;background:#ffe9b8;text-align:center;text-decoration:none;color:#17251f;font-size:13px;font-weight:700;box-shadow:0 3px 10px #0000000d}
+.tile:nth-child(4n+2){background:#ffd9e4}.tile:nth-child(4n+3){background:#d3f1dc}.tile:nth-child(4n){background:#d6e6ff}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile span{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px}
 .nav{position:fixed;left:10px;right:10px;bottom:8px;display:flex;background:#fff;border-radius:40px;padding:6px;box-shadow:0 2px 12px #0002}
 .nav a{flex:1;text-align:center;font-size:11px;font-weight:700;text-decoration:none;color:#66786e;padding:4px;border-radius:30px}
 .nav a span{display:block;font-size:20px}.nav a.active{background:#dbe9ff;color:#1757c2}
 </style>
 </head>
 <body>
-  <header class="auth-header">
-    <div class="container header-inner">
-      <a class="brand" href="./index.html"><span class="brand-icon">🍎</span><span>Madan <span>360</span></span></a>
-      <a href="./index.html">Home</a>
-    </div>
-  </header>
+  <header class="top"><a href="./index.html">Madan 360</a></header>
 
-  <main class="container">
-    <h1>All categories</h1>
+  <main>
     <input id="filter" type="search" placeholder="Search categories" aria-label="Search categories">
+    <h1>All categories</h1>
     <div id="grid"></div>
     <p id="none" hidden>No matching category. Try another word.</p>
   </main>
 
   <nav class="nav" aria-label="Main navigation">
-    <a href="./index.html"><span>⌂</span>Home</a><a class="active" href="./categories.html"><span>▦</span>Categories</a>
+    <a href="./index.html"><span>⌂</span>Discover</a><a class="active" href="./categories.html"><span>▦</span>Categories</a>
     <a href="./account.html"><span>♙</span>Account</a><a href="./cart.html"><span>🛒</span>Cart</a>
   </nav>
   <script>
