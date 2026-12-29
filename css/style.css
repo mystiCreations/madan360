@@ -2251,111 +2251,16 @@ header .brand span span { color: #fff; }
   text-align: center;
 }
 #categories .category-arrow { display: none; }
-/* Madan 360: business registration. Load AFTER style.css */
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap");
-
-:root {
-  --pine: #06382b;
-  --green: #087f5b;
-  --mint: #e7f3ed;
-  --saffron: #ffb224;
-  --ink: #10231d;
-  --muted: #52665e;
-  --line: #cddcd4;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: var(--ink);
-  font: 400 16px/1.6 Figtree, system-ui, sans-serif;
-  background: linear-gradient(var(--pine) 0 330px, var(--mint) 330px);
-  background-color: var(--mint);
-  background-repeat: no-repeat;
-}
-
-/* Header */
-body .auth-header { background: transparent; border: 0; box-shadow: none; }
-body .header-inner {
-  display: flex; justify-content: space-between; align-items: center;
-  max-width: 640px; margin: 0 auto; padding: 18px 20px;
-}
-body .auth-header a { color: #fff; text-decoration: none; font-weight: 700; }
-body .brand { font: 800 1.45rem "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; }
-/* The "360" ring */
-body .brand::before {
-  content: ""; display: inline-block; width: 22px; height: 22px;
-  margin-right: 10px; vertical-align: -3px; border-radius: 50%;
-  border: 5px solid var(--saffron); border-right-color: #fff;
-  transition: transform .8s ease;
-}
-body .brand:hover::before { transform: rotate(360deg); }
-body .header-inner > a:last-child {
-  padding: 8px 16px; border: 1px solid #ffffff55; border-radius: 99px; font-size: .9rem;
-}
-
-/* Card */
-body main.container { max-width: 640px; margin: 0 auto; padding: 0 14px 40px; }
-body .business-card {
-  margin: 14px 0; padding: clamp(22px, 6vw, 40px);
-  background: #fff; border-radius: 28px 28px 14px 14px;
-  border-top: 8px solid var(--saffron);
-  box-shadow: 0 30px 60px -30px #06382b80;
-}
-body .business-card h1 {
-  margin: 0 0 10px; color: var(--pine);
-  font: 800 clamp(2rem, 9vw, 2.9rem)/1.02 "Bricolage Grotesque", sans-serif;
-  letter-spacing: -.035em;
-}
-body .business-card p { color: var(--muted); }
-
-/* Fields */
-body .business-card label {
-  display: block; margin: 20px 0 7px; font-weight: 700; font-size: .93rem;
-}
-body .business-card :is(input, select, textarea) {
-  width: 100%; min-height: 52px; padding: 13px 15px;
-  font: 500 16px Figtree, system-ui, sans-serif; color: var(--ink);
-  background-color: #f6faf8; border: 1.5px solid var(--line); border-radius: 12px;
-  transition: border-color .2s, box-shadow .2s, background-color .2s;
-}
-body .business-card textarea { min-height: 120px; resize: vertical; }
-body .business-card select {
-  appearance: none; padding-right: 44px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23087f5b' stroke-width='2.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 16px center;
-}
-body .business-card :is(input, select, textarea):hover { border-color: #8db9a6; }
-body .business-card :is(input, select, textarea):focus {
-  outline: none; background-color: #fff;
-  border-color: var(--green); box-shadow: 0 0 0 4px #087f5b2b;
-}
-
-/* Buttons */
-body .primary-button {
-  display: inline-block; min-height: 54px; padding: 15px 28px;
-  font: 700 1.05rem Figtree, system-ui, sans-serif; text-align: center; text-decoration: none;
-  color: var(--pine); background: var(--saffron);
-  border: 0; border-radius: 14px; box-shadow: 0 5px 0 #c7820a; cursor: pointer;
-  transition: transform .12s, box-shadow .12s, filter .2s;
-}
-body .business-card button { width: 100%; margin-top: 28px; }
-body .primary-button:hover { filter: brightness(1.06); }
-body .primary-button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c7820a; }
-body .primary-button:disabled { opacity: .6; cursor: wait; }
-body a:focus-visible, body button:focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
-
-/* Messages and links */
-#message { margin-top: 18px; font-weight: 700; overflow-wrap: anywhere; }
-#message:not(:empty) {
-  padding: 14px 16px; border-radius: 12px;
-  border: 1.5px solid currentColor; background: #f6faf8;
-}
-body .business-card a:not(.primary-button) { color: var(--green); font-weight: 700; }
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
+/* Popular near you: compact two-column grid */
+#trendingListings { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; overflow: visible !important; }
+#trendingSection { padding: 8px !important; }
+#trendingListings > .listing-card { padding: 6px !important; border-radius: 8px !important; }
+#trendingListings .listing-card-image,
+#trendingListings .listing-card:not(:has(img))::before { height: auto !important; aspect-ratio: 1; flex: none !important; margin: 0 0 6px !important; }
+#trendingListings .listing-card h3 { font-size: 13px !important; margin: 0 0 2px !important; }
+#trendingListings .listing-price { font-size: 15px !important; margin: 0 0 6px !important; }
+#trendingListings .listing-card:not(:has(.listing-price))::after { content: "Price on request"; order: 2; font-size: 12px; color: #66786e; margin-bottom: 6px; }
+#trendingListings .primary-button,
+#trendingListings .cart-add { min-height: 32px !important; margin: 4px 0 0 !important; padding: 4px !important; border-radius: 6px !important; font-size: 12px !important; box-shadow: none !important; }
+#trendingListings .primary-button { margin-top: auto !important; }
+#trendingListings > .empty-state { grid-column: 1 / -1; }
